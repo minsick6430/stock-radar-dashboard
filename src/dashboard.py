@@ -1,4 +1,4 @@
-"""Stock Radar v3.4 — Editorial Masthead & Question-Driven Charts Edition (PC 메인 앱).
+"""Stock Radar v4.0 — 민식이의 100 Swing-First Edition (PC 메인 앱).
 
 특징:
 - Warm Ivory & Espresso 에디토리얼 웰스 팔레트 (#F6F2EA / #FFFDF9 / #2C6E49 / #A67C52)
@@ -45,8 +45,8 @@ CLAY_DOWN = "#9C4A3F"
 SLATE_LINE = "#5C6B73"
 
 # 24종목 한국어 표시명 (화면은 한국어명 전용, 영문 티커는 호버로 노출)
+# 111종목 한국어 표시명 (장기 코어 11 + 민식이의 100 스윙, 호버 시 영문 티커 표시)
 TICKER_NAMES_KO: dict[str, str] = {
-    # 장기 코어 (11)
     "VOO": "S&P 500 ETF",
     "QQQM": "나스닥 100 ETF",
     "NVDA": "엔비디아",
@@ -58,20 +58,210 @@ TICKER_NAMES_KO: dict[str, str] = {
     "URA": "우라늄 ETF",
     "NASA": "우주 혁신 ETF",
     "CPNG": "쿠팡",
-    # 스윙 실험 (13)
     "MSFT": "마이크로소프트",
     "AMZN": "아마존",
+    "AAPL": "애플",
+    "GOOGL": "알파벳 A",
+    "META": "메타",
+    "ORCL": "오라클",
+    "CRM": "세일즈포스",
+    "NOW": "서비스나우",
+    "ADBE": "어도비",
+    "INTU": "인튜이트",
+    "PANW": "팔로알토 네트웍스",
+    "CRWD": "크라우드스트라이크",
+    "SNPS": "시높시스",
+    "CDNS": "케이던스 디자인",
+    "WDAY": "워크데이",
+    "PLTR": "팔란티어",
     "AMD": "AMD",
     "AVGO": "브로드컴",
-    "UNP": "유니온 퍼시픽",
-    "CAT": "캐터필러",
+    "QCOM": "퀄컴",
+    "TXN": "텍사스 인스트루먼트",
+    "MU": "마이크론",
     "BRK.B": "버크셔 해서웨이 B",
+    "V": "비자",
+    "MA": "마스터카드",
+    "AXP": "아메리칸 익스프레스",
+    "GS": "골드만삭스",
+    "MS": "모건스탠리",
+    "BLK": "블랙록",
+    "SCHW": "찰스 슈왑",
+    "SPGI": "S&P 글로벌",
+    "MCO": "무디스",
+    "ICE": "인터콘티넨탈 익스체인지",
+    "CME": "CME 그룹",
+    "CB": "처브",
+    "PGR": "프로그레시브",
+    "TRV": "트래블러스",
+    "WMT": "월마트",
+    "COST": "코스트코",
+    "HD": "홈디포",
+    "LOW": "로우스",
+    "TGT": "타깃",
+    "NKE": "나이키",
+    "MCD": "맥도날드",
+    "SBUX": "스타벅스",
+    "CMG": "치폴레",
+    "BKNG": "부킹 홀딩스",
+    "TJX": "TJX 컴퍼니스",
+    "PG": "프록터앤드갬블",
+    "KO": "코카콜라",
+    "PEP": "펩시코",
+    "CAT": "캐터필러",
+    "UNP": "유니온 퍼시픽",
+    "FDX": "페덱스",
+    "UPS": "UPS",
+    "DE": "디어 앤 컴퍼니",
+    "LMT": "록히드 마틴",
+    "RTX": "RTX",
+    "NOC": "노스롭 그루먼",
+    "HON": "허니웰",
+    "ETN": "이튼",
+    "GE": "GE 에어로스페이스",
+    "CSX": "CSX",
     "LLY": "일라이 릴리",
     "JNJ": "존슨앤드존슨",
+    "UNH": "유나이티드헬스",
+    "ABBV": "애브비",
+    "MRK": "머크",
+    "PFE": "화이자",
+    "TMO": "써모피셔 사이언티픽",
+    "ABT": "애보트",
+    "ISRG": "인튜이티브 서지컬",
+    "SYK": "스트라이커",
+    "VRTX": "버텍스 파마",
+    "REGN": "리제네론",
     "XOM": "엑슨모빌",
-    "WMT": "월마트",
+    "CVX": "셰브런",
+    "COP": "코노코필립스",
+    "SLB": "슐럼버거",
+    "FCX": "프리포트 맥모란",
+    "NEM": "뉴몬트",
+    "LIN": "린데",
+    "NEE": "넥스트에라 에너지",
+    "SO": "서던 컴퍼니",
+    "VST": "비스트라",
+    "NFLX": "넷플릭스",
+    "DIS": "디즈니",
+    "TMUS": "T모바일",
+    "VZ": "버라이즌",
+    "T": "AT&T",
+    "AMT": "아메리칸 타워",
+    "PLD": "프롤로지스",
+    "EQIX": "에퀴닉스",
+    "O": "리얼티 인컴",
     "IWM": "러셀 2000 ETF",
     "TLT": "미국 20년+ 국채",
+    "XLF": "금융 섹터 ETF",
+    "XLI": "산업재 섹터 ETF",
+    "XLE": "에너지 섹터 ETF",
+    "XLV": "헬스케어 섹터 ETF",
+    "HYG": "하이일드 회사채 ETF"
+}
+
+SECTOR_ORDER: list[str] = ["빅테크·소프트웨어", "금융·결제", "소비재·리테일", "물류·산업·방산", "헬스케어·바이오", "에너지·원자재·유틸", "통신·미디어", "리츠·인프라", "섹터·채권 ETF"]
+SYMBOL_TO_SECTOR: dict[str, str] = {
+    "MSFT": "빅테크·소프트웨어",
+    "AMZN": "빅테크·소프트웨어",
+    "AAPL": "빅테크·소프트웨어",
+    "GOOGL": "빅테크·소프트웨어",
+    "META": "빅테크·소프트웨어",
+    "ORCL": "빅테크·소프트웨어",
+    "CRM": "빅테크·소프트웨어",
+    "NOW": "빅테크·소프트웨어",
+    "ADBE": "빅테크·소프트웨어",
+    "INTU": "빅테크·소프트웨어",
+    "PANW": "빅테크·소프트웨어",
+    "CRWD": "빅테크·소프트웨어",
+    "SNPS": "빅테크·소프트웨어",
+    "CDNS": "빅테크·소프트웨어",
+    "WDAY": "빅테크·소프트웨어",
+    "PLTR": "빅테크·소프트웨어",
+    "AMD": "빅테크·소프트웨어",
+    "AVGO": "빅테크·소프트웨어",
+    "QCOM": "빅테크·소프트웨어",
+    "TXN": "빅테크·소프트웨어",
+    "MU": "빅테크·소프트웨어",
+    "BRK.B": "금융·결제",
+    "V": "금융·결제",
+    "MA": "금융·결제",
+    "AXP": "금융·결제",
+    "GS": "금융·결제",
+    "MS": "금융·결제",
+    "BLK": "금융·결제",
+    "SCHW": "금융·결제",
+    "SPGI": "금융·결제",
+    "MCO": "금융·결제",
+    "ICE": "금융·결제",
+    "CME": "금융·결제",
+    "CB": "금융·결제",
+    "PGR": "금융·결제",
+    "TRV": "금융·결제",
+    "WMT": "소비재·리테일",
+    "COST": "소비재·리테일",
+    "HD": "소비재·리테일",
+    "LOW": "소비재·리테일",
+    "TGT": "소비재·리테일",
+    "NKE": "소비재·리테일",
+    "MCD": "소비재·리테일",
+    "SBUX": "소비재·리테일",
+    "CMG": "소비재·리테일",
+    "BKNG": "소비재·리테일",
+    "TJX": "소비재·리테일",
+    "PG": "소비재·리테일",
+    "KO": "소비재·리테일",
+    "PEP": "소비재·리테일",
+    "CAT": "물류·산업·방산",
+    "UNP": "물류·산업·방산",
+    "FDX": "물류·산업·방산",
+    "UPS": "물류·산업·방산",
+    "DE": "물류·산업·방산",
+    "LMT": "물류·산업·방산",
+    "RTX": "물류·산업·방산",
+    "NOC": "물류·산업·방산",
+    "HON": "물류·산업·방산",
+    "ETN": "물류·산업·방산",
+    "GE": "물류·산업·방산",
+    "CSX": "물류·산업·방산",
+    "LLY": "헬스케어·바이오",
+    "JNJ": "헬스케어·바이오",
+    "UNH": "헬스케어·바이오",
+    "ABBV": "헬스케어·바이오",
+    "MRK": "헬스케어·바이오",
+    "PFE": "헬스케어·바이오",
+    "TMO": "헬스케어·바이오",
+    "ABT": "헬스케어·바이오",
+    "ISRG": "헬스케어·바이오",
+    "SYK": "헬스케어·바이오",
+    "VRTX": "헬스케어·바이오",
+    "REGN": "헬스케어·바이오",
+    "XOM": "에너지·원자재·유틸",
+    "CVX": "에너지·원자재·유틸",
+    "COP": "에너지·원자재·유틸",
+    "SLB": "에너지·원자재·유틸",
+    "FCX": "에너지·원자재·유틸",
+    "NEM": "에너지·원자재·유틸",
+    "LIN": "에너지·원자재·유틸",
+    "NEE": "에너지·원자재·유틸",
+    "SO": "에너지·원자재·유틸",
+    "VST": "에너지·원자재·유틸",
+    "NFLX": "통신·미디어",
+    "DIS": "통신·미디어",
+    "TMUS": "통신·미디어",
+    "VZ": "통신·미디어",
+    "T": "통신·미디어",
+    "AMT": "리츠·인프라",
+    "PLD": "리츠·인프라",
+    "EQIX": "리츠·인프라",
+    "O": "리츠·인프라",
+    "IWM": "섹터·채권 ETF",
+    "TLT": "섹터·채권 ETF",
+    "XLF": "섹터·채권 ETF",
+    "XLI": "섹터·채권 ETF",
+    "XLE": "섹터·채권 ETF",
+    "XLV": "섹터·채권 ETF",
+    "HYG": "섹터·채권 ETF"
 }
 
 DECISION_KO = {
@@ -196,8 +386,13 @@ CUSTOM_CSS = f"""
 .sr-pos {{ color: {FOREST_GREEN}; font-weight: 700; }}
 .sr-neg {{ color: #B5432A; font-weight: 700; }}
 .sr-dd-deep {{ color: #9E3824; font-weight: 700; }}
-div[data-testid="stTabs"] button[role="tab"] {{ font-weight: 600; font-size: 0.94rem; color: {TEXT_MUTED}; padding: 10px 18px; }}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ color: {FOREST_GREEN}; border-bottom-color: {FOREST_GREEN}; }}
+div[data-testid="stTabs"] [data-baseweb="tab-list"] {{ background: #EFE9DD; border: 1px solid #DFD7C8; border-radius: 14px; padding: 6px; gap: 6px; width: 100%; margin: 6px 0 18px 0; box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04); }}
+div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ display: none !important; }}
+div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display: none !important; }}
+div[data-testid="stTabs"] button[role="tab"] {{ flex: 1 1 0; justify-content: center; border-radius: 10px !important; padding: 11px 16px !important; font-size: 15.5px !important; font-weight: 600 !important; color: #4A463F !important; background: transparent !important; border: none !important; transition: all 0.16s ease; white-space: nowrap; }}
+div[data-testid="stTabs"] button[role="tab"]:hover {{ background: rgba(255, 253, 249, 0.72) !important; color: {INK_CHARCOAL} !important; }}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ background: {FOREST_GREEN} !important; color: #FFFDF9 !important; font-weight: 700 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.24); }}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
 div[data-testid="stVerticalBlockBorderWrapper"] {{ background: {BG_CARD} !important; border: 1px solid {BORDER_HAIRLINE} !important; border-radius: 14px !important; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05) !important; padding: 16px 18px 10px 18px !important; }}
 div[data-testid="stVerticalBlockBorderWrapper"] > div {{ background: {BG_CARD} !important; }}
 div[data-testid="stExpander"] {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 14px rgba(31, 36, 33, 0.04); margin-bottom: 16px; }}
@@ -222,20 +417,26 @@ div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(8), div[da
 .sr-meta-pill-warn {{ background: #F5ECDC; border-color: #E7D5B4; color: #8C5E26; }}
 .sr-meta-pill-err {{ background: #F4E4E2; border-color: #E5C7C3; color: #8C3B32; }}
 .sr-status-dot {{ width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: inline-block; }}
-div.st-key-v34_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
-div.st-key-v34_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 5px 14px !important; border-radius: 999px !important; cursor: pointer; font-size: 13px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; transition: all 0.15s ease; }}
-div.st-key-v34_currency div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
-div.st-key-v34_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v34_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 2px 6px rgba(44, 110, 73, 0.25); }}
-div.st-key-v34_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v34_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
-div.st-key-v34_chart_mode div[role="radiogroup"] {{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 4px 0 12px 0; }}
-div.st-key-v34_chart_mode div[role="radiogroup"] > label {{ margin: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; border: 1px solid #E2DBD0 !important; background: #FFFDF9 !important; cursor: pointer; font-size: 13.5px !important; font-weight: 600 !important; color: #4A463F !important; box-shadow: 0 2px 6px rgba(31, 36, 33, 0.03); }}
-div.st-key-v34_chart_mode div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
-div.st-key-v34_chart_mode div[role="radiogroup"] > label[data-checked="true"], div.st-key-v34_chart_mode div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; border-color: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22); }}
-div.st-key-v34_chart_mode div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v34_chart_mode div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+div.st-key-v40_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
+div.st-key-v40_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 5px 14px !important; border-radius: 999px !important; cursor: pointer; font-size: 13px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; transition: all 0.15s ease; }}
+div.st-key-v40_currency div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v40_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v40_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 2px 6px rgba(44, 110, 73, 0.25); }}
+div.st-key-v40_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v40_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+div.st-key-v40_chart_mode div[role="radiogroup"] {{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 4px 0 12px 0; }}
+div.st-key-v40_chart_mode div[role="radiogroup"] > label {{ margin: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; border: 1px solid #E2DBD0 !important; background: #FFFDF9 !important; cursor: pointer; font-size: 13.5px !important; font-weight: 600 !important; color: #4A463F !important; box-shadow: 0 2px 6px rgba(31, 36, 33, 0.03); }}
+div.st-key-v40_chart_mode div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v40_chart_mode div[role="radiogroup"] > label[data-checked="true"], div.st-key-v40_chart_mode div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; border-color: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22); }}
+div.st-key-v40_chart_mode div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v40_chart_mode div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
 .sr-insight-banner {{ display: flex; align-items: center; gap: 9px; background: #F5F1E8; border: 1px solid #E5DEC9; border-left: 3.5px solid #2C6E49; border-radius: 10px; padding: 10px 14px; margin: 2px 0 12px 0; font-size: 14.5px; color: #1F2421; line-height: 1.5; font-variant-numeric: tabular-nums; }}
 .sr-insight-tag {{ flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #2C6E49; background: #E6F0EA; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.02em; }}
 .sr-read-guide {{ margin: 8px 0 2px 0; padding-top: 9px; border-top: 1px solid #EFEAE0; font-size: 13.5px; color: #6B665D; line-height: 1.5; }}
 .sr-read-guide b {{ color: #8C6A43; font-weight: 700; }}
+
+.sr-core-footer-wrap {{ margin-top: 22px; }}
+.sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
+.sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
+.sr-core-footer-wrap div[data-testid="stExpander"] summary p {{ font-size: 12.5px !important; color: #8A8479 !important; margin: 0 !important; }}
+.sr-core-footer-wrap div[data-testid="stExpanderDetails"] {{ padding: 8px 14px 14px 14px !important; }}
 @media (max-width: 860px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .sr-mini-grid {{ grid-template-columns: 1fr; }} .sr-preset-grid {{ grid-template-columns: 1fr; }} }}
 </style>
 """
@@ -936,6 +1137,7 @@ def build_status_pills_html(bundle: dict[str, Any]) -> str:
         src_ko = "자동 수집" if src_raw == "github-actions" else ("로컬 수집" if src_raw == "local-windows" else "웹 조회")
     else:
         src_ko = "로컬 조회"
+    pills.append(f'<span class="sr-meta-pill">스윙 {len(bundle.get("swing_symbols") or [])}종목</span>')
     pills.append(f'<span class="sr-meta-pill">{html.escape(src_ko)}</span>')
 
     return f'<div class="sr-status-pills">{"".join(pills)}</div>'
@@ -1519,44 +1721,211 @@ def build_underwater_drawdown(ohlcv_df: pd.DataFrame, symbols: list[str], window
 # ---------------------------------------------------------------------------
 # 탭 렌더링
 # ---------------------------------------------------------------------------
-def render_home_tab(bundle: dict[str, Any], currency: str) -> None:
-    """Bento 1스크린 홈: 상단 브리핑 카드 + 하단 60:40 분할(낙폭 TOP 5 / 스윙 매수 검토)."""
-    st.markdown(build_brief_card_html(bundle), unsafe_allow_html=True)
 
-    with st.expander("전체 브리핑 펼치기"):
-        blocks = build_structured_brief_html(bundle, currency)
-        st.markdown(blocks["groups_html"], unsafe_allow_html=True)
-        st.markdown(blocks["swing_badges_html"], unsafe_allow_html=True)
-        rule_comp = bundle["rule_comp"]
-        if rule_comp and rule_comp.get("presets"):
-            st.markdown('<div class="sr-mini-sub">규칙 비교 (보수형 / 기본형 / 적극형)</div>', unsafe_allow_html=True)
-            st.markdown(build_preset_cards_html(rule_comp.get("presets") or []), unsafe_allow_html=True)
-        st.markdown(blocks["filings_html"], unsafe_allow_html=True)
+def sector_of(symbol: str) -> str:
+    return SYMBOL_TO_SECTOR.get(str(symbol or "").strip().upper(), "기타")
+
+
+def get_swing_top5_drawdown(indicators_df: pd.DataFrame, swing_symbols: list[str]) -> pd.DataFrame:
+    if indicators_df is None or indicators_df.empty or not {"symbol", "drawdown_52w_pct"}.issubset(indicators_df.columns):
+        return pd.DataFrame()
+    sub = indicators_df[indicators_df["symbol"].isin(swing_symbols) & indicators_df["drawdown_52w_pct"].notna()].copy()
+    if sub.empty:
+        return pd.DataFrame()
+    return sub.sort_values("drawdown_52w_pct", ascending=True).head(5).reset_index(drop=True)
+
+
+def build_swing_home_brief_lines(bundle: dict[str, Any]) -> list[str]:
+    """홈(민식이의 100 스윙 전용) 핵심 3줄 요약."""
+    lines: list[str] = []
+    ind_df = bundle["indicators_df"]
+    swing_syms = bundle["swing_symbols"]
+    plan = bundle["paper_plan"]
+
+    # 01. 스윙 매수 검토 / 한도 보류 요약
+    if plan and plan.get("evaluations"):
+        buy_syms, cap_syms = [], []
+        for row in plan.get("evaluations", []) or []:
+            if not isinstance(row, dict):
+                continue
+            code = str(row.get("decision", "")).upper()
+            sym = str(row.get("symbol", "")).strip().upper()
+            if code == "PLAN_BUY" and sym:
+                buy_syms.append(sym)
+            elif code == "CAPPED" and sym:
+                cap_syms.append(sym)
+        if buy_syms or cap_syms:
+            parts = []
+            if buy_syms:
+                top_buy = ",&#160;".join(ko_span(s) for s in buy_syms[:4])
+                more = f" 외 {len(buy_syms) - 4}개" if len(buy_syms) > 4 else ""
+                parts.append(f'<b>매수 검토 {len(buy_syms)}건</b>({top_buy}{more})')
+            if cap_syms:
+                parts.append(f'<b>한도 보류 {len(cap_syms)}건</b>')
+            lines.append(f'스윙 100종목 중 {", ".join(parts)}이 포착됐습니다.')
+        else:
+            lines.append("현재 스윙 100종목 중 매수 검토·한도 보류 종목이 없습니다.")
+    else:
+        lines.append("스윙 점검 자료를 준비 중입니다.")
+
+    # 02. 가장 낙폭이 깊은 섹터
+    if not ind_df.empty and {"symbol", "drawdown_52w_pct"}.issubset(ind_df.columns):
+        sw = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].copy()
+        if not sw.empty:
+            sw["_sector"] = sw["symbol"].map(sector_of)
+            sec_avg = sw.groupby("_sector")["drawdown_52w_pct"].mean().sort_values(ascending=True)
+            deep_sec = str(sec_avg.index[0])
+            deep_avg = float(sec_avg.iloc[0])
+            top1 = sw.sort_values("drawdown_52w_pct", ascending=True).iloc[0]
+            lines.append(f'가장 약한 섹터는 <b>{html.escape(deep_sec)}</b>(평균 <b>{deep_avg:.1f}%</b>)이며, 최저 낙폭은 {ko_span(top1["symbol"], bold=True)}(<b>{float(top1["drawdown_52w_pct"]):.1f}%</b>)입니다.')
+        else:
+            lines.append("스윙 섹터별 낙폭 자료를 계산 중입니다.")
+    else:
+        lines.append("스윙 섹터별 낙폭 자료를 준비 중입니다.")
+
+    # 03. -15% 이하 후보 수 & 자료 상태
+    if not ind_df.empty and {"symbol", "drawdown_52w_pct"}.issubset(ind_df.columns):
+        sw = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].copy()
+        below15 = int((sw["drawdown_52w_pct"] <= -15.0).sum()) if not sw.empty else 0
+        lines.append(f'52주 고점 대비 -15% 이하 조정 중인 스윙 종목은 총 <b>{below15}개</b>(수집 대상 {len(swing_syms)}종목)입니다.')
+    else:
+        lines.append(f'민식이의 100 스윙 모니터링 대상은 총 <b>{len(swing_syms)}종목</b>입니다.')
+
+    return lines[:3]
+
+
+def build_swing_home_brief_card_html(bundle: dict[str, Any]) -> str:
+    lines = build_swing_home_brief_lines(bundle)
+    rows = "".join(
+        f'<div class="sr-brief-row"><span class="sr-num-dot">{idx:02d}</span><span>{line}</span></div>'
+        for idx, line in enumerate(lines, 1)
+    )
+    return f'<div class="sr-bento"><div class="sr-bento-title"><span>오늘의 스윙 요약 · 민식이의 100</span><span class="sr-bento-sub">종목명 위에 마우스를 올리면 티커가 표시됩니다</span></div>{rows}</div>'
+
+
+def build_swing_priority_bento_html(bundle: dict[str, Any], currency: str, limit: int = 5) -> str:
+    """홈 우측 40% 벤토: 매수 검토 우선순위 TOP 5 (매수 검토 우선 -> 한도 보류)."""
+    plan = bundle["paper_plan"]
+    usd_krw = bundle.get("usd_krw")
+    if not plan or not plan.get("evaluations"):
+        return '<div class="sr-bento"><div class="sr-bento-title"><span>매수 검토 우선순위</span></div><div class="sr-muted">스윙 점검 자료가 없습니다.</div></div>'
+
+    picked: list[tuple[int, float, dict[str, Any], str]] = []
+    for row in plan.get("evaluations", []) or []:
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("decision", "")).upper()
+        if code in {"PLAN_BUY", "CAPPED"}:
+            dd = row.get("drawdown_52w_pct")
+            dd_num = float(dd) if dd is not None and pd.notna(dd) else 999.0
+            picked.append((0 if code == "PLAN_BUY" else 1, dd_num, row, DECISION_KO[code]))
+
+    if not picked:
+        return '<div class="sr-bento"><div class="sr-bento-title"><span>매수 검토 우선순위</span></div><div class="sr-muted">현재 매수 검토·한도 보류 종목이 없습니다.</div></div>'
+
+    picked.sort(key=lambda x: (x[0], x[1]))
+    total_cnt = len(picked)
+    rows_html = []
+    for _, dd_num, row, label in picked[:limit]:
+        sym = str(row.get("symbol", "")).strip().upper()
+        price_txt = format_price(row.get("close"), currency, usd_krw)
+        dd_txt = f"{dd_num:.1f}%" if dd_num < 900 else "-"
+        sec_txt = html.escape(sector_of(sym))
+        fg = DECISION_COLORS[label]
+        bg = DECISION_BG[label]
+        rows_html.append(
+            f'<div class="sr-swing-row">'
+            f'<div><div class="sr-swing-name">{ko_span(sym)} <span style="color:{TEXT_MUTED};font-size:12px;font-weight:500;">· {sec_txt}</span></div>'
+            f'<div class="sr-swing-sub">{html.escape(price_txt)} · 52주 {dd_txt}</div></div>'
+            f'<span class="sr-pill" style="color:{fg};background:{bg};">{label}</span>'
+            f'</div>'
+        )
+    sub_lbl = f"상위 {min(limit, total_cnt)} / {total_cnt}건"
+    return (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>매수 검토 우선순위</span><span class="sr-bento-sub">{sub_lbl}</span></div>'
+        f'{"".join(rows_html)}'
+        f'</div>'
+    )
+
+
+def build_core_summary_table_html(ind_df: pd.DataFrame, core_symbols: list[str], currency: str, usd_krw: float | None) -> str:
+    """장기 코어(11종목) 참고 탭 전용 Warm Ivory HTML 벤토 테이블."""
+    if ind_df is None or ind_df.empty:
+        return '<div class="sr-bento"><div class="sr-muted">장기 코어 지표 자료가 없습니다.</div></div>'
+    sub = ind_df[ind_df["symbol"].isin(core_symbols)].copy()
+    if sub.empty:
+        return '<div class="sr-bento"><div class="sr-muted">표시할 장기 코어 종목이 없습니다.</div></div>'
+    if "drawdown_52w_pct" in sub.columns:
+        sub = sub.sort_values("drawdown_52w_pct", ascending=True, na_position="last")
+    price_hdr = "현재가 (원)" if (currency == "KRW" and usd_krw) else "현재가 ($)"
+    body = []
+    for _, r in sub.iterrows():
+        sym = str(r.get("symbol", "")).strip().upper()
+        p_txt = html.escape(format_price(r.get("close"), currency, usd_krw))
+        ret = r.get("daily_return_pct")
+        ret_cls, ret_txt = ("num sr-pos", f"{float(ret):+.2f}%") if (ret is not None and pd.notna(ret) and float(ret) > 0) else (("num sr-neg", f"{float(ret):+.2f}%") if (ret is not None and pd.notna(ret) and float(ret) < 0) else ("num", "-"))
+        vol = r.get("vol_20d_ann_pct")
+        vol_txt = f"{float(vol):.2f}%" if vol is not None and pd.notna(vol) else "-"
+        dd = r.get("drawdown_52w_pct")
+        dd_cls, dd_txt = (("num sr-dd-deep", f"{float(dd):.2f}%") if (dd is not None and pd.notna(dd) and float(dd) <= -25.0) else ("num", f"{float(dd):.2f}%" if dd is not None and pd.notna(dd) else "-"))
+        st_txt = html.escape(str(r.get("상태", "정상")))
+        body.append(
+            f'<tr><td>{ko_span(sym, bold=True)}</td><td class="num">{p_txt}</td><td class="{ret_cls}">{ret_txt}</td><td class="num">{vol_txt}</td><td class="{dd_cls}">{dd_txt}</td><td class="ctr" style="color:{TEXT_MUTED};">{st_txt}</td></tr>'
+        )
+    return (
+        f'<div class="sr-table-card"><table class="sr-table">'
+        f'<thead><tr><th>종목</th><th class="num">{price_hdr}</th><th class="num">일간 수익률</th><th class="num">20일 변동성</th><th class="num">52주 낙폭</th><th class="ctr">상태</th></tr></thead>'
+        f'<tbody>{"".join(body)}</tbody></table></div>'
+    )
+
+
+def render_home_tab(bundle: dict[str, Any], currency: str) -> None:
+    """100% Swing-First 홈: 오늘의 스윙 요약(민식이의 100) + 하단 60:40(스윙 낙폭 TOP 5 / 매수 검토 우선순위)."""
+    st.markdown(build_swing_home_brief_card_html(bundle), unsafe_allow_html=True)
 
     left_col, right_col = st.columns([6, 4], gap="medium")
     with left_col:
         with st.container(border=True):
-            st.markdown('<div class="sr-bento-title" style="margin-bottom:4px;"><span>장기 코어 낙폭 TOP 5</span><span class="sr-bento-sub">52주 고점 대비</span></div>', unsafe_allow_html=True)
-            top5 = get_core_top5_drawdown(bundle["indicators_df"], bundle["core_symbols"])
+            st.markdown('<div class="sr-bento-title" style="margin-bottom:4px;"><span>스윙 낙폭 TOP 5</span><span class="sr-bento-sub">민식이의 100 중 52주 고점 대비</span></div>', unsafe_allow_html=True)
+            top5 = get_swing_top5_drawdown(bundle["indicators_df"], bundle["swing_symbols"])
             if top5.empty:
-                st.info("표시할 장기 코어 낙폭 자료가 없습니다.")
+                st.info("표시할 스윙 낙폭 자료가 없습니다.")
             else:
                 st.plotly_chart(build_core_top5_bar(top5, currency, bundle.get("usd_krw")), width="stretch")
 
     with right_col:
-        st.markdown(build_swing_bento_html(bundle, currency), unsafe_allow_html=True)
+        st.markdown(build_swing_priority_bento_html(bundle, currency, limit=5), unsafe_allow_html=True)
 
 
 def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
+    swing_syms = bundle["swing_symbols"]
     plan = bundle["paper_plan"]
+
+    # 섹터 필터 & 종목 검색
+    fc1, fc2, fc3 = st.columns([2.2, 2.0, 1.3], vertical_alignment="bottom")
+    with fc1:
+        sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v40_sw_sec")
+    with fc2:
+        q = st.text_input("종목 검색 (한글명 또는 티커)", value="", placeholder="예: 애플, 마이크로, MSFT", key="v40_sw_q").strip().lower()
+    with fc3:
+        show_all = st.checkbox("전체 행 표시", value=False, key="v40_sw_all")
+
+    def _keep(sym: str) -> bool:
+        s = str(sym or "").strip().upper()
+        if not sec_opt.startswith("전체") and sector_of(s) != sec_opt:
+            return False
+        if q and (q not in ko_name(s).lower() and q not in s.lower()):
+            return False
+        return True
+
     if not plan:
         st.info("스윙 점검 자료가 아직 없습니다.")
     else:
+        filtered_evals = [r for r in (plan.get("evaluations", []) or []) if isinstance(r, dict) and _keep(r.get("symbol", ""))]
         counts_ko = {"매수 검토": 0, "한도 보류": 0, "관망": 0, "제외": 0}
-        for row in plan.get("evaluations", []) or []:
-            if not isinstance(row, dict):
-                continue
+        for row in filtered_evals:
             label = DECISION_KO.get(str(row.get("decision", "")).upper(), "관망")
             counts_ko[label] = counts_ko.get(label, 0) + 1
 
@@ -1568,8 +1937,14 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             for k in ("매수 검토", "한도 보류", "관망", "제외")
         )
         st.markdown(f'<div class="sr-badge-grid">{cards_html}</div>', unsafe_allow_html=True)
+
         st.markdown('<div class="sr-section-title">스윙 종목별 점검 결과</div>', unsafe_allow_html=True)
-        st.markdown(build_swing_eval_table_html(plan, currency, usd_krw), unsafe_allow_html=True)
+        total_eval = len(filtered_evals)
+        shown_evals = filtered_evals if (show_all or not sec_opt.startswith("전체") or q) else filtered_evals[:25]
+        filtered_plan = {**plan, "evaluations": shown_evals}
+        st.markdown(build_swing_eval_table_html(filtered_plan, currency, usd_krw), unsafe_allow_html=True)
+        if total_eval > len(shown_evals):
+            st.caption(f"상위 {len(shown_evals)} / {total_eval}건 표시 중 — 우측 상단 '전체 행 표시'를 켜거나 섹터 필터를 선택하세요.")
 
     rule_comp = bundle["rule_comp"]
     if rule_comp:
@@ -1577,9 +1952,10 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
         presets = rule_comp.get("presets", []) or []
         if presets:
             st.markdown(build_preset_cards_html(presets), unsafe_allow_html=True)
-        matrix = rule_comp.get("symbol_matrix", []) or []
+        matrix = [r for r in (rule_comp.get("symbol_matrix", []) or []) if isinstance(r, dict) and _keep(r.get("symbol", ""))]
         if matrix:
-            st.markdown(build_rule_matrix_table_html(matrix, currency, usd_krw), unsafe_allow_html=True)
+            shown_matrix = matrix if (show_all or not sec_opt.startswith("전체") or q) else matrix[:25]
+            st.markdown(build_rule_matrix_table_html(shown_matrix, currency, usd_krw), unsafe_allow_html=True)
 
 
 CHART_QUESTIONS = [
@@ -1598,18 +1974,31 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
         index=0,
         horizontal=True,
         label_visibility="collapsed",
-        key="v34_chart_mode",
+        key="v40_chart_mode",
     )
     ohlcv_df = bundle["ohlcv_df"]
     ind_df = bundle["indicators_df"]
-    all_syms = bundle["all_symbols"]
+    swing_syms = bundle["swing_symbols"]
+    core_syms = bundle["core_symbols"]
     usd_krw = bundle.get("usd_krw")
 
     with st.container(border=True):
         if choice == "지금 싸졌나?":
-            color_choice = st.radio("색상 기준", ["그룹별 (코어 / 스윙)", "스윙 판정별"], horizontal=True, key="v34_sc_color")
-            st.markdown(build_insight_scatter(ind_df, bundle["swing_symbols"]), unsafe_allow_html=True)
-            fig, excluded = build_risk_drawdown_scatter(ind_df, currency, usd_krw, color_by="판정" if color_choice.startswith("스윙") else "group")
+            c1, c2 = st.columns([2.2, 2.0])
+            with c1:
+                sec_opt = st.selectbox("대상 섹터", ["전체 스윙 (낙폭 상위 30)", "전체 스윙 (100)"] + SECTOR_ORDER, index=0, key="v40_sc_sec")
+            with c2:
+                color_choice = st.radio("색상 기준", ["스윙 판정별", "그룹별 (코어 / 스윙)"], horizontal=True, key="v40_sc_color")
+            if sec_opt == "전체 스윙 (100)":
+                sub_ind = ind_df[ind_df["symbol"].isin(swing_syms)].copy()
+            elif sec_opt.startswith("전체 스윙 (낙폭 상위"):
+                sw_only = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].copy()
+                sub_ind = sw_only.sort_values("drawdown_52w_pct", ascending=True).head(30) if not sw_only.empty else ind_df[ind_df["symbol"].isin(swing_syms)].copy()
+            else:
+                sec_syms = [s for s in swing_syms if sector_of(s) == sec_opt]
+                sub_ind = ind_df[ind_df["symbol"].isin(sec_syms)].copy()
+            st.markdown(build_insight_scatter(sub_ind, swing_syms), unsafe_allow_html=True)
+            fig, excluded = build_risk_drawdown_scatter(sub_ind, currency, usd_krw, color_by="판정" if color_choice.startswith("스윙") else "group")
             st.plotly_chart(fig, width="stretch")
             if excluded:
                 st.caption(f"상장 기간이 짧은 종목({', '.join(ko_name(s) for s in excluded)})은 52주 낙폭 계산에서 제외됩니다.")
@@ -1620,12 +2009,12 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
                 st.info("일봉 시세 자료가 없습니다.")
                 return
             avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
+            ordered = [s for s in swing_syms if s in avail]
             c1, c2 = st.columns([3, 2])
             with c1:
-                sym = st.selectbox("종목", ordered, format_func=ko_name, key="v34_candle_sym")
+                sym = st.selectbox("종목", ordered, format_func=lambda s: f"{ko_name(s)} · {sector_of(s)}", key="v40_candle_sym")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v34_candle_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v40_candle_win")
             st.markdown(build_insight_candle(ohlcv_df, sym, currency, usd_krw), unsafe_allow_html=True)
             st.plotly_chart(build_candlestick_figure(ohlcv_df, sym, win, currency, usd_krw), width="stretch")
             st.markdown(_guide_html("20일선 위로 안착하고 거래량이 함께 늘면 하락 진정 신호로 볼 수 있습니다."), unsafe_allow_html=True)
@@ -1635,12 +2024,12 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
                 st.info("일봉 시세 자료가 없습니다.")
                 return
             avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
+            ordered = [s for s in swing_syms if s in avail]
             c1, c2 = st.columns([3, 1])
             with c1:
-                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v34_uw_syms")
+                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v40_uw_syms")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v34_uw_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v40_uw_win")
             st.markdown(build_insight_underwater(ohlcv_df, picks, win), unsafe_allow_html=True)
             st.plotly_chart(build_underwater_drawdown(ohlcv_df, picks, win), width="stretch")
             st.markdown(_guide_html("점선(평균 낙폭)보다 한참 아래에 머물수록 이 종목에서 드문 조정 구간입니다."), unsafe_allow_html=True)
@@ -1649,13 +2038,19 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             if ohlcv_df.empty:
                 st.info("일봉 시세 자료가 없습니다.")
                 return
-            grp = st.radio("대상 그룹", ["전체 (24)", "장기 코어 (11)", "스윙 실험 (13)"], horizontal=True, key="v34_hm_grp")
-            syms, label = (bundle["core_symbols"], "장기 코어") if grp.startswith("장기 코어") else ((bundle["swing_symbols"], "스윙 실험") if grp.startswith("스윙 실험") else (all_syms, "전체"))
+            hm_opt = st.selectbox("대상 묶음 (가독성을 위해 최대 15종목 표시)", ["낙폭 상위 12종목"] + SECTOR_ORDER, index=0, key="v40_hm_grp")
+            if hm_opt == "낙폭 상위 12종목":
+                sw_dd = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].sort_values("drawdown_52w_pct", ascending=True) if not ind_df.empty else pd.DataFrame()
+                syms = sw_dd["symbol"].head(12).tolist() if not sw_dd.empty else swing_syms[:12]
+                label = "스윙 낙폭 상위 12종목"
+            else:
+                syms = [s for s in swing_syms if sector_of(s) == hm_opt][:15]
+                label = hm_opt
             st.markdown(build_insight_correlation(ohlcv_df, syms), unsafe_allow_html=True)
             fig, n_cnt = build_correlation_heatmap(ohlcv_df, syms, label)
             st.plotly_chart(fig, width="stretch")
-            if n_cnt > 14:
-                st.caption("15종목 이상일 때는 셀 숫자를 생략하고 마우스 오버로 표시합니다.")
+            if len([s for s in swing_syms if sector_of(s) == hm_opt]) > 15:
+                st.caption("선택한 섹터 종목이 15개를 넘어 상위 15종목만 표시했습니다.")
             st.markdown(_guide_html("진한 붉은색일수록 같이 움직이고, 진한 초록·흰색에 가까울수록 분산 효과가 큽니다."), unsafe_allow_html=True)
 
         elif choice == "시장 대비 누가 버티나?":
@@ -1663,13 +2058,13 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
                 st.info("일봉 시세 자료가 없습니다.")
                 return
             avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
-            defaults = [s for s in ("VOO", "QQQM", "NVDA", "GLD") if s in ordered] or ordered[:3]
+            ordered = [s for s in swing_syms if s in avail]
+            defaults = [s for s in ("MSFT", "AMZN", "AMD", "CAT", "LLY") if s in ordered] or ordered[:4]
             c1, c2 = st.columns([3, 1])
             with c1:
-                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v34_norm_syms")
+                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v40_norm_syms")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v34_norm_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v40_norm_win")
             st.markdown(build_insight_normalized(ohlcv_df, picks, win), unsafe_allow_html=True)
             st.plotly_chart(build_normalized_performance(ohlcv_df, picks, win), width="stretch")
             st.markdown(_guide_html("시작일을 100으로 맞췄을 때 위쪽 선이 선택 기간 동안 더 잘 버틴 종목입니다."), unsafe_allow_html=True)
@@ -1677,7 +2072,10 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
 
 def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
-    st.markdown('<div class="sr-section-title">주요 공시 (개별 기업·실물 신탁)</div>', unsafe_allow_html=True)
+    swing_syms = bundle["swing_symbols"]
+    swing_set = set(swing_syms)
+
+    st.markdown('<div class="sr-section-title">스윙 주요 공시 (개별 기업)</div>', unsafe_allow_html=True)
     filings_df = bundle["filings_df"]
     umbrella_map = bundle["umbrella_map"]
     if filings_df is None or filings_df.empty:
@@ -1685,49 +2083,70 @@ def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     else:
         df = filings_df.copy()
         df["symbol"] = df["symbol"].astype(str).str.strip().str.upper() if "symbol" in df.columns else ""
+        df = df[df["symbol"].isin(swing_set)].copy()
         df["entity_type"] = df["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in df.columns else ""
         is_umb = df.apply(lambda r: umbrella_map[r["symbol"]] if r["symbol"] in umbrella_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
         op_df = df[~is_umb].copy()
         umb_df = df[is_umb].copy()
-
         if not op_df.empty and "filing_date" in op_df.columns:
             op_df = op_df.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
-        st.markdown(build_filings_table_html(op_df), unsafe_allow_html=True)
-
+        st.markdown(build_filings_table_html(op_df.head(40)), unsafe_allow_html=True)
         if not umb_df.empty:
             cnts = umb_df.groupby("symbol").size().sort_index()
-            st.caption("ETF 공시 요약: 총 " + str(len(umb_df)) + "건 (" + ", ".join(f"{ko_name(s)} {c}건" for s, c in cnts.items()) + ")")
+            st.caption("스윙 ETF 공시 요약: 총 " + str(len(umb_df)) + "건 (" + ", ".join(f"{ko_name(s)} {c}건" for s, c in cnts.head(10).items()) + ")")
 
-    st.markdown('<div class="sr-section-title">전체 종목 지표표 (24종목)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sr-section-title">스윙 전체 지표표 (민식이의 100)</div>', unsafe_allow_html=True)
     ind_df = bundle["indicators_df"]
     if ind_df.empty:
         st.info("지표 자료가 없습니다.")
     else:
-        fc1, fc2 = st.columns([3, 2])
-        with fc1:
-            grp_filter = st.radio("구분", ["전체", "장기 코어", "스윙 실험"], horizontal=True, key="v34_full_tbl_grp")
-        with fc2:
-            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v34_full_tbl_sort")
-        sub = ind_df.copy()
-        if grp_filter == "장기 코어":
-            sub = sub[sub["symbol"].isin(bundle["core_symbols"])]
-        elif grp_filter == "스윙 실험":
-            sub = sub[sub["symbol"].isin(bundle["swing_symbols"])]
+        c1, c2, c3 = st.columns([2.2, 2.2, 1.6], vertical_alignment="bottom")
+        with c1:
+            sec_opt = st.selectbox("섹터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v40_full_sec")
+        with c2:
+            q = st.text_input("종목 검색", value="", placeholder="한글명 또는 티커", key="v40_full_q").strip().lower()
+        with c3:
+            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v40_full_sort")
+
+        sub = ind_df[ind_df["symbol"].isin(swing_set)].copy()
+        if not sec_opt.startswith("전체"):
+            sub = sub[sub["symbol"].map(sector_of) == sec_opt]
+        if q:
+            sub = sub[sub["symbol"].map(lambda s: q in ko_name(s).lower() or q in str(s).lower())]
 
         st.markdown(build_full_indicators_table_html(sub, currency, usd_krw, sort_by), unsafe_allow_html=True)
-        st.caption("상장 기간이 짧은 종목(우주 혁신 ETF)은 52주 낙폭 계산에서 제외됩니다. 종목명 위에 마우스를 올리면 티커가 표시됩니다.")
+        st.caption(f"표시 중: {len(sub)} / {len(swing_syms)}종목 · 종목명 위에 마우스를 올리면 영문 티커가 표시됩니다.")
+
+
+def render_quiet_core_expander(bundle: dict[str, Any], currency: str) -> None:
+    """장기 코어(11종목)를 메인 내비게이션과 분리해 페이지 맨 아래 조용한 접이식 영역에 격리합니다."""
+    core_syms = bundle["core_symbols"]
+    ind_df = bundle["indicators_df"]
+    usd_krw = bundle.get("usd_krw")
+    st.markdown('<div class="sr-core-footer-wrap">', unsafe_allow_html=True)
+    with st.expander(f"장기 코어 별도 보기 ({len(core_syms)}종목)", expanded=False):
+        st.caption("36년 적립식 DCA 전용 자산으로, 상단 민식이의 100 스윙 집계·차트·공시에서 완전히 제외됩니다.")
+        top5 = get_core_top5_drawdown(ind_df, core_syms)
+        if not top5.empty:
+            st.plotly_chart(build_core_top5_bar(top5, currency, usd_krw), width="stretch")
+        st.markdown(build_core_summary_table_html(ind_df, core_syms, currency, usd_krw), unsafe_allow_html=True)
+        fdf_raw = bundle.get("filings_df")
+        if fdf_raw is not None and not fdf_raw.empty and "symbol" in fdf_raw.columns:
+            cf = fdf_raw[fdf_raw["symbol"].astype(str).str.strip().str.upper().isin(set(core_syms))].copy()
+            if not cf.empty:
+                st.caption(f"장기 코어 관련 공시: {len(cf)}건")
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def main() -> None:
-    st.set_page_config(page_title="Stock Radar", page_icon="🌿", layout="wide")
+    st.set_page_config(page_title="Stock Radar — 민식이의 100", page_icon="🌿", layout="wide")
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
     bundle = load_all_bundle()
 
-    # 에디토리얼 마스트헤드: 인라인 SVG 아이콘 + EYEBROW + 상태 알약 배지 + 세그먼트 토글
     hdr_l, hdr_r = st.columns([5.2, 1.3], vertical_alignment="center")
     with hdr_l:
-        st.markdown(build_masthead_html(bundle), unsafe_allow_html=True)
+        st.markdown(build_masthead_html(bundle, subtitle="MINSIK 100 · SWING RESEARCH"), unsafe_allow_html=True)
     with hdr_r:
         currency = st.radio(
             "통화",
@@ -1735,15 +2154,17 @@ def main() -> None:
             index=0,
             horizontal=True,
             label_visibility="collapsed",
-            key="v34_currency",
+            key="v40_currency",
         )
 
-    # 환율 미조회 시 안전 안내
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
         st.caption("실시간 환율을 불러오지 못해 USD로 표시합니다.")
 
-    tab_home, tab_swing, tab_charts, tab_all = st.tabs(["홈", "스윙 점검", "차트 분석", "공시·전체표"])
+    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 4개 탭
+    tab_home, tab_swing, tab_charts, tab_all = st.tabs(
+        ["홈", "스윙 점검", "차트 분석", "공시·전체표"]
+    )
 
     with tab_home:
         render_home_tab(bundle, currency)
@@ -1755,9 +2176,10 @@ def main() -> None:
         render_filings_and_table_tab(bundle, currency)
 
     st.markdown(
-        '<div class="sr-footer">교육·검증용 모니터링 도구이며 투자 자문이나 매매 권유가 아닙니다.</div>',
+        '<div class="sr-footer">민식이의 100 스윙 모니터링 도구 · 교육·검증용 참고 자료이며 투자 자문이나 매매 권유가 아닙니다.</div>',
         unsafe_allow_html=True,
     )
+    render_quiet_core_expander(bundle, currency)
 
 
 if __name__ == "__main__":

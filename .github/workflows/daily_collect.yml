@@ -1,8 +1,8 @@
-name: Daily Read-Only Stock Radar Collect
+name: Daily Read-Only Stock Radar Collect (Minsik 100)
 
 on:
   schedule:
-    # 화~토 07:30 KST (UTC 22:30, 월~금)
+    # Tue-Sat 07:30 KST (Mon-Fri 22:30 UTC)
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
 
@@ -14,215 +14,75 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  collect-and-publish:
+  collect:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    env:
-      PYTHONUTF8: "1"
-      PYTHONIOENCODING: "utf-8"
-      APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-      APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-      ALPACA_API_KEY: ${{ secrets.APCA_API_KEY_ID }}
-      ALPACA_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
+          cache: "pip"
 
-      - name: Install collector dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements_collect.txt ]; then
-            pip install -r requirements_collect.txt
-          elif [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          fi
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Prepare data directories
-        run: mkdir -p data/processed data/raw data/cloud logs
-
-      - name: Validate required secrets (names only)
+      - name: Collect daily bars (111 symbols, polite pacing, read-only)
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          ALPACA_API_KEY: ${{ secrets.APCA_API_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          STOCK_RADAR_SLEEP_SEC: "0.2"
+          STOCK_RADAR_DRY_RUN: "1"
         run: |
-          python - << 'EOF'
-          import os, sys
-          missing = [k for k in ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY") if not os.getenv(k, "").strip()]
-          if missing:
-              print(f"::error::필수 GitHub Secrets 누락: {', '.join(missing)}")
-              sys.exit(1)
-          print("[OK] Alpaca API Secrets 확인 완료 (값은 출력하지 않음)")
-          if not os.getenv("SEC_USER_AGENT", "").strip():
-              print("::warning::SEC_USER_AGENT Secret이 비어 있어 SEC 공시 수집 단계는 건너뜁니다.")
-          else:
-              print("[OK] SEC_USER_AGENT Secret 확인 완료")
-          EOF
+          python src/fetch_bars.py
 
-      - name: Run read-only collection pipeline & write status
+      - name: Calculate indicators
         run: |
-          python - << 'EOF'
-          import datetime as dt
-          import json
-          import os
-          import subprocess
-          import sys
-          import time
-          from pathlib import Path
+          python src/calc_indicators.py
 
-          root = Path(".")
-          started_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-          steps = []
-          bars_ok_count = 0
-          bars_fail_symbols = []
-          bars_status = "OK"
-
-          def run_cmd(name: str, cmd: list[str], allow_fail: bool = False) -> dict:
-              t0 = time.monotonic()
-              s_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-              print(f"\n=== START {name} ===")
-              proc = subprocess.run(cmd, check=False)
-              elapsed = round(time.monotonic() - t0, 2)
-              f_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-              status = "OK" if proc.returncode == 0 else ("WARN" if allow_fail else "FAILED")
-              print(f"=== END {name} | status={status} | exit_code={proc.returncode} | elapsed={elapsed}s ===")
-              return {
-                  "step": name,
-                  "started_at_utc": s_at,
-                  "finished_at_utc": f_at,
-                  "exit_code": proc.returncode,
-                  "elapsed_sec": elapsed,
-                  "status": status,
-              }
-
-          # 1. Load unique symbols from core + swing ticker configs
-          symbols = []
-          seen = set()
-          for cfg_rel in ("config/tickers.json", "config/tickers_swing.json"):
-              cfg_path = root / cfg_rel
-              if not cfg_path.is_file():
-                  print(f"[안내] 설정 파일 없음: {cfg_rel}")
-                  continue
-              payload = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
-              for item in payload.get("tickers", []):
-                  sym = str(item.get("symbol", "")).strip().upper()
-                  if sym and sym not in seen:
-                      seen.add(sym)
-                      symbols.append(sym)
-
-          # 2. Fetch daily bars for all symbols (read-only)
-          if Path("src/fetch_bars.py").is_file() and symbols:
-              t0 = time.monotonic()
-              s_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-              for sym in symbols:
-                  proc = subprocess.run([sys.executable, "src/fetch_bars.py", "--symbol", sym], check=False)
-                  if proc.returncode == 0:
-                      bars_ok_count += 1
-                  else:
-                      bars_fail_symbols.append(sym)
-              elapsed = round(time.monotonic() - t0, 2)
-              f_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-              if not bars_fail_symbols:
-                  bars_status = "OK"
-              elif bars_ok_count > 0:
-                  bars_status = "PARTIAL"
-              else:
-                  bars_status = "FAILED"
-              print(f"=== END fetch_bars | status={bars_status} | ok={bars_ok_count}/{len(symbols)} | fail={bars_fail_symbols} ===")
-              steps.append({
-                  "step": "fetch_bars",
-                  "started_at_utc": s_at,
-                  "finished_at_utc": f_at,
-                  "exit_code": 0 if bars_status == "OK" else (2 if bars_status == "PARTIAL" else 1),
-                  "elapsed_sec": elapsed,
-                  "status": bars_status,
-              })
-          else:
-              bars_status = "FAILED"
-              print("::error::src/fetch_bars.py 또는 ticker 설정 파일을 찾을 수 없습니다.")
-
-          # 3. Calculate indicators
-          calc_res = {"status": "SKIPPED"}
-          if Path("src/calc_indicators.py").is_file() and bars_ok_count > 0:
-              calc_res = run_cmd("calc_indicators", [sys.executable, "src/calc_indicators.py"])
-              steps.append(calc_res)
-
-          # 4. Fetch SEC filings (optional, requires SEC_USER_AGENT)
-          filings_res = {"status": "SKIPPED"}
-          if Path("src/fetch_filings.py").is_file() and os.getenv("SEC_USER_AGENT", "").strip():
-              filings_res = run_cmd("fetch_filings", [sys.executable, "src/fetch_filings.py", "--all"], allow_fail=True)
-              steps.append(filings_res)
-          else:
-              print("[건너뜀] fetch_filings (SEC_USER_AGENT 미설정 또는 스크립트 없음)")
-
-          # 5. Swing simulation (--dry-run ONLY, ZERO orders)
-          sim_res = {"status": "SKIPPED"}
-          if Path("src/paper_sim.py").is_file() and Path("data/processed/indicators_latest.csv").is_file():
-              cmd = [sys.executable, "src/paper_sim.py", "--dry-run"]
-              if Path("config/strategy_rules_swing.json").is_file():
-                  cmd += ["--rules", "config/strategy_rules_swing.json", "--out-prefix", "swing"]
-              sim_res = run_cmd("paper_sim_dry_run", cmd, allow_fail=True)
-              steps.append(sim_res)
-
-          # 6. Rule comparison
-          if Path("src/compare_rules.py").is_file() and Path("data/processed/indicators_latest.csv").is_file():
-              steps.append(run_cmd("compare_rules", [sys.executable, "src/compare_rules.py"], allow_fail=True))
-
-          # 7. Morning brief
-          if Path("src/daily_brief.py").is_file():
-              steps.append(run_cmd("daily_brief", [sys.executable, "src/daily_brief.py"], allow_fail=True))
-
-          # 8. Write last_run_status.json
-          if bars_status == "FAILED" or calc_res.get("status") == "FAILED":
-              overall_status = "FAILED"
-          elif bars_status == "PARTIAL" or filings_res.get("status") == "WARN":
-              overall_status = "PARTIAL"
-          else:
-              overall_status = "OK"
-
-          summary = {
-              "started_at_utc": started_at,
-              "finished_at_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-              "overall_status": overall_status,
-              "bars_ok_count": bars_ok_count,
-              "bars_fail_symbols": bars_fail_symbols,
-              "steps": steps,
-          }
-          status_path = Path("data/processed/last_run_status.json")
-          status_path.parent.mkdir(parents=True, exist_ok=True)
-          status_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(f"\n[DONE] overall_status={overall_status} | bars_ok={bars_ok_count} | bars_fail={len(bars_fail_symbols)}")
-
-          if overall_status == "FAILED":
-              sys.exit(1)
-          EOF
-
-      - name: Export safe read-only cloud snapshot
-        run: python src/export_cloud_snapshot.py
-
-      - name: Commit & push data/cloud/ snapshot only
+      - name: Fetch SEC filings (polite pacing, read-only)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          STOCK_RADAR_SLEEP_SEC: "0.2"
         run: |
-          set -euo pipefail
-          git add -- data/cloud/
+          python src/fetch_filings.py || true
 
-          # 보안 점검: 민감 파일 또는 DB가 스테이징되었으면 즉시 중단
-          if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)|\.(db|sqlite|sqlite3|key|pem|log)$'; then
-            echo "::error::보안 차단: 민감 파일이 스테이징 목록에 감지되었습니다."
-            git reset HEAD
-            exit 1
-          fi
+      - name: Run Swing planning simulation (--dry-run ONLY, zero orders)
+        run: |
+          python src/paper_sim.py --dry-run
 
-          if git diff --cached --quiet; then
-            echo "[안내] data/cloud/ 변경 사항이 없어 커밋을 건너뜁니다."
-            exit 0
-          fi
+      - name: Compare strategy presets (conservative / baseline / active)
+        run: |
+          python src/compare_rules.py
 
+      - name: Build daily brief
+        run: |
+          python src/daily_brief.py
+
+      - name: Export lightweight cloud snapshot (111 symbols x ~260 days)
+        env:
+          GITHUB_ACTIONS: "true"
+        run: |
+          python src/export_cloud_snapshot.py
+
+      - name: Commit and push updated cloud snapshot
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          STAMP="$(date -u '+%Y-%m-%d %H:%M UTC')"
-          git commit -m "chore(snapshot): auto-update cloud snapshot (${STAMP}) [skip ci]"
-          git push origin HEAD:main
+          git add data/cloud/
+          if git diff --cached --quiet; then
+            echo "No snapshot changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(data): update Minsik-100 cloud snapshot [skip ci]"
+          git push origin main

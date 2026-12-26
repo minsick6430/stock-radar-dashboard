@@ -1,84 +1,607 @@
 {
-  "_description": "중단타(Swing) 모의투자 테스트용 13종목 워치리스트 (장기 적립식 11종목 코어와 비중복)",
-  "watchlist_name": "swing_v1",
+  "name": "민식이의 100",
+  "description": "100 unique high-liquidity US equities/ETFs for Swing monitoring (zero overlap with 11 Core, TSM, or JPM).",
+  "count": 100,
   "tickers": [
     {
       "symbol": "MSFT",
-      "name": "Microsoft Corporation",
-      "asset_type": "us_equity",
-      "role_ko": "대형 소프트웨어·클라우드·AI 플랫폼"
+      "name_ko": "마이크로소프트",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
       "symbol": "AMZN",
-      "name": "Amazon.com, Inc.",
-      "asset_type": "us_equity",
-      "role_ko": "이커머스·AWS 클라우드 대형주"
+      "name_ko": "아마존",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "AAPL",
+      "name_ko": "애플",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "GOOGL",
+      "name_ko": "알파벳 A",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "META",
+      "name_ko": "메타",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "ORCL",
+      "name_ko": "오라클",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "CRM",
+      "name_ko": "세일즈포스",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "NOW",
+      "name_ko": "서비스나우",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "ADBE",
+      "name_ko": "어도비",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "INTU",
+      "name_ko": "인튜이트",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "PANW",
+      "name_ko": "팔로알토 네트웍스",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "CRWD",
+      "name_ko": "크라우드스트라이크",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "SNPS",
+      "name_ko": "시높시스",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "CDNS",
+      "name_ko": "케이던스 디자인",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "WDAY",
+      "name_ko": "워크데이",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "PLTR",
+      "name_ko": "팔란티어",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
       "symbol": "AMD",
-      "name": "Advanced Micro Devices, Inc.",
-      "asset_type": "us_equity",
-      "role_ko": "CPU·AI 가속기 반도체 모멘텀"
+      "name_ko": "AMD",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
       "symbol": "AVGO",
-      "name": "Broadcom Inc.",
-      "asset_type": "us_equity",
-      "role_ko": "커스텀 반도체·네트워킹·인프라 소프트웨어"
+      "name_ko": "브로드컴",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
-      "symbol": "UNP",
-      "name": "Union Pacific Corporation",
-      "asset_type": "us_equity",
-      "role_ko": "북미 철도 물류·산업 경기 민감주"
+      "symbol": "QCOM",
+      "name_ko": "퀄컴",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
-      "symbol": "CAT",
-      "name": "Caterpillar Inc.",
-      "asset_type": "us_equity",
-      "role_ko": "건설·광산 중장비 경기순환 대표주"
+      "symbol": "TXN",
+      "name_ko": "텍사스 인스트루먼트",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
+    },
+    {
+      "symbol": "MU",
+      "name_ko": "마이크론",
+      "sector": "빅테크·소프트웨어",
+      "role": "swing"
     },
     {
       "symbol": "BRK.B",
-      "name": "Berkshire Hathaway Inc. (Class B)",
-      "asset_type": "us_equity",
-      "role_ko": "보험·철도·에너지 복합 방어형 가치주"
+      "name_ko": "버크셔 해서웨이 B",
+      "sector": "금융·결제",
+      "role": "swing"
     },
     {
-      "symbol": "LLY",
-      "name": "Eli Lilly and Company",
-      "asset_type": "us_equity",
-      "role_ko": "대사질환·바이오 제약 성장주"
+      "symbol": "V",
+      "name_ko": "비자",
+      "sector": "금융·결제",
+      "role": "swing"
     },
     {
-      "symbol": "JNJ",
-      "name": "Johnson & Johnson",
-      "asset_type": "us_equity",
-      "role_ko": "제약·의료기기 방어형 헬스케어"
+      "symbol": "MA",
+      "name_ko": "마스터카드",
+      "sector": "금융·결제",
+      "role": "swing"
     },
     {
-      "symbol": "XOM",
-      "name": "Exxon Mobil Corporation",
-      "asset_type": "us_equity",
-      "role_ko": "통합 에너지·원유/정제 경기순환주"
+      "symbol": "AXP",
+      "name_ko": "아메리칸 익스프레스",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "GS",
+      "name_ko": "골드만삭스",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "MS",
+      "name_ko": "모건스탠리",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "BLK",
+      "name_ko": "블랙록",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "SCHW",
+      "name_ko": "찰스 슈왑",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "SPGI",
+      "name_ko": "S&P 글로벌",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "MCO",
+      "name_ko": "무디스",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "ICE",
+      "name_ko": "인터콘티넨탈 익스체인지",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "CME",
+      "name_ko": "CME 그룹",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "CB",
+      "name_ko": "처브",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "PGR",
+      "name_ko": "프로그레시브",
+      "sector": "금융·결제",
+      "role": "swing"
+    },
+    {
+      "symbol": "TRV",
+      "name_ko": "트래블러스",
+      "sector": "금융·결제",
+      "role": "swing"
     },
     {
       "symbol": "WMT",
-      "name": "Walmart Inc.",
-      "asset_type": "us_equity",
-      "role_ko": "필수소비재·대형 리테일 방어주"
+      "name_ko": "월마트",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "COST",
+      "name_ko": "코스트코",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "HD",
+      "name_ko": "홈디포",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "LOW",
+      "name_ko": "로우스",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "TGT",
+      "name_ko": "타깃",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "NKE",
+      "name_ko": "나이키",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "MCD",
+      "name_ko": "맥도날드",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "SBUX",
+      "name_ko": "스타벅스",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "CMG",
+      "name_ko": "치폴레",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "BKNG",
+      "name_ko": "부킹 홀딩스",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "TJX",
+      "name_ko": "TJX 컴퍼니스",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "PG",
+      "name_ko": "프록터앤드갬블",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "KO",
+      "name_ko": "코카콜라",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "PEP",
+      "name_ko": "펩시코",
+      "sector": "소비재·리테일",
+      "role": "swing"
+    },
+    {
+      "symbol": "CAT",
+      "name_ko": "캐터필러",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "UNP",
+      "name_ko": "유니온 퍼시픽",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "FDX",
+      "name_ko": "페덱스",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "UPS",
+      "name_ko": "UPS",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "DE",
+      "name_ko": "디어 앤 컴퍼니",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "LMT",
+      "name_ko": "록히드 마틴",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "RTX",
+      "name_ko": "RTX",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "NOC",
+      "name_ko": "노스롭 그루먼",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "HON",
+      "name_ko": "허니웰",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "ETN",
+      "name_ko": "이튼",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "GE",
+      "name_ko": "GE 에어로스페이스",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "CSX",
+      "name_ko": "CSX",
+      "sector": "물류·산업·방산",
+      "role": "swing"
+    },
+    {
+      "symbol": "LLY",
+      "name_ko": "일라이 릴리",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "JNJ",
+      "name_ko": "존슨앤드존슨",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "UNH",
+      "name_ko": "유나이티드헬스",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "ABBV",
+      "name_ko": "애브비",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "MRK",
+      "name_ko": "머크",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "PFE",
+      "name_ko": "화이자",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "TMO",
+      "name_ko": "써모피셔 사이언티픽",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "ABT",
+      "name_ko": "애보트",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "ISRG",
+      "name_ko": "인튜이티브 서지컬",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "SYK",
+      "name_ko": "스트라이커",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "VRTX",
+      "name_ko": "버텍스 파마",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "REGN",
+      "name_ko": "리제네론",
+      "sector": "헬스케어·바이오",
+      "role": "swing"
+    },
+    {
+      "symbol": "XOM",
+      "name_ko": "엑슨모빌",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "CVX",
+      "name_ko": "셰브런",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "COP",
+      "name_ko": "코노코필립스",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "SLB",
+      "name_ko": "슐럼버거",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "FCX",
+      "name_ko": "프리포트 맥모란",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "NEM",
+      "name_ko": "뉴몬트",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "LIN",
+      "name_ko": "린데",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "NEE",
+      "name_ko": "넥스트에라 에너지",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "SO",
+      "name_ko": "서던 컴퍼니",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "VST",
+      "name_ko": "비스트라",
+      "sector": "에너지·원자재·유틸",
+      "role": "swing"
+    },
+    {
+      "symbol": "NFLX",
+      "name_ko": "넷플릭스",
+      "sector": "통신·미디어",
+      "role": "swing"
+    },
+    {
+      "symbol": "DIS",
+      "name_ko": "디즈니",
+      "sector": "통신·미디어",
+      "role": "swing"
+    },
+    {
+      "symbol": "TMUS",
+      "name_ko": "T모바일",
+      "sector": "통신·미디어",
+      "role": "swing"
+    },
+    {
+      "symbol": "VZ",
+      "name_ko": "버라이즌",
+      "sector": "통신·미디어",
+      "role": "swing"
+    },
+    {
+      "symbol": "T",
+      "name_ko": "AT&T",
+      "sector": "통신·미디어",
+      "role": "swing"
+    },
+    {
+      "symbol": "AMT",
+      "name_ko": "아메리칸 타워",
+      "sector": "리츠·인프라",
+      "role": "swing"
+    },
+    {
+      "symbol": "PLD",
+      "name_ko": "프롤로지스",
+      "sector": "리츠·인프라",
+      "role": "swing"
+    },
+    {
+      "symbol": "EQIX",
+      "name_ko": "에퀴닉스",
+      "sector": "리츠·인프라",
+      "role": "swing"
+    },
+    {
+      "symbol": "O",
+      "name_ko": "리얼티 인컴",
+      "sector": "리츠·인프라",
+      "role": "swing"
     },
     {
       "symbol": "IWM",
-      "name": "iShares Russell 2000 ETF",
-      "asset_type": "etf",
-      "role_ko": "미국 중소형주 지수 추종 ETF"
+      "name_ko": "러셀 2000 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
     },
     {
       "symbol": "TLT",
-      "name": "iShares 20+ Year Treasury Bond ETF",
-      "asset_type": "etf",
-      "role_ko": "미국 장기국채 금리 헤지용 ETF"
+      "name_ko": "미국 20년+ 국채",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
+    },
+    {
+      "symbol": "XLF",
+      "name_ko": "금융 섹터 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
+    },
+    {
+      "symbol": "XLI",
+      "name_ko": "산업재 섹터 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
+    },
+    {
+      "symbol": "XLE",
+      "name_ko": "에너지 섹터 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
+    },
+    {
+      "symbol": "XLV",
+      "name_ko": "헬스케어 섹터 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
+    },
+    {
+      "symbol": "HYG",
+      "name_ko": "하이일드 회사채 ETF",
+      "sector": "섹터·채권 ETF",
+      "role": "swing"
     }
   ]
 }
