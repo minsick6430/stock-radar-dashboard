@@ -1,10 +1,10 @@
 {
   "as_of_date": "2026-12-24",
-  "generated_at_kst": "2026-12-27 05:29 KST",
-  "ticker_count": 24,
-  "bar_rows": 6489,
+  "generated_at_kst": "2026-12-27 06:12 KST",
+  "ticker_count": 11,
+  "bar_rows": 2927,
   "filings_rows": 130,
-  "source": "local-windows",
+  "source": "github-actions",
   "usd_krw": 1334.75,
   "fx_date": "2026-12-24",
   "fx_source": "frankfurter"
