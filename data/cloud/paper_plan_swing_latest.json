@@ -3,11 +3,11 @@
   "disclaimer": "교육 및 모의투자(Paper Trading) 시뮬레이션 전용 규칙입니다. 투자 자문이나 매매 권유가 아닙니다.",
   "paper_only": true,
   "paper_base_url": "https://paper-api.alpaca.markets",
-  "plan_date": "2026-12-27",
-  "generated_at_utc": "2026-12-26T18:39:04.777115+00:00",
+  "plan_date": "2026-12-26",
+  "generated_at_utc": "2026-12-26T19:47:01.159237+00:00",
   "priority_sort": "drawdown_52w_pct_asc",
   "rules_hash": "304aa28653f95e59e6263262897a93b7e9f7ab1a1dcc10a46dab3fd109d45cca",
-  "plan_hash": "44a658d7c8995b4543499dbbd1476bc0f9ab2809d4f78aff664c093fcacf48f3",
+  "plan_hash": "0cd7d5269581b4305f744a365f96cbcaaf8a9627a24e20dd77495b15e1b8c56c",
   "limits": {
     "max_order_notional_usd": 10.0,
     "max_orders_per_day": 3,
@@ -21,7 +21,7 @@
       "type": "market",
       "time_in_force": "day",
       "notional": "10.00",
-      "client_order_id": "sr-20261227-CAT-BUY",
+      "client_order_id": "sr-20261226-CAT-BUY",
       "drawdown_52w_pct": -45.2,
       "filing_review_flags": [],
       "rule_reason": "52주낙폭<=-15.0%"
@@ -32,7 +32,7 @@
       "type": "market",
       "time_in_force": "day",
       "notional": "10.00",
-      "client_order_id": "sr-20261227-AMD-BUY",
+      "client_order_id": "sr-20261226-AMD-BUY",
       "drawdown_52w_pct": -26.86,
       "filing_review_flags": [],
       "rule_reason": "52주낙폭<=-15.0%"
@@ -43,7 +43,7 @@
       "type": "market",
       "time_in_force": "day",
       "notional": "10.00",
-      "client_order_id": "sr-20261227-AVGO-BUY",
+      "client_order_id": "sr-20261226-AVGO-BUY",
       "drawdown_52w_pct": -19.51,
       "filing_review_flags": [],
       "rule_reason": "52주낙폭<=-15.0%"
@@ -59,7 +59,7 @@
       "filing_flags": [],
       "decision": "PLAN_BUY",
       "notional_usd": 10.0,
-      "client_order_id": "sr-20261227-CAT-BUY",
+      "client_order_id": "sr-20261226-CAT-BUY",
       "reason": "52주낙폭<=-15.0%"
     },
     {
@@ -71,7 +71,7 @@
       "filing_flags": [],
       "decision": "PLAN_BUY",
       "notional_usd": 10.0,
-      "client_order_id": "sr-20261227-AMD-BUY",
+      "client_order_id": "sr-20261226-AMD-BUY",
       "reason": "52주낙폭<=-15.0%"
     },
     {
@@ -83,7 +83,7 @@
       "filing_flags": [],
       "decision": "PLAN_BUY",
       "notional_usd": 10.0,
-      "client_order_id": "sr-20261227-AVGO-BUY",
+      "client_order_id": "sr-20261226-AVGO-BUY",
       "reason": "52주낙폭<=-15.0%"
     },
     {

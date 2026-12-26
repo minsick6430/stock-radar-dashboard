@@ -1,41 +1,48 @@
 {
-  "started_at_utc": "2026-12-26T18:38:35Z",
-  "finished_at_utc": "2026-12-26T18:39:04Z",
+  "started_at_utc": "2026-12-26T19:46:52Z",
+  "finished_at_utc": "2026-12-26T19:47:01Z",
   "overall_status": "OK",
   "bars_ok_count": 24,
   "bars_fail_symbols": [],
   "steps": [
     {
       "step": "fetch_bars",
-      "status": "OK",
+      "started_at_utc": "2026-12-26T19:46:52Z",
+      "finished_at_utc": "2026-12-26T19:47:00Z",
       "exit_code": 0,
-      "elapsed_sec": 26.34,
-      "ok_count": 24,
-      "fail_count": 0,
-      "fail_symbols": []
+      "elapsed_sec": 7.61,
+      "status": "OK"
     },
     {
       "step": "calc_indicators",
-      "started_at_utc": "2026-12-26T18:39:01Z",
-      "finished_at_utc": "2026-12-26T18:39:02Z",
+      "started_at_utc": "2026-12-26T19:47:00Z",
+      "finished_at_utc": "2026-12-26T19:47:00Z",
       "exit_code": 0,
-      "elapsed_sec": 0.42,
+      "elapsed_sec": 0.34,
       "status": "OK"
     },
     {
-      "step": "fetch_filings",
-      "started_at_utc": "2026-12-26T18:39:02Z",
-      "finished_at_utc": "2026-12-26T18:39:04Z",
+      "step": "paper_sim_dry_run",
+      "started_at_utc": "2026-12-26T19:47:00Z",
+      "finished_at_utc": "2026-12-26T19:47:01Z",
       "exit_code": 0,
-      "elapsed_sec": 2.28,
+      "elapsed_sec": 0.32,
       "status": "OK"
     },
     {
-      "step": "paper_sim_swing_dry_run",
-      "started_at_utc": "2026-12-26T18:39:04Z",
-      "finished_at_utc": "2026-12-26T18:39:04Z",
+      "step": "compare_rules",
+      "started_at_utc": "2026-12-26T19:47:01Z",
+      "finished_at_utc": "2026-12-26T19:47:01Z",
       "exit_code": 0,
-      "elapsed_sec": 0.5,
+      "elapsed_sec": 0.03,
+      "status": "OK"
+    },
+    {
+      "step": "daily_brief",
+      "started_at_utc": "2026-12-26T19:47:01Z",
+      "finished_at_utc": "2026-12-26T19:47:01Z",
+      "exit_code": 0,
+      "elapsed_sec": 0.03,
       "status": "OK"
     }
   ]
