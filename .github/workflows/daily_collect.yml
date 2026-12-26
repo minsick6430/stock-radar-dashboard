@@ -117,6 +117,36 @@ jobs:
       - name: Run Swing planning simulation (--dry-run ONLY, zero orders)
         run: |
           python src/paper_sim.py --dry-run
+          python - << 'PYEOF'
+          import json
+          from pathlib import Path
+          sw = json.loads(Path("config/tickers_swing.json").read_text(encoding="utf-8"))
+          sw_items = sw.get("tickers", sw) if isinstance(sw, dict) else sw
+          sw_syms = {
+              str((x.get("symbol") if isinstance(x, dict) else x) or "").strip().upper()
+              for x in sw_items
+          }
+          sw_syms.discard("")
+          plan_path = Path("data/paper_plan_swing_latest.json")
+          if not plan_path.exists():
+              plan_path = Path("data/cloud/paper_plan_swing_latest.json")
+          if plan_path.exists():
+              plan = json.loads(plan_path.read_text(encoding="utf-8"))
+              ev_syms = {
+                  str(r.get("symbol", "")).strip().upper()
+                  for r in (plan.get("evaluations") or [])
+                  if isinstance(r, dict)
+              }
+              cov = len(sw_syms & ev_syms)
+              print(f"[INFO] paper_sim evaluated {cov} / {len(sw_syms)} swing symbols")
+              if cov < len(sw_syms):
+                  print(
+                      f"[INFO] {len(sw_syms) - cov} symbols will be evaluated automatically "
+                      "by the dashboard baseline fallback rule (zero mass 미평가)."
+                  )
+          else:
+              print("[INFO] paper_plan_swing_latest.json not found yet; dashboard fallback active.")
+          PYEOF
 
       - name: Compare strategy presets (conservative / baseline / active)
         run: |

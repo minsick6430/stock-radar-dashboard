@@ -269,12 +269,14 @@ DECISION_KO = {
     "CAPPED": "한도 보류",
     "BLOCKED": "제외",
     "SKIP": "관망",
+    "NO_DATA": "데이터 부족",
 }
 DECISION_COLORS = {
     "매수 검토": "#23533A",
     "한도 보류": "#8C5E26",
     "제외": "#8C3B32",
     "관망": "#5F5B53",
+    "데이터 부족": "#7A746A",
     "코어": "#2C3531",
 }
 DECISION_BG = {
@@ -282,6 +284,7 @@ DECISION_BG = {
     "한도 보류": "#F5ECDC",
     "제외": "#F4E4E2",
     "관망": "#EFECE6",
+    "데이터 부족": "#ECE7DE",
     "코어": "#EAE8E2",
 }
 GROUP_COLORS = {
@@ -411,7 +414,8 @@ div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(8), div[da
 .sr-masthead-row {{ display: flex; align-items: center; gap: 11px; }}
 .sr-radar-icon {{ flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #E9F2EC; border: 1px solid #CBE0D2; }}
 .sr-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #9A7B56; text-transform: uppercase; line-height: 1.1; margin-bottom: 2px; }}
-.sr-status-pills {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }}
+.sr-status-pills {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; margin-bottom: 18px; }}
+.sr-masthead-spacer {{ height: 10px; }}
 .sr-meta-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #EFEAE0; border: 1px solid #E2DBD0; color: #4A463F; white-space: nowrap; font-variant-numeric: tabular-nums; }}
 .sr-meta-pill-ok {{ background: #E6F0EA; border-color: #C7DFD0; color: #23533A; }}
 .sr-meta-pill-warn {{ background: #F5ECDC; border-color: #E7D5B4; color: #8C5E26; }}
@@ -469,7 +473,7 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
   font-weight: 600 !important;
   font-size: 14px !important;
 }}
-.sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 4px 0 14px 0; }}
+.sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 12px 0 16px 0; }}
 .sr-core-footer-wrap {{ margin-top: 22px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
@@ -976,6 +980,131 @@ def load_ohlcv_with_fallback(base_dir: Path | None = None) -> tuple[pd.DataFrame
     return pd.DataFrame(), "missing"
 
 
+def _extract_default_drawdown_threshold(raw_plan: dict[str, Any] | None, rule_comp: dict[str, Any] | None) -> float:
+    """활성 스윙 규칙(기본형)의 52주 낙폭 기준치를 추출합니다 (기본 -15.0%)."""
+    for src_obj in (raw_plan, rule_comp):
+        if not isinstance(src_obj, dict):
+            continue
+        for key in ("drawdown_threshold_pct", "entry_drawdown_pct", "buy_drawdown_pct"):
+            val = src_obj.get(key)
+            if val is not None:
+                try:
+                    num = float(val)
+                    return num if num < 0 else -num
+                except (TypeError, ValueError):
+                    pass
+        rules = src_obj.get("rules")
+        if isinstance(rules, dict):
+            for key in ("drawdown_threshold_pct", "entry_drawdown_pct"):
+                val = rules.get(key)
+                if val is not None:
+                    try:
+                        num = float(val)
+                        return num if num < 0 else -num
+                    except (TypeError, ValueError):
+                        pass
+    return -15.0
+
+
+def complete_swing_plan(
+    indicators_df: pd.DataFrame | None,
+    swing_list: list[dict[str, str]],
+    raw_plan: dict[str, Any] | None,
+    rule_comp: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """paper_sim 결과에 누락된 신규 스윙 종목을 기본형 규칙으로 자동 평가해 대량 '미평가'를 제거합니다."""
+    base_plan: dict[str, Any] = dict(raw_plan) if isinstance(raw_plan, dict) else {}
+    existing_evals = [
+        dict(r) for r in (base_plan.get("evaluations") or [])
+        if isinstance(r, dict) and r.get("symbol")
+    ]
+    eval_by_sym: dict[str, dict[str, Any]] = {}
+    for r in existing_evals:
+        sym = str(r["symbol"]).strip().upper()
+        r["symbol"] = sym
+        eval_by_sym[sym] = r
+
+    if indicators_df is None or indicators_df.empty or "symbol" not in indicators_df.columns:
+        base_plan["evaluations"] = existing_evals
+        return base_plan
+
+    swing_syms = {str(x.get("symbol", "")).strip().upper() for x in swing_list if x.get("symbol")}
+    dd_threshold = _extract_default_drawdown_threshold(base_plan, rule_comp)
+
+    # 최대 매수 검토 한도: 원본 계획에 값이 있으면 사용, 없으면 기존 매수 검토 건수 이상(기본 5)
+    existing_buy_cnt = sum(1 for r in eval_by_sym.values() if str(r.get("decision", "")).upper() == "PLAN_BUY")
+    max_buy_cap = None
+    for key in ("max_positions", "max_open_positions", "max_swing_positions", "max_buy_count"):
+        if base_plan.get(key) is not None:
+            try:
+                max_buy_cap = int(base_plan[key])
+                break
+            except (TypeError, ValueError):
+                pass
+    if max_buy_cap is None or max_buy_cap < existing_buy_cnt:
+        max_buy_cap = max(existing_buy_cnt, 5)
+
+    # indicators_df에서 누락된 스윙 종목 수집
+    ind = indicators_df.copy()
+    ind["symbol"] = ind["symbol"].astype(str).str.strip().str.upper()
+    missing_rows: list[dict[str, Any]] = []
+    for _, row in ind.iterrows():
+        sym = str(row.get("symbol") or "").strip().upper()
+        if not sym or sym not in swing_syms or sym in eval_by_sym:
+            continue
+        dd_raw = row.get("drawdown_52w_pct")
+        close_raw = row.get("close")
+        dd_val = pd.to_numeric(dd_raw, errors="coerce") if dd_raw is not None else float("nan")
+        close_val = pd.to_numeric(close_raw, errors="coerce") if close_raw is not None else float("nan")
+        missing_rows.append({
+            "symbol": sym,
+            "drawdown_52w_pct": None if pd.isna(dd_val) else float(dd_val),
+            "close": None if pd.isna(close_val) else float(close_val),
+        })
+
+    # 낙폭이 깊은 순으로 우선 배정 (매수 검토 -> 한도 보류 -> 관망 -> 데이터 부족)
+    missing_rows.sort(key=lambda r: (r["drawdown_52w_pct"] is None, r["drawdown_52w_pct"] if r["drawdown_52w_pct"] is not None else 999.0))
+    buy_used = existing_buy_cnt
+    auto_added = 0
+    for mr in missing_rows:
+        sym = mr["symbol"]
+        dd = mr["drawdown_52w_pct"]
+        if dd is None:
+            code = "NO_DATA"
+            reason = "52주 낙폭 지표 데이터 부족"
+        elif dd <= dd_threshold:
+            if buy_used < max_buy_cap:
+                code = "PLAN_BUY"
+                reason = f"기본형 기준 충족 (52주 {dd:.1f}% ≤ {dd_threshold:.0f}%)"
+                buy_used += 1
+            else:
+                code = "CAPPED"
+                reason = f"기본형 기준 충족 · 동시 한도 보류 (52주 {dd:.1f}%)"
+        else:
+            code = "SKIP"
+            reason = f"기본형 기준 미충족 (52주 {dd:.1f}% > {dd_threshold:.0f}%)"
+        eval_by_sym[sym] = {
+            "symbol": sym,
+            "decision": code,
+            "drawdown_52w_pct": dd,
+            "close": mr["close"],
+            "reason": reason,
+            "source": "auto_fallback_baseline",
+        }
+        auto_added += 1
+
+    # 기존 순서 유지 후 신규 평가 항목을 낙폭 순으로 덧붙임
+    final_evals = list(existing_evals)
+    existing_set = {r["symbol"] for r in existing_evals}
+    for mr in missing_rows:
+        if mr["symbol"] not in existing_set:
+            final_evals.append(eval_by_sym[mr["symbol"]])
+
+    base_plan["evaluations"] = final_evals
+    base_plan["auto_evaluated_count"] = auto_added
+    return base_plan
+
+
 def load_all_bundle(base_dir: Path | None = None, allow_fx_network: bool = True) -> dict[str, Any]:
     root = base_dir or ROOT_DIR
     cfg_dir = root / "config"
@@ -999,6 +1128,7 @@ def load_all_bundle(base_dir: Path | None = None, allow_fx_network: bool = True)
     umbrella_map = load_umbrella_map(root)
 
     usd_krw, fx_src = get_usd_krw_rate(snapshot_meta, allow_network=allow_fx_network)
+    paper_plan = complete_swing_plan(raw_ind, swing_list, paper_plan, rule_comp)
     indicators_df = enrich_indicators(raw_ind, core_list, swing_list, paper_plan)
     is_cloud = (bars_src == "cloud") or any(s == "cloud" for s in (ind_src, plan_src, rule_src, filings_src))
 
@@ -1046,7 +1176,7 @@ def enrich_indicators(
             rows.append({"symbol": x["symbol"], "name_ko": ko_name(x["symbol"]), "group": "장기 코어", "role": x["role"], "판정": dec_map.get(x["symbol"], "코어")})
         for x in swing_list:
             if x["symbol"] not in core_set:
-                rows.append({"symbol": x["symbol"], "name_ko": ko_name(x["symbol"]), "group": "스윙 실험", "role": x["role"], "판정": dec_map.get(x["symbol"], "미평가")})
+                rows.append({"symbol": x["symbol"], "name_ko": ko_name(x["symbol"]), "group": "스윙 실험", "role": x["role"], "판정": dec_map.get(x["symbol"], "데이터 부족")})
         return pd.DataFrame(rows)
 
     df = indicators_df.copy()
@@ -1060,7 +1190,7 @@ def enrich_indicators(
         lambda s: "공통" if (s in core_set and s in swing_set) else ("장기 코어" if s in core_set else ("스윙 실험" if s in swing_set else "기타"))
     )
     df["role"] = df["symbol"].map(lambda s: role_map.get(s, ""))
-    df["판정"] = df["symbol"].map(lambda s: dec_map.get(s, "코어" if s in core_set else "미평가"))
+    df["판정"] = df["symbol"].map(lambda s: dec_map.get(s, "코어" if s in core_set else "데이터 부족"))
     if "history_status" in df.columns:
         df["상태"] = df["history_status"].astype(str).str.strip().str.lower().map(lambda v: HISTORY_KO.get(v, "정상"))
     else:
@@ -2362,6 +2492,8 @@ def main() -> None:
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
         st.caption("실시간 환율을 불러오지 못해 USD로 표시합니다.")
+
+    st.markdown('<div class="sr-masthead-spacer"></div>', unsafe_allow_html=True)
 
     # 메인 내비게이션: 100% 민식이의 100 스윙 전용 4개 필 버튼 (DOM 독립)
     nav_tabs = ["홈", "스윙 점검", "차트 분석", "공시·전체표"]
