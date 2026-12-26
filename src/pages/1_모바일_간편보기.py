@@ -1,12 +1,4 @@
-"""Stock Radar v3 — 모바일 간편보기 페이지 (~390px 화면 최적화).
-
-- 무거운 차트/가로 스크롤 테이블 없음
-- 세로 카드형 구성:
-  1) 오늘의 브리핑 (3줄 요약)
-  2) 장기 코어 낙폭 TOP 5 (모바일 가로 막대)
-  3) 스윙 매수 검토 (매수 검토 / 한도 보류 종목만)
-  4) 주요 공시 (최근 5건 원문 링크)
-"""
+"""Stock Radar v3.2 — 모바일 간편보기 (Warm Ivory & Espresso, ~390px 최적화)."""
 
 from __future__ import annotations
 
@@ -22,71 +14,72 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from dashboard import (  # noqa: E402
+    BG_CANVAS_BOT,
+    BG_CANVAS_TOP,
     BG_CARD,
-    BG_PAGE,
     BORDER_HAIRLINE,
+    BRONZE_AMBER,
     DECISION_BG,
     DECISION_COLORS,
     DECISION_KO,
     ENTITY_KO,
-    NAVY_PRIMARY,
-    TEAL_SWING,
+    FOREST_GREEN,
+    INK_CHARCOAL,
     TEXT_MUTED,
-    TEXT_PRIMARY,
     build_smart_brief_lines,
     build_status_strip,
+    format_price,
     get_core_top5_drawdown,
+    ko_span,
     load_all_bundle,
 )
 
 MOBILE_CSS = f"""
 <style>
-.stApp {{ background: linear-gradient(180deg, #E8EEF6 0%, #F2F5FA 38%, #EEF2F7 100%); color: {TEXT_PRIMARY}; }}
+.stApp {{ background: linear-gradient(180deg, {BG_CANVAS_TOP} 0%, {BG_CANVAS_BOT} 100%); color: {INK_CHARCOAL}; }}
 .block-container {{ padding: 3.2rem 0.95rem 2.2rem 0.95rem; max-width: 460px; }}
-.mb-hdr {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-top: 4px solid {NAVY_PRIMARY}; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 13px 16px; margin-bottom: 14px; }}
-.mb-title-row {{ display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }}
-.mb-dot {{ width: 8px; height: 8px; border-radius: 999px; background: {NAVY_PRIMARY}; display: inline-block; }}
-.mb-title {{ font-size: 1.24rem; font-weight: 800; color: {NAVY_PRIMARY}; margin: 0; }}
-.mb-meta {{ font-size: 0.77rem; color: {TEXT_MUTED}; font-weight: 600; font-variant-numeric: tabular-nums; }}
-.mb-card {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 15px 16px; margin-bottom: 13px; }}
-.mb-card-title {{ font-size: 0.96rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 0 0 10px 0; }}
-.mb-brief {{ margin: 0; padding-left: 16px; font-size: 0.88rem; line-height: 1.62; color: {TEXT_PRIMARY}; }}
-.mb-brief li {{ margin-bottom: 6px; }}
-.mb-brief li:last-child {{ margin-bottom: 0; }}
+.mb-title {{ font-size: 1.32rem; font-weight: 800; color: {INK_CHARCOAL}; margin: 0 0 2px 0; font-family: Georgia, "Noto Serif KR", serif; }}
+.mb-meta {{ font-size: 0.76rem; color: {TEXT_MUTED}; font-weight: 500; font-variant-numeric: tabular-nums; margin-bottom: 6px; }}
+.mb-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.04); padding: 15px 16px; margin-bottom: 12px; }}
+.mb-card-title {{ font-size: 0.95rem; font-weight: 700; color: {INK_CHARCOAL}; margin: 0 0 10px 0; }}
+.mb-brief-row {{ display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.86rem; line-height: 1.54; color: {INK_CHARCOAL}; }}
+.mb-brief-row:last-child {{ border-bottom: none; padding-bottom: 2px; }}
+.mb-dot {{ flex: 0 0 auto; width: 22px; height: 22px; border-radius: 999px; background: #F5ECDC; color: {BRONZE_AMBER}; border: 1px solid #E8D8BC; font-size: 0.70rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; font-variant-numeric: tabular-nums; }}
 .mb-bar-row {{ margin-bottom: 10px; }}
-.mb-bar-top {{ display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; color: {TEXT_PRIMARY}; margin-bottom: 4px; font-variant-numeric: tabular-nums; }}
-.mb-bar-track {{ background: #EDF1F7; border-radius: 999px; height: 9px; width: 100%; overflow: hidden; }}
-.mb-bar-fill {{ background: {NAVY_PRIMARY}; height: 9px; border-radius: 999px; }}
-.mb-item {{ display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #EEF2F6; font-size: 0.88rem; font-variant-numeric: tabular-nums; }}
+.mb-bar-top {{ display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; color: {INK_CHARCOAL}; margin-bottom: 4px; font-variant-numeric: tabular-nums; }}
+.mb-bar-track {{ background: #ECE6DA; border-radius: 999px; height: 8px; width: 100%; overflow: hidden; }}
+.mb-bar-fill {{ background: {INK_CHARCOAL}; height: 8px; border-radius: 999px; }}
+.mb-bar-fill-top {{ background: {FOREST_GREEN}; height: 8px; border-radius: 999px; }}
+.mb-item {{ display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.86rem; font-variant-numeric: tabular-nums; }}
 .mb-item:last-child {{ border-bottom: none; padding-bottom: 2px; }}
-.mb-pill {{ padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }}
-.mb-link {{ color: {TEAL_SWING}; text-decoration: none; font-weight: 600; font-size: 0.82rem; }}
+.mb-pill {{ padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }}
+.mb-link {{ color: {FOREST_GREEN}; text-decoration: none; font-weight: 600; font-size: 0.82rem; }}
 .mb-empty {{ font-size: 0.84rem; color: {TEXT_MUTED}; }}
-.mb-footer {{ margin-top: 16px; font-size: 0.74rem; color: {TEXT_MUTED}; text-align: center; }}
+.mb-footer {{ margin-top: 14px; font-size: 0.74rem; color: {TEXT_MUTED}; text-align: center; }}
 </style>
 """
 
 
-def build_mobile_top5_html(top5_df: pd.DataFrame) -> str:
+def build_mobile_top5_html(top5_df: pd.DataFrame, currency: str, usd_krw: float | None) -> str:
     if top5_df.empty:
         return '<div class="mb-empty">표시할 낙폭 자료가 없습니다.</div>'
     max_abs = max(abs(float(top5_df["drawdown_52w_pct"].min())), 1.0)
     rows_html = []
-    for _, row in top5_df.iterrows():
-        sym = html.escape(str(row["symbol"]))
+    for idx, (_, row) in enumerate(top5_df.iterrows()):
         dd = float(row["drawdown_52w_pct"])
         pct_width = min(100.0, max(6.0, (abs(dd) / max_abs) * 100.0))
-        close_txt = f"${float(row['close']):,.2f}" if pd.notna(row.get("close")) else ""
+        p_txt = format_price(row.get("close"), currency, usd_krw)
+        fill_cls = "mb-bar-fill-top" if idx == 0 else "mb-bar-fill"
         rows_html.append(
             f'<div class="mb-bar-row">'
-            f'<div class="mb-bar-top"><span>{sym} {html.escape(close_txt)}</span><span>{dd:.1f}%</span></div>'
-            f'<div class="mb-bar-track"><div class="mb-bar-fill" style="width:{pct_width:.1f}%;"></div></div>'
+            f'<div class="mb-bar-top"><span>{ko_span(row["symbol"], bold=True)} <span style="color:{TEXT_MUTED};font-weight:500;">{html.escape(p_txt)}</span></span><span>{dd:.1f}%</span></div>'
+            f'<div class="mb-bar-track"><div class="{fill_cls}" style="width:{pct_width:.1f}%;"></div></div>'
             f'</div>'
         )
     return "".join(rows_html)
 
 
-def build_mobile_swing_html(paper_plan: dict | None) -> str:
+def build_mobile_swing_html(paper_plan: dict | None, currency: str, usd_krw: float | None) -> str:
     if not paper_plan:
         return '<div class="mb-empty">스윙 점검 자료가 없습니다.</div>'
     picked = []
@@ -100,14 +93,15 @@ def build_mobile_swing_html(paper_plan: dict | None) -> str:
         return '<div class="mb-empty">현재 매수 검토·한도 보류 종목이 없습니다.</div>'
     items = []
     for row, label in picked:
-        sym = html.escape(str(row.get("symbol", "")))
+        p_txt = format_price(row.get("close"), currency, usd_krw)
         dd = row.get("drawdown_52w_pct")
         dd_txt = f"{float(dd):.1f}%" if dd is not None and pd.notna(dd) else "-"
         fg = DECISION_COLORS[label]
         bg = DECISION_BG[label]
         items.append(
             f'<div class="mb-item">'
-            f'<span><b>{sym}</b> · {dd_txt}</span>'
+            f'<div><div>{ko_span(row.get("symbol", ""), bold=True)}</div>'
+            f'<div style="color:{TEXT_MUTED};font-size:0.77rem;">{html.escape(p_txt)} · 52주 {dd_txt}</div></div>'
             f'<span class="mb-pill" style="color:{fg};background:{bg};">{label}</span>'
             f'</div>'
         )
@@ -128,7 +122,6 @@ def build_mobile_filings_html(filings_df: pd.DataFrame | None, umbrella_map: dic
         op = op.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
     items = []
     for _, row in op.head(limit).iterrows():
-        sym = html.escape(str(row.get("symbol", "")))
         form = html.escape(str(row.get("form", "")))
         fdate = html.escape(str(row.get("filing_date", "")))
         kind = html.escape(ENTITY_KO.get(str(row.get("entity_type", "")), "기업"))
@@ -136,7 +129,7 @@ def build_mobile_filings_html(filings_df: pd.DataFrame | None, umbrella_map: dic
         link_html = f'<a class="mb-link" href="{html.escape(url)}" target="_blank" rel="noopener">열기</a>' if url.startswith("http") else ""
         items.append(
             f'<div class="mb-item">'
-            f'<span><b>{sym}</b> · {form} <span style="color:{TEXT_MUTED};font-size:0.78rem;">({kind}, {fdate})</span></span>'
+            f'<span>{ko_span(row.get("symbol", ""), bold=True)} · {form} <span style="color:{TEXT_MUTED};font-size:0.76rem;">({kind}, {fdate})</span></span>'
             f'{link_html}'
             f'</div>'
         )
@@ -150,39 +143,40 @@ def main() -> None:
     bundle = load_all_bundle()
     status_line = html.escape(build_status_strip(bundle))
 
-    st.markdown(
-        f'<div class="mb-hdr"><div class="mb-title-row"><span class="mb-dot"></span><div class="mb-title">Stock Radar</div></div><div class="mb-meta">{status_line}</div></div>',
-        unsafe_allow_html=True,
-    )
+    hdr_l, hdr_r = st.columns([3, 1.8], vertical_alignment="center")
+    with hdr_l:
+        st.markdown(f'<div class="mb-title">Stock Radar</div>', unsafe_allow_html=True)
+    with hdr_r:
+        currency = st.radio("통화", ["KRW", "USD"], index=0, horizontal=True, label_visibility="collapsed", key="v32_mob_currency")
 
-    # 1. 오늘의 브리핑 (스마트 3줄 요약)
+    if currency == "KRW" and not bundle.get("usd_krw"):
+        currency = "USD"
+    st.markdown(f'<div class="mb-meta">{status_line}</div>', unsafe_allow_html=True)
+
     smart_lines = build_smart_brief_lines(bundle)
-    brief_html = '<ul class="mb-brief">' + "".join(f"<li>{line}</li>" for line in smart_lines) + "</ul>"
-    st.markdown(f'<div class="mb-card"><div class="mb-card-title">오늘의 브리핑</div>{brief_html}</div>', unsafe_allow_html=True)
+    brief_rows = "".join(
+        f'<div class="mb-brief-row"><span class="mb-dot">{idx:02d}</span><span>{line}</span></div>'
+        for idx, line in enumerate(smart_lines, 1)
+    )
+    st.markdown(f'<div class="mb-card"><div class="mb-card-title">오늘의 브리핑</div>{brief_rows}</div>', unsafe_allow_html=True)
 
-    # 2. 장기 코어 낙폭 TOP 5
     top5 = get_core_top5_drawdown(bundle["indicators_df"], bundle["core_symbols"])
     st.markdown(
-        f'<div class="mb-card"><div class="mb-card-title">장기 코어 낙폭 TOP 5</div>{build_mobile_top5_html(top5)}</div>',
+        f'<div class="mb-card"><div class="mb-card-title">장기 코어 낙폭 TOP 5</div>{build_mobile_top5_html(top5, currency, bundle.get("usd_krw"))}</div>',
         unsafe_allow_html=True,
     )
 
-    # 3. 스윙 매수 검토
     st.markdown(
-        f'<div class="mb-card"><div class="mb-card-title">스윙 매수 검토</div>{build_mobile_swing_html(bundle["paper_plan"])}</div>',
+        f'<div class="mb-card"><div class="mb-card-title">스윙 매수 검토</div>{build_mobile_swing_html(bundle["paper_plan"], currency, bundle.get("usd_krw"))}</div>',
         unsafe_allow_html=True,
     )
 
-    # 4. 주요 공시
     st.markdown(
         f'<div class="mb-card"><div class="mb-card-title">주요 공시</div>{build_mobile_filings_html(bundle["filings_df"], bundle["umbrella_map"], limit=5)}</div>',
         unsafe_allow_html=True,
     )
 
-    st.markdown(
-        '<div class="mb-footer">교육·검증용 모니터링 도구이며 투자 자문이나 매매 권유가 아닙니다.</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="mb-footer">교육·검증용 모니터링 도구이며 투자 자문이나 매매 권유가 아닙니다.</div>', unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
