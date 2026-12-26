@@ -1,4 +1,4 @@
-"""Stock Radar v3.3 — 모바일 간편보기 (Warm Ivory & Espresso, ~390px 최적화)."""
+"""Stock Radar v3.4 — 모바일 간편보기 (에디토리얼 마스트헤드, ~390px 최적화)."""
 
 from __future__ import annotations
 
@@ -26,8 +26,9 @@ from dashboard import (  # noqa: E402
     FOREST_GREEN,
     INK_CHARCOAL,
     TEXT_MUTED,
+    RADAR_SVG_ICON,
     build_smart_brief_lines,
-    build_status_strip,
+    build_status_pills_html,
     format_price,
     get_core_top5_drawdown,
     ko_span,
@@ -57,6 +58,20 @@ MOBILE_CSS = f"""
 .mb-link:hover {{ color: #1E4E33 !important; text-decoration: underline !important; }}
 .mb-empty {{ font-size: 0.84rem; color: {TEXT_MUTED}; }}
 .mb-footer {{ margin-top: 14px; font-size: 0.74rem; color: {TEXT_MUTED}; text-align: center; }}
+.mb-masthead {{ display: flex; align-items: center; gap: 9px; }}
+.mb-radar-icon {{ flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: #E9F2EC; border: 1px solid #CBE0D2; }}
+.mb-eyebrow {{ font-size: 10px; font-weight: 700; letter-spacing: 0.13em; color: #9A7B56; text-transform: uppercase; line-height: 1.1; margin-bottom: 1px; }}
+.sr-status-pills {{ display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 12px 0; }}
+.sr-meta-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EFEAE0; border: 1px solid #E2DBD0; color: #4A463F; white-space: nowrap; font-variant-numeric: tabular-nums; }}
+.sr-meta-pill-ok {{ background: #E6F0EA; border-color: #C7DFD0; color: #23533A; }}
+.sr-meta-pill-warn {{ background: #F5ECDC; border-color: #E7D5B4; color: #8C5E26; }}
+.sr-meta-pill-err {{ background: #F4E4E2; border-color: #E5C7C3; color: #8C3B32; }}
+.sr-status-dot {{ width: 6px; height: 6px; border-radius: 999px; background: currentColor; display: inline-block; }}
+div.st-key-v34_mob_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
+div.st-key-v34_mob_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 4px 12px !important; border-radius: 999px !important; cursor: pointer; font-size: 12.5px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; }}
+div.st-key-v34_mob_currency div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v34_mob_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v34_mob_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; }}
+div.st-key-v34_mob_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v34_mob_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
 </style>
 """
 
@@ -142,17 +157,20 @@ def main() -> None:
     st.markdown(MOBILE_CSS, unsafe_allow_html=True)
 
     bundle = load_all_bundle()
-    status_line = html.escape(build_status_strip(bundle))
 
-    hdr_l, hdr_r = st.columns([3, 1.8], vertical_alignment="center")
+    hdr_l, hdr_r = st.columns([3, 1.9], vertical_alignment="center")
     with hdr_l:
-        st.markdown(f'<div class="mb-title">Stock Radar</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="mb-masthead"><span class="mb-radar-icon">{RADAR_SVG_ICON}</span>'
+            f'<div><div class="mb-eyebrow">EDITORIAL RESEARCH</div><div class="mb-title">Stock Radar</div></div></div>',
+            unsafe_allow_html=True,
+        )
     with hdr_r:
-        currency = st.radio("통화", ["KRW", "USD"], index=0, horizontal=True, label_visibility="collapsed", key="v33_mob_currency")
+        currency = st.radio("통화", ["KRW", "USD"], index=0, horizontal=True, label_visibility="collapsed", key="v34_mob_currency")
 
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
-    st.markdown(f'<div class="mb-meta">{status_line}</div>', unsafe_allow_html=True)
+    st.markdown(build_status_pills_html(bundle), unsafe_allow_html=True)
 
     smart_lines = build_smart_brief_lines(bundle)
     brief_rows = "".join(

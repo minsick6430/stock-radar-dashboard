@@ -1,4 +1,4 @@
-"""Stock Radar v3.3 — Warm Ivory & Espresso Visual QA Edition (PC 메인 앱).
+"""Stock Radar v3.4 — Editorial Masthead & Question-Driven Charts Edition (PC 메인 앱).
 
 특징:
 - Warm Ivory & Espresso 에디토리얼 웰스 팔레트 (#F6F2EA / #FFFDF9 / #2C6E49 / #A67C52)
@@ -212,6 +212,30 @@ div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(5), div[da
 div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(6), div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-child(6) {{ background-color: #6E4C7A !important; color: #FFFDF9 !important; border: none !important; }}
 div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(7), div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-child(7) {{ background-color: #1E7A7A !important; color: #FFFDF9 !important; border: none !important; }}
 div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(8), div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-child(8) {{ background-color: #3D3A35 !important; color: #FFFDF9 !important; border: none !important; }}
+
+.sr-masthead-row {{ display: flex; align-items: center; gap: 11px; }}
+.sr-radar-icon {{ flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #E9F2EC; border: 1px solid #CBE0D2; }}
+.sr-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #9A7B56; text-transform: uppercase; line-height: 1.1; margin-bottom: 2px; }}
+.sr-status-pills {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }}
+.sr-meta-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #EFEAE0; border: 1px solid #E2DBD0; color: #4A463F; white-space: nowrap; font-variant-numeric: tabular-nums; }}
+.sr-meta-pill-ok {{ background: #E6F0EA; border-color: #C7DFD0; color: #23533A; }}
+.sr-meta-pill-warn {{ background: #F5ECDC; border-color: #E7D5B4; color: #8C5E26; }}
+.sr-meta-pill-err {{ background: #F4E4E2; border-color: #E5C7C3; color: #8C3B32; }}
+.sr-status-dot {{ width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: inline-block; }}
+div.st-key-v34_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
+div.st-key-v34_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 5px 14px !important; border-radius: 999px !important; cursor: pointer; font-size: 13px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; transition: all 0.15s ease; }}
+div.st-key-v34_currency div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v34_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v34_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 2px 6px rgba(44, 110, 73, 0.25); }}
+div.st-key-v34_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v34_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+div.st-key-v34_chart_mode div[role="radiogroup"] {{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 4px 0 12px 0; }}
+div.st-key-v34_chart_mode div[role="radiogroup"] > label {{ margin: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; border: 1px solid #E2DBD0 !important; background: #FFFDF9 !important; cursor: pointer; font-size: 13.5px !important; font-weight: 600 !important; color: #4A463F !important; box-shadow: 0 2px 6px rgba(31, 36, 33, 0.03); }}
+div.st-key-v34_chart_mode div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v34_chart_mode div[role="radiogroup"] > label[data-checked="true"], div.st-key-v34_chart_mode div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; border-color: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22); }}
+div.st-key-v34_chart_mode div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v34_chart_mode div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+.sr-insight-banner {{ display: flex; align-items: center; gap: 9px; background: #F5F1E8; border: 1px solid #E5DEC9; border-left: 3.5px solid #2C6E49; border-radius: 10px; padding: 10px 14px; margin: 2px 0 12px 0; font-size: 14.5px; color: #1F2421; line-height: 1.5; font-variant-numeric: tabular-nums; }}
+.sr-insight-tag {{ flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #2C6E49; background: #E6F0EA; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.02em; }}
+.sr-read-guide {{ margin: 8px 0 2px 0; padding-top: 9px; border-top: 1px solid #EFEAE0; font-size: 13.5px; color: #6B665D; line-height: 1.5; }}
+.sr-read-guide b {{ color: #8C6A43; font-weight: 700; }}
 @media (max-width: 860px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .sr-mini-grid {{ grid-template-columns: 1fr; }} .sr-preset-grid {{ grid-template-columns: 1fr; }} }}
 </style>
 """
@@ -852,6 +876,189 @@ def build_status_strip(bundle: dict[str, Any]) -> str:
     return " · ".join(parts)
 
 
+
+RADAR_SVG_ICON = '<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#2C6E49" stroke-width="1.8" opacity="0.35"/><circle cx="14" cy="14" r="6.8" stroke="#2C6E49" stroke-width="1.8" opacity="0.62"/><circle cx="14" cy="14" r="2.2" fill="#2C6E49"/><path d="M14 14L21.5 7.5" stroke="#2C6E49" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="9.2" r="1.8" fill="#A67C52"/></svg>'
+
+
+def build_masthead_html(bundle: dict[str, Any], subtitle: str = "") -> str:
+    """에디토리얼 마스트헤드: 인라인 SVG 레이더 아이콘 + EYEBROW + 상태/신선도 알약 배지."""
+    pills = build_status_pills_html(bundle)
+    eyebrow = html.escape(subtitle or "EDITORIAL RESEARCH")
+    return (
+        f'<div class="sr-masthead-row">'
+        f'<span class="sr-radar-icon">{RADAR_SVG_ICON}</span>'
+        f'<div><div class="sr-eyebrow">{eyebrow}</div><div class="sr-brand-title">Stock Radar</div></div>'
+        f'</div>'
+        f'{pills}'
+    )
+
+
+def build_status_pills_html(bundle: dict[str, Any]) -> str:
+    meta = bundle["snapshot_meta"] or {}
+    last_run = bundle["last_run"] or {}
+    ohlcv_df = bundle["ohlcv_df"]
+
+    status_raw = str(last_run.get("overall_status") or "OK").upper()
+    status_ko = STATUS_KO.get(status_raw, "정상")
+    s_cls = "sr-meta-pill sr-meta-pill-ok" if status_raw == "OK" else ("sr-meta-pill sr-meta-pill-err" if status_raw == "FAILED" else "sr-meta-pill sr-meta-pill-warn")
+    pills = [f'<span class="{s_cls}"><span class="sr-status-dot"></span>{html.escape(status_ko)}</span>']
+
+    as_of = str(meta.get("as_of_date") or "").strip()
+    if not as_of and not ohlcv_df.empty and "date" in ohlcv_df.columns:
+        max_dt = ohlcv_df["date"].max()
+        if pd.notna(max_dt):
+            as_of = max_dt.strftime("%Y-%m-%d")
+    if as_of:
+        pills.append(f'<span class="sr-meta-pill">기준일 {html.escape(as_of)}</span>')
+
+    updated = str(meta.get("generated_at_kst") or "").strip()
+    if not updated and last_run.get("finished_at_utc"):
+        raw = str(last_run["finished_at_utc"]).strip().replace("Z", "+00:00")
+        try:
+            dt_utc = datetime.fromisoformat(raw)
+            if dt_utc.tzinfo is None:
+                dt_utc = dt_utc.replace(tzinfo=timezone.utc)
+            updated = dt_utc.astimezone(KST).strftime("%H:%M KST")
+        except ValueError:
+            updated = ""
+    if updated:
+        # Show compact HH:MM KST when date is already present
+        parts = updated.split()
+        upd_short = f"{parts[1]} {parts[2]}" if len(parts) >= 3 and "KST" in parts[2] else updated
+        pills.append(f'<span class="sr-meta-pill">갱신 {html.escape(upd_short)}</span>')
+
+    usd_krw = bundle.get("usd_krw")
+    if usd_krw:
+        pills.append(f'<span class="sr-meta-pill">1달러 = {usd_krw:,.0f}원</span>')
+
+    src_raw = str(meta.get("source") or "").strip().lower()
+    if bundle["is_cloud"]:
+        src_ko = "자동 수집" if src_raw == "github-actions" else ("로컬 수집" if src_raw == "local-windows" else "웹 조회")
+    else:
+        src_ko = "로컬 조회"
+    pills.append(f'<span class="sr-meta-pill">{html.escape(src_ko)}</span>')
+
+    return f'<div class="sr-status-pills">{"".join(pills)}</div>'
+
+
+def _insight_banner(text_html: str) -> str:
+    return f'<div class="sr-insight-banner"><span class="sr-insight-tag">요약</span><span>{text_html}</span></div>'
+
+
+def _guide_html(text: str) -> str:
+    return f'<div class="sr-read-guide"><b>보는 법</b> · {html.escape(text)}</div>'
+
+
+def build_insight_scatter(ind_df: pd.DataFrame, swing_symbols: list[str]) -> str:
+    if ind_df.empty or not {"symbol", "drawdown_52w_pct", "vol_20d_ann_pct"}.issubset(ind_df.columns):
+        return _insight_banner("위험·낙폭 지표를 불러오지 못했습니다.")
+    valid = ind_df[ind_df["drawdown_52w_pct"].notna() & ind_df["vol_20d_ann_pct"].notna()].copy()
+    if valid.empty:
+        return _insight_banner("표시 가능한 종목이 없습니다.")
+    sw_sub = valid[valid["symbol"].isin(swing_symbols)] if swing_symbols else valid
+    sw_cnt = int((sw_sub["drawdown_52w_pct"] <= -15.0).sum())
+    deep_r = valid.sort_values("drawdown_52w_pct", ascending=True).iloc[0]
+    vol_r = valid.sort_values("vol_20d_ann_pct", ascending=False).iloc[0]
+    return _insight_banner(
+        f'스윙 후보 중 -15% 이하 종목은 <b>{sw_cnt}개</b>이며, 가장 깊은 낙폭은 {ko_span(deep_r["symbol"], bold=True)}({float(deep_r["drawdown_52w_pct"]):.1f}%), 최고 변동성은 {ko_span(vol_r["symbol"], bold=True)}({float(vol_r["vol_20d_ann_pct"]):.1f}%)입니다.'
+    )
+
+
+def build_insight_candle(ohlcv_df: pd.DataFrame, symbol: str, currency: str, usd_krw: float | None) -> str:
+    df = ohlcv_df[ohlcv_df["symbol"] == symbol].copy().sort_values("date")
+    if df.empty:
+        return _insight_banner(f'{ko_span(symbol, bold=True)} 시세 자료가 없습니다.')
+    close_usd = float(df["close"].iloc[-1])
+    price_txt = html.escape(format_price(close_usd, currency, usd_krw))
+    s20 = df["close"].rolling(20, min_periods=20).mean().iloc[-1]
+    s50 = df["close"].rolling(50, min_periods=50).mean().iloc[-1]
+    if pd.isna(s20):
+        trend = "상장 기간이 짧아 이동평균 추세 판정이 제한됩니다."
+    elif pd.isna(s50):
+        pos = "20일선 위" if close_usd >= float(s20) else "20일선 아래"
+        trend = f"{pos} (50일선은 자료 축적 중입니다)"
+    elif close_usd < float(s20) and close_usd < float(s50):
+        trend = "20일·50일선 아래 — 아직 추세 회복 전"
+    elif close_usd >= float(s20) and close_usd < float(s50):
+        trend = "20일선 위 · 50일선 아래 — 단기 반등 시도"
+    elif close_usd >= float(s20) and close_usd >= float(s50):
+        trend = "20일·50일선 위 — 상승 추세 유지"
+    else:
+        trend = "20일선 아래 · 50일선 위 — 단기 숨 고르기"
+    return _insight_banner(f'{ko_span(symbol, bold=True)} 최근 종가 <b>{price_txt}</b> · {trend}')
+
+
+def build_insight_underwater(ohlcv_df: pd.DataFrame, symbols: list[str], window_ko: str) -> str:
+    if not symbols or ohlcv_df.empty:
+        return _insight_banner("종목을 선택하면 낙폭 요약을 계산합니다.")
+    sym = symbols[0]
+    s_df = ohlcv_df[ohlcv_df["symbol"] == sym].sort_values("date").copy()
+    if s_df.empty:
+        return _insight_banner(f'{ko_span(sym, bold=True)} 시세 자료가 없습니다.')
+    s_df["dd_pct"] = ((s_df["close"] / s_df["close"].cummax()) - 1.0) * 100.0
+    s_df = slice_by_lookback(s_df, window_ko)
+    if s_df.empty:
+        return _insight_banner("선택 기간 자료가 없습니다.")
+    cur_dd = float(s_df["dd_pct"].iloc[-1])
+    avg_dd = float(s_df["dd_pct"].mean())
+    min_dd = float(s_df["dd_pct"].min())
+    rel = "평균보다 깊은 구간" if cur_dd < avg_dd - 1.0 else ("평균보다 얕은 구간" if cur_dd > avg_dd + 1.0 else "평균과 비슷한 수준")
+    return _insight_banner(
+        f'{ko_span(sym, bold=True)} 현재 낙폭 <b>{cur_dd:.1f}%</b> · {html.escape(window_ko)} 평균 <b>{avg_dd:.1f}%</b>({rel}), 기간 최저 <b>{min_dd:.1f}%</b>입니다.'
+    )
+
+
+def build_insight_correlation(ohlcv_df: pd.DataFrame, symbols: list[str]) -> str:
+    sub = ohlcv_df[ohlcv_df["symbol"].isin(symbols)].copy()
+    if sub.empty:
+        return _insight_banner("상관관계를 계산할 자료가 부족합니다.")
+    pivot = sub.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index()
+    rets = pivot.pct_change(fill_method=None)
+    keep = [c for c in rets.columns if rets[c].notna().sum() >= 5]
+    rets = rets[keep]
+    if rets.shape[1] < 2:
+        return _insight_banner("비교 가능한 종목이 부족합니다.")
+    corr = rets.corr()
+    pairs: list[tuple[float, str, str]] = []
+    cols = list(corr.columns)
+    for i in range(len(cols)):
+        for j in range(i + 1, len(cols)):
+            v = corr.iloc[i, j]
+            if pd.notna(v):
+                pairs.append((float(v), cols[i], cols[j]))
+    if not pairs:
+        return _insight_banner("유효한 종목 쌍이 없습니다.")
+    pairs.sort(key=lambda x: x[0])
+    low_v, l1, l2 = pairs[0]
+    high_v, h1, h2 = pairs[-1]
+    return _insight_banner(
+        f'가장 같이 움직이는 쌍은 {ko_span(h1, bold=True)}·{ko_span(h2, bold=True)}(<b>{high_v:.2f}</b>), 가장 분산 효과가 큰 쌍은 {ko_span(l1, bold=True)}·{ko_span(l2, bold=True)}(<b>{low_v:.2f}</b>)입니다.'
+    )
+
+
+def build_insight_normalized(ohlcv_df: pd.DataFrame, symbols: list[str], window_ko: str) -> str:
+    if not symbols or ohlcv_df.empty:
+        return _insight_banner("비교할 종목을 선택하세요.")
+    sub = slice_by_lookback(ohlcv_df[ohlcv_df["symbol"].isin(symbols)].copy(), window_ko)
+    perf: list[tuple[float, str]] = []
+    for sym in symbols:
+        s_df = sub[sub["symbol"] == sym].sort_values("date")
+        if s_df.empty or float(s_df["close"].iloc[0]) <= 0:
+            continue
+        ret_pct = ((float(s_df["close"].iloc[-1]) / float(s_df["close"].iloc[0])) - 1.0) * 100.0
+        perf.append((ret_pct, sym))
+    if not perf:
+        return _insight_banner("선택 기간 수익률 자료가 없습니다.")
+    perf.sort(key=lambda x: x[0], reverse=True)
+    lead_v, lead_s = perf[0]
+    lag_v, lag_s = perf[-1]
+    if len(perf) == 1:
+        return _insight_banner(f'{html.escape(window_ko)} 기준 {ko_span(lead_s, bold=True)} 수익률은 <b>{lead_v:+.1f}%</b>입니다.')
+    return _insight_banner(
+        f'{html.escape(window_ko)} 기준 최강자는 {ko_span(lead_s, bold=True)}(<b>{lead_v:+.1f}%</b>), 가장 부진한 종목은 {ko_span(lag_s, bold=True)}(<b>{lag_v:+.1f}%</b>)입니다.'
+    )
+
+
 def get_core_top5_drawdown(indicators_df: pd.DataFrame, core_symbols: list[str]) -> pd.DataFrame:
     if indicators_df.empty or "drawdown_52w_pct" not in indicators_df.columns:
         return pd.DataFrame()
@@ -1292,6 +1499,15 @@ def build_underwater_drawdown(ohlcv_df: pd.DataFrame, symbols: list[str], window
             kw["fill"] = "tozeroy"
             kw["fillcolor"] = "rgba(44,110,73,0.08)"
         fig.add_trace(go.Scatter(**kw))
+    if is_single and not ohlcv_df.empty:
+        s_avg_df = ohlcv_df[ohlcv_df["symbol"] == symbols[0]].sort_values("date").copy()
+        if not s_avg_df.empty:
+            s_avg_df["dd_pct"] = ((s_avg_df["close"] / s_avg_df["close"].cummax()) - 1.0) * 100.0
+            s_avg_df = slice_by_lookback(s_avg_df, window_ko)
+            if not s_avg_df.empty and s_avg_df["dd_pct"].notna().any():
+                avg_dd = float(s_avg_df["dd_pct"].mean())
+                fig.add_hline(y=avg_dd, line_dash="dash", line_color=BRONZE_AMBER, line_width=1.4)
+                fig.add_annotation(xref="paper", x=0.99, y=avg_dd, yshift=10, xanchor="right", showarrow=False, text=f"평균 낙폭 {avg_dd:.1f}%", font=dict(size=11, color=BRONZE_AMBER))
     fig.add_hline(y=0.0, line_color=BORDER_HAIRLINE, line_width=1)
     fig.update_xaxes(showgrid=True, gridcolor="#ECE6DA")
     fig.update_yaxes(title_text="고점 대비 낙폭 (%)", ticksuffix="%", showgrid=True, gridcolor="#ECE6DA")
@@ -1366,75 +1582,97 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             st.markdown(build_rule_matrix_table_html(matrix, currency, usd_krw), unsafe_allow_html=True)
 
 
+CHART_QUESTIONS = [
+    "지금 싸졌나?",
+    "떨어지는 칼날인가?",
+    "평소보다 깊은 조정인가?",
+    "종목끼리 너무 겹치나?",
+    "시장 대비 누가 버티나?",
+]
+
+
 def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
-    chart_mode = st.selectbox(
-        "차트 선택",
-        options=["위험·낙폭 분포", "캔들·이동평균", "상관관계 히트맵", "상대성과 비교", "낙폭 추이"],
+    choice = st.radio(
+        "질문 선택",
+        options=CHART_QUESTIONS,
         index=0,
-        key="v33_chart_mode",
+        horizontal=True,
+        label_visibility="collapsed",
+        key="v34_chart_mode",
     )
     ohlcv_df = bundle["ohlcv_df"]
     ind_df = bundle["indicators_df"]
     all_syms = bundle["all_symbols"]
     usd_krw = bundle.get("usd_krw")
 
-    if chart_mode == "위험·낙폭 분포":
-        color_choice = st.radio("색상 기준", ["그룹별 (코어 / 스윙)", "스윙 판정별"], horizontal=True, key="v33_sc_color")
-        fig, excluded = build_risk_drawdown_scatter(ind_df, currency, usd_krw, color_by="판정" if color_choice.startswith("스윙") else "group")
-        st.plotly_chart(fig, width="stretch")
-        if excluded:
-            st.caption(f"상장 기간이 짧은 종목({', '.join(ko_name(s) for s in excluded)})은 52주 낙폭 계산에서 제외됩니다.")
+    with st.container(border=True):
+        if choice == "지금 싸졌나?":
+            color_choice = st.radio("색상 기준", ["그룹별 (코어 / 스윙)", "스윙 판정별"], horizontal=True, key="v34_sc_color")
+            st.markdown(build_insight_scatter(ind_df, bundle["swing_symbols"]), unsafe_allow_html=True)
+            fig, excluded = build_risk_drawdown_scatter(ind_df, currency, usd_krw, color_by="판정" if color_choice.startswith("스윙") else "group")
+            st.plotly_chart(fig, width="stretch")
+            if excluded:
+                st.caption(f"상장 기간이 짧은 종목({', '.join(ko_name(s) for s in excluded)})은 52주 낙폭 계산에서 제외됩니다.")
+            st.markdown(_guide_html("왼쪽 아래로 갈수록 변동성은 낮으면서 고점 대비 많이 빠진 자리입니다."), unsafe_allow_html=True)
 
-    elif chart_mode == "캔들·이동평균":
-        if ohlcv_df.empty:
-            st.info("일봉 시세 자료가 없습니다.")
-            return
-        avail = sorted(set(ohlcv_df["symbol"].unique()))
-        ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
-        c1, c2 = st.columns([3, 2])
-        with c1:
-            sym = st.selectbox("종목", ordered, format_func=ko_name, key="v33_candle_sym")
-        with c2:
-            win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v33_candle_win")
-        st.plotly_chart(build_candlestick_figure(ohlcv_df, sym, win, currency, usd_krw), width="stretch")
+        elif choice == "떨어지는 칼날인가?":
+            if ohlcv_df.empty:
+                st.info("일봉 시세 자료가 없습니다.")
+                return
+            avail = sorted(set(ohlcv_df["symbol"].unique()))
+            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
+            c1, c2 = st.columns([3, 2])
+            with c1:
+                sym = st.selectbox("종목", ordered, format_func=ko_name, key="v34_candle_sym")
+            with c2:
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v34_candle_win")
+            st.markdown(build_insight_candle(ohlcv_df, sym, currency, usd_krw), unsafe_allow_html=True)
+            st.plotly_chart(build_candlestick_figure(ohlcv_df, sym, win, currency, usd_krw), width="stretch")
+            st.markdown(_guide_html("20일선 위로 안착하고 거래량이 함께 늘면 하락 진정 신호로 볼 수 있습니다."), unsafe_allow_html=True)
 
-    elif chart_mode == "상관관계 히트맵":
-        if ohlcv_df.empty:
-            st.info("일봉 시세 자료가 없습니다.")
-            return
-        grp = st.radio("대상 그룹", ["전체 (24)", "장기 코어 (11)", "스윙 실험 (13)"], horizontal=True, key="v33_hm_grp")
-        syms, label = (bundle["core_symbols"], "장기 코어") if grp.startswith("장기 코어") else ((bundle["swing_symbols"], "스윙 실험") if grp.startswith("스윙 실험") else (all_syms, "전체"))
-        fig, n_cnt = build_correlation_heatmap(ohlcv_df, syms, label)
-        st.plotly_chart(fig, width="stretch")
-        if n_cnt > 14:
-            st.caption("15종목 이상일 때는 셀 숫자를 생략하고 마우스 오버로 표시합니다.")
+        elif choice == "평소보다 깊은 조정인가?":
+            if ohlcv_df.empty:
+                st.info("일봉 시세 자료가 없습니다.")
+                return
+            avail = sorted(set(ohlcv_df["symbol"].unique()))
+            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
+            c1, c2 = st.columns([3, 1])
+            with c1:
+                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v34_uw_syms")
+            with c2:
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v34_uw_win")
+            st.markdown(build_insight_underwater(ohlcv_df, picks, win), unsafe_allow_html=True)
+            st.plotly_chart(build_underwater_drawdown(ohlcv_df, picks, win), width="stretch")
+            st.markdown(_guide_html("점선(평균 낙폭)보다 한참 아래에 머물수록 이 종목에서 드문 조정 구간입니다."), unsafe_allow_html=True)
 
-    elif chart_mode == "상대성과 비교":
-        if ohlcv_df.empty:
-            st.info("일봉 시세 자료가 없습니다.")
-            return
-        avail = sorted(set(ohlcv_df["symbol"].unique()))
-        ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
-        defaults = [s for s in ("VOO", "QQQM", "NVDA", "GLD") if s in ordered] or ordered[:3]
-        c1, c2 = st.columns([3, 1])
-        with c1:
-            picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v33_norm_syms")
-        with c2:
-            win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v33_norm_win")
-        st.plotly_chart(build_normalized_performance(ohlcv_df, picks, win), width="stretch")
+        elif choice == "종목끼리 너무 겹치나?":
+            if ohlcv_df.empty:
+                st.info("일봉 시세 자료가 없습니다.")
+                return
+            grp = st.radio("대상 그룹", ["전체 (24)", "장기 코어 (11)", "스윙 실험 (13)"], horizontal=True, key="v34_hm_grp")
+            syms, label = (bundle["core_symbols"], "장기 코어") if grp.startswith("장기 코어") else ((bundle["swing_symbols"], "스윙 실험") if grp.startswith("스윙 실험") else (all_syms, "전체"))
+            st.markdown(build_insight_correlation(ohlcv_df, syms), unsafe_allow_html=True)
+            fig, n_cnt = build_correlation_heatmap(ohlcv_df, syms, label)
+            st.plotly_chart(fig, width="stretch")
+            if n_cnt > 14:
+                st.caption("15종목 이상일 때는 셀 숫자를 생략하고 마우스 오버로 표시합니다.")
+            st.markdown(_guide_html("진한 붉은색일수록 같이 움직이고, 진한 초록·흰색에 가까울수록 분산 효과가 큽니다."), unsafe_allow_html=True)
 
-    elif chart_mode == "낙폭 추이":
-        if ohlcv_df.empty:
-            st.info("일봉 시세 자료가 없습니다.")
-            return
-        avail = sorted(set(ohlcv_df["symbol"].unique()))
-        ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
-        c1, c2 = st.columns([3, 1])
-        with c1:
-            picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v33_uw_syms")
-        with c2:
-            win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v33_uw_win")
-        st.plotly_chart(build_underwater_drawdown(ohlcv_df, picks, win), width="stretch")
+        elif choice == "시장 대비 누가 버티나?":
+            if ohlcv_df.empty:
+                st.info("일봉 시세 자료가 없습니다.")
+                return
+            avail = sorted(set(ohlcv_df["symbol"].unique()))
+            ordered = [s for s in all_syms if s in avail] + [s for s in avail if s not in all_syms]
+            defaults = [s for s in ("VOO", "QQQM", "NVDA", "GLD") if s in ordered] or ordered[:3]
+            c1, c2 = st.columns([3, 1])
+            with c1:
+                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v34_norm_syms")
+            with c2:
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v34_norm_win")
+            st.markdown(build_insight_normalized(ohlcv_df, picks, win), unsafe_allow_html=True)
+            st.plotly_chart(build_normalized_performance(ohlcv_df, picks, win), width="stretch")
+            st.markdown(_guide_html("시작일을 100으로 맞췄을 때 위쪽 선이 선택 기간 동안 더 잘 버틴 종목입니다."), unsafe_allow_html=True)
 
 
 def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
@@ -1467,9 +1705,9 @@ def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     else:
         fc1, fc2 = st.columns([3, 2])
         with fc1:
-            grp_filter = st.radio("구분", ["전체", "장기 코어", "스윙 실험"], horizontal=True, key="v33_full_tbl_grp")
+            grp_filter = st.radio("구분", ["전체", "장기 코어", "스윙 실험"], horizontal=True, key="v34_full_tbl_grp")
         with fc2:
-            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v33_full_tbl_sort")
+            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v34_full_tbl_sort")
         sub = ind_df.copy()
         if grp_filter == "장기 코어":
             sub = sub[sub["symbol"].isin(bundle["core_symbols"])]
@@ -1485,16 +1723,11 @@ def main() -> None:
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
     bundle = load_all_bundle()
-    status_line = html.escape(build_status_strip(bundle))
 
-    # 미니멀 상단 바: 좌측 타이틀 + 우측 날짜/환율 + KRW / USD 토글
-    hdr_l, hdr_r = st.columns([5, 1.3], vertical_alignment="center")
+    # 에디토리얼 마스트헤드: 인라인 SVG 아이콘 + EYEBROW + 상태 알약 배지 + 세그먼트 토글
+    hdr_l, hdr_r = st.columns([5.2, 1.3], vertical_alignment="center")
     with hdr_l:
-        st.markdown(
-            f'<div class="sr-brand-title">Stock Radar</div>'
-            f'<div class="sr-brand-meta">{status_line}</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(build_masthead_html(bundle), unsafe_allow_html=True)
     with hdr_r:
         currency = st.radio(
             "통화",
@@ -1502,7 +1735,7 @@ def main() -> None:
             index=0,
             horizontal=True,
             label_visibility="collapsed",
-            key="v33_currency",
+            key="v34_currency",
         )
 
     # 환율 미조회 시 안전 안내
