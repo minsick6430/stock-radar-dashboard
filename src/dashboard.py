@@ -1,4 +1,4 @@
-"""stock-radar 읽기 전용 Streamlit 리서치 대시보드 (v2.2 · 로컬/클라우드 겸용).
+"""stock-radar 읽기 전용 Streamlit 리서치 대시보드 (v2.3 · 신선도 배지·로컬/클라우드 겸용).
 
 특징:
 - 기관형 White & Navy 리서치 리포트 테마 (.streamlit/config.toml + 커스텀 CSS)
@@ -14,7 +14,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import html
 import json
 import sqlite3
@@ -283,6 +283,13 @@ CUSTOM_CSS = f"""
         background: #E0F2FE;
         color: #0369A1;
         border-color: #BAE6FD;
+    }}
+    .sr-freshness {{
+        margin-top: 8px;
+        font-size: 0.78rem;
+        color: {SLATE_BLUE};
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
     }}
     .sr-mode-local {{
         background: #E6F4F0;
@@ -1378,12 +1385,65 @@ def render_filings_and_brief_tab(
         st.info("`data/processed/morning_brief_latest.md` 파일이 없습니다. (`src/daily_brief.py` 실행 후 생성)")
 
 
+def build_freshness_text(
+    snapshot_meta: dict[str, Any] | None,
+    ohlcv_df: pd.DataFrame,
+    last_run: dict[str, Any] | None,
+    unique_total: int,
+    is_cloud_mode: bool,
+) -> str:
+    """헤더용 데이터 신선도 안내 문구를 생성합니다."""
+    parts: list[str] = []
+
+    as_of = str((snapshot_meta or {}).get("as_of_date") or "").strip()
+    if not as_of and not ohlcv_df.empty and "date" in ohlcv_df.columns:
+        max_dt = ohlcv_df["date"].max()
+        if pd.notna(max_dt):
+            as_of = max_dt.strftime("%Y-%m-%d")
+    if as_of:
+        parts.append(f"기준일 {as_of}")
+
+    updated_kst = str((snapshot_meta or {}).get("generated_at_kst") or "").strip()
+    if not updated_kst and last_run and last_run.get("finished_at_utc"):
+        raw_ts = str(last_run["finished_at_utc"]).strip().replace("Z", "+00:00")
+        try:
+            dt_utc = datetime.fromisoformat(raw_ts)
+            if dt_utc.tzinfo is None:
+                dt_utc = dt_utc.replace(tzinfo=timezone.utc)
+            updated_kst = dt_utc.astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
+        except ValueError:
+            updated_kst = str(last_run["finished_at_utc"])[:16].replace("T", " ") + " UTC"
+    if updated_kst:
+        parts.append(f"갱신 {updated_kst}")
+
+    t_count = (snapshot_meta or {}).get("ticker_count")
+    try:
+        t_count_int = int(t_count) if t_count is not None else unique_total
+    except (TypeError, ValueError):
+        t_count_int = unique_total
+    if t_count_int > 0:
+        parts.append(f"{t_count_int}종목")
+
+    src_raw = str((snapshot_meta or {}).get("source") or "").strip().lower()
+    if is_cloud_mode:
+        if src_raw == "github-actions":
+            parts.append("스냅샷 모드 (GitHub Actions)")
+        elif src_raw == "local-windows":
+            parts.append("스냅샷 모드 (Local Windows)")
+        else:
+            parts.append("스냅샷 모드")
+    else:
+        parts.append("로컬 DB 모드")
+
+    return " · ".join(parts)
+
+
 # ---------------------------------------------------------------------------
 # 메인 엔트리
 # ---------------------------------------------------------------------------
 def main() -> None:
     st.set_page_config(
-        page_title="stock-radar 리서치 대시보드 v2.2",
+        page_title="stock-radar 리서치 대시보드 v2.3",
         page_icon="📊",
         layout="wide",
     )
@@ -1396,7 +1456,9 @@ def main() -> None:
     rule_path, rule_src = resolve_data_file("rule_comparison_latest.json")
     filings_path, filings_src = resolve_data_file("filings_latest.csv")
     brief_path, brief_src = resolve_data_file("morning_brief_latest.md")
+    meta_path, _meta_src = resolve_data_file("snapshot_meta.json")
 
+    snapshot_meta = load_json_safe(meta_path) if meta_path else None
     last_run = load_json_safe(last_run_path) if last_run_path else None
     core_list = load_watchlist(CORE_TICKERS_PATH)
     swing_list = load_watchlist(SWING_TICKERS_PATH)
@@ -1424,14 +1486,20 @@ def main() -> None:
         mode_badge = '<span class="sr-mode-pill sr-mode-local">로컬 DB 모드</span>'
         subtitle = "로컬 수집 산출물 조회 전용 · 외부 API 호출 0회 · API 키 불필요 · 실제/모의 주문 0건"
 
+    unique_total_hdr = len(all_symbols) if all_symbols else (int(indicators_df["symbol"].nunique()) if not indicators_df.empty else 0)
+    freshness_text = html.escape(
+        build_freshness_text(snapshot_meta, ohlcv_df, last_run, unique_total_hdr, is_cloud_mode)
+    )
+
     # 헤더 스트립 (단일 라인 HTML — 들여쓰기 코드블록 방지)
     hdr_l, hdr_r = st.columns([7, 1])
     with hdr_l:
         st.markdown(
             f'<div class="sr-header">'
             f'<div class="sr-kicker">STOCK-RADAR · RESEARCH MONITOR · READ-ONLY</div>'
-            f'<div class="sr-title">stock-radar 리서치 대시보드 v2.2{mode_badge}</div>'
+            f'<div class="sr-title">stock-radar 리서치 대시보드 v2.3{mode_badge}</div>'
             f'<p class="sr-subtitle">{subtitle}</p>'
+            f'<div class="sr-freshness">{freshness_text}</div>'
             f'</div>',
             unsafe_allow_html=True,
         )

@@ -10,6 +10,9 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+import json
+import os
 import shutil
 import sqlite3
 from pathlib import Path
@@ -26,6 +29,8 @@ DB_CANDIDATES = (
 )
 
 BARS_SNAPSHOT_NAME = "bars_daily_snapshot.csv"
+SNAPSHOT_META_NAME = "snapshot_meta.json"
+KST = timezone(timedelta(hours=9))
 BARS_COLUMNS = ["symbol", "date", "open", "high", "low", "close", "volume"]
 
 SUMMARY_FILES = (
@@ -206,6 +211,44 @@ def export_all_snapshots(root_dir: Path | None = None) -> dict[str, int]:
                 print(f"[건너뜀] {filename}: 원본 파일 없음")
         else:
             print(f"[건너뜀] {filename}: 원본 파일 없음")
+
+    # snapshot_meta.json 생성 (시크릿 없는 공개 메타데이터)
+    bars_csv_path = cloud_dir / BARS_SNAPSHOT_NAME
+    as_of_date = None
+    ticker_count = 0
+    bar_rows = 0
+    if bars_csv_path.is_file():
+        try:
+            bars_meta_df = pd.read_csv(bars_csv_path, usecols=["symbol", "date"], encoding="utf-8-sig")
+            if not bars_meta_df.empty:
+                bar_rows = int(len(bars_meta_df))
+                ticker_count = int(bars_meta_df["symbol"].astype(str).str.strip().str.upper().nunique())
+                valid_dates = bars_meta_df["date"].astype(str).str[:10].dropna()
+                if not valid_dates.empty:
+                    as_of_date = str(valid_dates.max())
+        except Exception:
+            pass
+
+    filings_rows = 0
+    filings_csv_path = cloud_dir / "filings_latest.csv"
+    if filings_csv_path.is_file():
+        try:
+            filings_rows = int(len(pd.read_csv(filings_csv_path, encoding="utf-8-sig")))
+        except Exception:
+            filings_rows = 0
+
+    meta_payload = {
+        "as_of_date": as_of_date,
+        "generated_at_kst": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
+        "ticker_count": ticker_count,
+        "bar_rows": bar_rows,
+        "filings_rows": filings_rows,
+        "source": "github-actions" if os.getenv("GITHUB_ACTIONS") == "true" else "local-windows",
+    }
+    meta_path = cloud_dir / SNAPSHOT_META_NAME
+    meta_path.write_text(json.dumps(meta_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    exported[SNAPSHOT_META_NAME] = 1
+    print(f"[OK] {SNAPSHOT_META_NAME}: as_of={as_of_date or 'N/A'} | tickers={ticker_count} | bars={bar_rows:,} | source={meta_payload['source']}")
 
     # 안전성 확인: 금지 파일 존재 여부 점검
     leaked = [
