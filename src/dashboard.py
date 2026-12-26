@@ -1,4 +1,4 @@
-"""Stock Radar v3 — White & Navy 리서치 허브 (PC 메인 앱).
+"""Stock Radar v3.1 — White & Navy 리서치 허브 (PC 메인 앱).
 
 특징:
 - 전체 한국어 UI (개발 코드·내부 경로·원시 컬럼명 미노출)
@@ -118,25 +118,41 @@ KST = timezone(timedelta(hours=9))
 
 CUSTOM_CSS = f"""
 <style>
-.stApp {{ background-color: {BG_PAGE}; color: {TEXT_PRIMARY}; }}
-.block-container {{ padding-top: 1.2rem; padding-bottom: 2.2rem; max-width: 1240px; }}
-.sr-topbar {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 4px 12px 4px; border-bottom: 1px solid {BORDER_HAIRLINE}; margin-bottom: 14px; }}
-.sr-brand {{ font-size: 1.45rem; font-weight: 800; color: {NAVY_PRIMARY}; letter-spacing: -0.02em; }}
-.sr-status-line {{ font-size: 0.84rem; color: {TEXT_MUTED}; font-weight: 500; font-variant-numeric: tabular-nums; }}
-.sr-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-top: 3px solid {NAVY_PRIMARY}; border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; }}
+.stApp {{ background: linear-gradient(180deg, #E8EEF6 0%, #F2F5FA 38%, #EEF2F7 100%); color: {TEXT_PRIMARY}; }}
+.block-container {{ padding-top: 3.8rem; padding-bottom: 2.5rem; max-width: 1240px; }}
+.sr-topbar {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-top: 4px solid {NAVY_PRIMARY}; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; margin-bottom: 14px; }}
+.sr-brand-wrap {{ display: flex; align-items: center; gap: 10px; }}
+.sr-brand-dot {{ width: 9px; height: 9px; border-radius: 999px; background: {NAVY_PRIMARY}; display: inline-block; }}
+.sr-brand {{ font-size: 1.48rem; font-weight: 800; color: {NAVY_PRIMARY}; letter-spacing: -0.02em; line-height: 1.2; }}
+.sr-status-pill {{ display: inline-flex; align-items: center; gap: 7px; background: #F1F5FA; border: 1px solid #D7E0EC; border-radius: 999px; padding: 5px 12px; font-size: 0.80rem; color: {TEXT_MUTED}; font-weight: 600; font-variant-numeric: tabular-nums; }}
+.sr-status-dot {{ width: 7px; height: 7px; border-radius: 999px; background: {TEAL_SWING}; display: inline-block; }}
+.sr-card {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-top: 3px solid {NAVY_PRIMARY}; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 20px 24px; margin-bottom: 16px; }}
 .sr-card-title {{ font-size: 1.02rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 0 0 12px 0; }}
-.sr-brief-list {{ margin: 0; padding-left: 18px; color: {TEXT_PRIMARY}; font-size: 0.94rem; line-height: 1.65; }}
-.sr-brief-list li {{ margin-bottom: 6px; }}
-.sr-muted {{ font-size: 0.82rem; color: {TEXT_MUTED}; margin-top: 8px; }}
+.sr-brief-list {{ margin: 0; padding-left: 18px; color: {TEXT_PRIMARY}; font-size: 0.94rem; line-height: 1.72; }}
+.sr-brief-list li {{ margin-bottom: 7px; }}
+.sr-brief-list li:last-child {{ margin-bottom: 0; }}
+.sr-muted {{ font-size: 0.84rem; color: {TEXT_MUTED}; margin-top: 6px; }}
 .sr-badge-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }}
-.sr-stat-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 8px; padding: 14px 16px; }}
+.sr-stat-card {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 15px 18px; }}
 .sr-stat-label {{ font-size: 0.78rem; font-weight: 600; color: {TEXT_MUTED}; margin-bottom: 4px; }}
-.sr-stat-val {{ font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }}
+.sr-stat-val {{ font-size: 1.42rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }}
 .sr-section-title {{ font-size: 0.98rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 16px 0 8px 0; }}
-.sr-footer {{ margin-top: 28px; padding-top: 12px; border-top: 1px solid {BORDER_HAIRLINE}; font-size: 0.78rem; color: {TEXT_MUTED}; }}
+.sr-mini-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }}
+.sr-mini-card {{ background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; }}
+.sr-mini-title {{ font-size: 0.88rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 0 0 8px 0; }}
+.sr-mini-sub {{ font-size: 0.78rem; font-weight: 700; color: {SLATE_BLUE}; margin: 8px 0 4px 0; }}
+.sr-mini-row {{ display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #E8EDF4; font-size: 0.83rem; font-variant-numeric: tabular-nums; }}
+.sr-mini-row:last-child {{ border-bottom: none; }}
+.sr-pill-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px 0; }}
+.sr-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; font-variant-numeric: tabular-nums; }}
+.sr-brief-link {{ color: {TEAL_SWING}; text-decoration: none; font-weight: 600; font-size: 0.80rem; }}
+@media (max-width: 820px) {{ .sr-mini-grid {{ grid-template-columns: 1fr; }} }}
+.sr-footer {{ margin-top: 28px; padding-top: 12px; border-top: 1px solid #D7E0EC; font-size: 0.78rem; color: {TEXT_MUTED}; }}
 div[data-testid="stTabs"] button[role="tab"] {{ font-weight: 600; font-size: 0.92rem; color: {TEXT_MUTED}; padding: 10px 18px; }}
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ color: {NAVY_PRIMARY}; border-bottom-color: {NAVY_PRIMARY}; }}
-div[data-testid="stDataFrame"] {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 8px; font-variant-numeric: tabular-nums; }}
+div[data-testid="stDataFrame"] {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 39, 68, 0.04); font-variant-numeric: tabular-nums; }}
+div[data-testid="stVerticalBlockBorderWrapper"] {{ background: {BG_CARD}; border: 1px solid #D7E0EC !important; border-radius: 14px !important; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 10px 14px 4px 14px !important; }}
+div[data-testid="stExpander"] {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-radius: 12px; box-shadow: 0 3px 10px rgba(15, 39, 68, 0.04); }}
 @media (max-width: 820px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 </style>
 """
@@ -441,6 +457,197 @@ def extract_brief_highlights(brief_md: str | None, max_items: int = 3) -> list[s
     return bullets
 
 
+def build_smart_brief_lines(bundle: dict[str, Any]) -> list[str]:
+    """실제 지표·스윙·공시 데이터에서 핵심 3줄 한국어 요약을 생성합니다 (안전한 HTML 강조 반환)."""
+    lines: list[str] = []
+
+    # 1. 장기 코어 낙폭 상위 3종목
+    ind_df = bundle["indicators_df"]
+    core_syms = bundle["core_symbols"]
+    top3 = get_core_top5_drawdown(ind_df, core_syms).head(3)
+    if not top3.empty:
+        top3_txt = ", ".join(
+            f"<b>{html.escape(str(r['symbol']))} ({float(r['drawdown_52w_pct']):.1f}%)</b>"
+            for _, r in top3.iterrows()
+        )
+        lines.append(f"장기 코어 낙폭 상위는 {top3_txt}입니다.")
+    else:
+        lines.append("장기 코어 낙폭 지표를 준비 중입니다.")
+
+    # 2. 스윙 점검 결과 (매수 검토 / 한도 보류)
+    plan = bundle["paper_plan"]
+    if plan and plan.get("evaluations"):
+        buy_syms: list[str] = []
+        cap_syms: list[str] = []
+        for row in plan.get("evaluations", []) or []:
+            if not isinstance(row, dict):
+                continue
+            code = str(row.get("decision", "")).upper()
+            sym = html.escape(str(row.get("symbol", "")))
+            if code == "PLAN_BUY" and sym:
+                buy_syms.append(sym)
+            elif code == "CAPPED" and sym:
+                cap_syms.append(sym)
+        if buy_syms or cap_syms:
+            parts = []
+            if buy_syms:
+                parts.append(f"<b>매수 검토 {len(buy_syms)}건({', '.join(buy_syms)})</b>")
+            if cap_syms:
+                parts.append(f"<b>한도 보류 {len(cap_syms)}건({', '.join(cap_syms)})</b>")
+            lines.append(f"스윙 점검 결과 {', '.join(parts)}이 포착됐습니다.")
+        else:
+            lines.append("스윙 점검 결과 현재 매수 검토·한도 보류 종목이 없습니다.")
+    else:
+        lines.append("스윙 점검 결과 자료가 아직 없습니다.")
+
+    # 3. 최근 주요 공시 & 상장 단기 안내
+    filings_df = bundle["filings_df"]
+    umbrella_map = bundle["umbrella_map"]
+    short_syms = []
+    if not ind_df.empty and "상태" in ind_df.columns and "symbol" in ind_df.columns:
+        short_syms = sorted(ind_df.loc[ind_df["상태"] == "상장 단기", "symbol"].dropna().astype(str).unique().tolist())
+    short_note = f"상장 단기 종목({', '.join(html.escape(s) for s in short_syms)})은 낙폭 산출에서 제외됩니다." if short_syms else ""
+
+    filing_part = ""
+    if filings_df is not None and not filings_df.empty:
+        fdf = filings_df.copy()
+        fdf["symbol"] = fdf["symbol"].astype(str).str.strip().str.upper() if "symbol" in fdf.columns else ""
+        fdf["entity_type"] = fdf["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in fdf.columns else ""
+        is_umb = fdf.apply(lambda r: umbrella_map[r["symbol"]] if r["symbol"] in umbrella_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
+        op = fdf[~is_umb].copy()
+        if not op.empty:
+            if "filing_date" in op.columns:
+                op = op.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
+            latest = op.iloc[0]
+            l_sym = html.escape(str(latest.get("symbol", "")))
+            l_form = html.escape(str(latest.get("form", "")))
+            l_date = html.escape(str(latest.get("filing_date", "")))
+            filing_part = f"최근 주요 공시는 <b>{l_sym} ({l_form}, {l_date})</b> 등 총 {len(op)}건"
+
+    if filing_part and short_note:
+        lines.append(f"{filing_part}이며, {short_note}")
+    elif filing_part:
+        lines.append(f"{filing_part}입니다.")
+    elif short_note:
+        lines.append(short_note)
+    else:
+        lines.append("전체 종목 시세 및 공시 현황이 정상적으로 반영되었습니다.")
+
+    return lines[:3]
+
+
+def filter_brief_markdown(brief_md: str | None) -> str:
+    """전체 브리핑 펼치기 시 불필요한 내부 파일 경고 줄을 제외합니다."""
+    if not brief_md:
+        return ""
+    cleaned_lines = [
+        line for line in brief_md.splitlines()
+        if "last_run_status.json" not in line
+    ]
+    return "\n".join(cleaned_lines).strip()
+
+
+def _build_group_brief_card_html(title: str, ind_df: pd.DataFrame, symbols: list[str]) -> str:
+    sub = ind_df[ind_df["symbol"].isin(symbols)].copy() if (not ind_df.empty and "symbol" in ind_df.columns) else pd.DataFrame()
+    short_syms = sorted(sub.loc[sub["상태"] == "상장 단기", "symbol"].dropna().astype(str).unique().tolist()) if (not sub.empty and "상태" in sub.columns) else []
+
+    dd_html = '<div class="sr-muted">자료 없음</div>'
+    if not sub.empty and "drawdown_52w_pct" in sub.columns:
+        dd_top = sub[sub["drawdown_52w_pct"].notna()].sort_values("drawdown_52w_pct", ascending=True).head(5)
+        if not dd_top.empty:
+            dd_rows = []
+            for _, r in dd_top.iterrows():
+                sym_txt = html.escape(str(r["symbol"]))
+                close_txt = f" · ${float(r['close']):,.2f}" if pd.notna(r.get("close")) else ""
+                dd_txt = f"{float(r['drawdown_52w_pct']):.1f}%"
+                dd_rows.append(f'<div class="sr-mini-row"><span><b>{sym_txt}</b>{html.escape(close_txt)}</span><span>{dd_txt}</span></div>')
+            dd_html = "".join(dd_rows)
+    short_note = f'<div class="sr-muted" style="margin-top:4px;font-size:0.75rem;">상장 단기 종목({", ".join(html.escape(s) for s in short_syms)}) 제외</div>' if short_syms else ""
+
+    vol_html = '<div class="sr-muted">자료 없음</div>'
+    if not sub.empty and "vol_20d_ann_pct" in sub.columns:
+        vol_top = sub[sub["vol_20d_ann_pct"].notna()].sort_values("vol_20d_ann_pct", ascending=False).head(5)
+        if not vol_top.empty:
+            vol_html = "".join(
+                f'<div class="sr-mini-row"><span><b>{html.escape(str(r["symbol"]))}</b></span>'
+                f'<span>{float(r["vol_20d_ann_pct"]):.1f}%</span></div>'
+                for _, r in vol_top.iterrows()
+            )
+
+    return (
+        f'<div class="sr-mini-card">'
+        f'<div class="sr-mini-title">{html.escape(title)}</div>'
+        f'<div class="sr-mini-sub">52주 낙폭 상위 5</div>{dd_html}{short_note}'
+        f'<div class="sr-mini-sub">20일 변동성 상위 5</div>{vol_html}'
+        f'</div>'
+    )
+
+
+def build_structured_brief_html(bundle: dict[str, Any]) -> dict[str, str]:
+    """전체 브리핑 펼치기용 구조화 한국어 HTML 블록(단일 라인)을 생성합니다."""
+    ind_df = bundle["indicators_df"]
+    core_syms = bundle["core_symbols"]
+    swing_syms = bundle["swing_symbols"]
+
+    core_card = _build_group_brief_card_html(f"장기 코어 ({len(core_syms)}종목)", ind_df, core_syms)
+    swing_card = _build_group_brief_card_html(f"스윙 실험 ({len(swing_syms)}종목)", ind_df, swing_syms)
+    groups_html = f'<div class="sr-mini-grid">{core_card}{swing_card}</div>'
+
+    # 스윙 판정 요약 배지
+    plan = bundle["paper_plan"]
+    buckets: dict[str, list[str]] = {"매수 검토": [], "한도 보류": [], "제외": []}
+    if plan and plan.get("evaluations"):
+        for row in plan.get("evaluations", []) or []:
+            if not isinstance(row, dict):
+                continue
+            code = str(row.get("decision", "")).upper()
+            ko = DECISION_KO.get(code)
+            if ko in buckets and row.get("symbol"):
+                buckets[ko].append(html.escape(str(row["symbol"])))
+    pill_items = []
+    for k in ("매수 검토", "한도 보류", "제외"):
+        joined_syms = ", ".join(buckets[k])
+        suffix = f" ({joined_syms})" if joined_syms else ""
+        pill_items.append(
+            f'<span class="sr-pill" style="color:{DECISION_COLORS[k]};background:{DECISION_BG[k]};">'
+            f'{k} {len(buckets[k])}건{suffix}'
+            f'</span>'
+        )
+    pills = "".join(pill_items)
+    swing_badges_html = f'<div class="sr-mini-sub" style="margin-top:4px;">스윙 판정 요약</div><div class="sr-pill-row">{pills}</div>'
+
+    # 최근 주요 공시 (상위 5건)
+    filings_df = bundle["filings_df"]
+    umbrella_map = bundle["umbrella_map"]
+    filing_body = '<div class="sr-muted" style="margin-top:2px;">최근 공시 없음</div>'
+    if filings_df is not None and not filings_df.empty:
+        fdf = filings_df.copy()
+        fdf["symbol"] = fdf["symbol"].astype(str).str.strip().str.upper() if "symbol" in fdf.columns else ""
+        fdf["entity_type"] = fdf["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in fdf.columns else ""
+        is_umb = fdf.apply(lambda r: umbrella_map[r["symbol"]] if r["symbol"] in umbrella_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
+        op = fdf[~is_umb].copy()
+        if not op.empty:
+            if "filing_date" in op.columns:
+                op = op.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
+            rows = []
+            for _, r in op.head(5).iterrows():
+                sym = html.escape(str(r.get("symbol", "")))
+                form = html.escape(str(r.get("form", "")))
+                fdate = html.escape(str(r.get("filing_date", "")))
+                kind = html.escape(ENTITY_KO.get(str(r.get("entity_type", "")), "기업"))
+                url = str(r.get("sec_url", "") or "").strip()
+                link = f'<a class="sr-brief-link" href="{html.escape(url)}" target="_blank" rel="noopener">열기</a>' if url.startswith("http") else ""
+                rows.append(f'<div class="sr-mini-row"><span><b>{sym}</b> · {form} <span style="color:{TEXT_MUTED};font-size:0.78rem;">({kind}, {fdate})</span></span>{link}</div>')
+            filing_body = "".join(rows)
+    filings_html = f'<div class="sr-mini-sub" style="margin-top:10px;">최근 주요 공시</div><div class="sr-mini-card" style="margin-top:4px;">{filing_body}</div>'
+
+    return {
+        "groups_html": groups_html,
+        "swing_badges_html": swing_badges_html,
+        "filings_html": filings_html,
+    }
+
+
 def build_status_strip(bundle: dict[str, Any]) -> str:
     meta = bundle["snapshot_meta"] or {}
     last_run = bundle["last_run"] or {}
@@ -532,7 +739,9 @@ def build_core_top5_bar(top5_df: pd.DataFrame) -> go.Figure:
     min_val = min(vals) if vals else -10.0
     fig.update_xaxes(range=[min_val * 1.24, 0], ticksuffix="%", showgrid=True, gridcolor="#EDF1F7", zeroline=True, zerolinecolor=BORDER_HAIRLINE)
     fig.update_yaxes(showgrid=False)
-    return _apply_layout(fig, height=300, margin=dict(l=125, r=42, t=20, b=36))
+    fig = _apply_layout(fig, height=300, margin=dict(l=118, r=36, t=12, b=30))
+    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    return fig
 
 
 def build_risk_drawdown_scatter(indicators_df: pd.DataFrame, color_by: str = "group") -> tuple[go.Figure, list[str]]:
@@ -703,27 +912,48 @@ def build_underwater_drawdown(ohlcv_df: pd.DataFrame, symbols: list[str], window
 # ---------------------------------------------------------------------------
 def render_home_tab(bundle: dict[str, Any]) -> None:
     """홈 화면: 여유로운 2블록 구성 (오늘의 브리핑 요약 + 장기 코어 낙폭 TOP 5)."""
-    highlights = extract_brief_highlights(bundle["brief_md"], max_items=3)
-    if highlights:
-        items_html = "".join(f"<li>{html.escape(h)}</li>" for h in highlights)
-        card_body = f'<ul class="sr-brief-list">{items_html}</ul>'
-    else:
-        card_body = '<div class="sr-muted">아직 생성된 오늘의 브리핑이 없습니다.</div>'
-
+    smart_lines = build_smart_brief_lines(bundle)
+    items_html = "".join(f"<li>{line}</li>" for line in smart_lines)
     st.markdown(
-        f'<div class="sr-card"><div class="sr-card-title">오늘의 브리핑 요약</div>{card_body}</div>',
+        f'<div class="sr-card"><div class="sr-card-title">오늘의 브리핑 요약</div><ul class="sr-brief-list">{items_html}</ul></div>',
         unsafe_allow_html=True,
     )
-    if bundle["brief_md"] and bundle["brief_md"].strip():
-        with st.expander("전체 브리핑 펼치기"):
-            st.markdown(bundle["brief_md"])
+    with st.expander("전체 브리핑 펼치기"):
+        brief_blocks = build_structured_brief_html(bundle)
+        st.markdown(brief_blocks["groups_html"], unsafe_allow_html=True)
+        st.markdown(brief_blocks["swing_badges_html"], unsafe_allow_html=True)
+        rule_comp = bundle["rule_comp"]
+        if rule_comp and rule_comp.get("presets"):
+            p_rows = []
+            for p in rule_comp.get("presets", []) or []:
+                if not isinstance(p, dict):
+                    continue
+                p_rows.append({
+                    "유형": PRESET_KO.get(str(p.get("preset", "")), str(p.get("label_ko") or "")),
+                    "낙폭 기준": p.get("max_drawdown_52w_pct"),
+                    "일일 상한": p.get("max_orders_per_day"),
+                    "매수 검토": p.get("plan_buy_count"),
+                    "한도 보류": p.get("capped_count"),
+                    "제외": p.get("blocked_count"),
+                    "검토 종목": ", ".join(p.get("plan_buy_symbols", []) or []) or "-",
+                })
+            if p_rows:
+                st.markdown('<div class="sr-mini-sub" style="margin-top:8px;">규칙 비교표</div>', unsafe_allow_html=True)
+                st.dataframe(
+                    pd.DataFrame(p_rows),
+                    width="stretch",
+                    hide_index=True,
+                    column_config={"낙폭 기준": st.column_config.NumberColumn(format="%.1f%%")},
+                )
+        st.markdown(brief_blocks["filings_html"], unsafe_allow_html=True)
 
-    st.markdown('<div class="sr-section-title">장기 코어 낙폭 TOP 5</div>', unsafe_allow_html=True)
     top5 = get_core_top5_drawdown(bundle["indicators_df"], bundle["core_symbols"])
-    if top5.empty:
-        st.info("표시할 장기 코어 낙폭 자료가 없습니다.")
-    else:
-        st.plotly_chart(build_core_top5_bar(top5), width="stretch")
+    with st.container(border=True):
+        st.markdown('<div class="sr-card-title" style="margin-bottom:4px;">장기 코어 낙폭 TOP 5</div>', unsafe_allow_html=True)
+        if top5.empty:
+            st.info("표시할 장기 코어 낙폭 자료가 없습니다.")
+        else:
+            st.plotly_chart(build_core_top5_bar(top5), width="stretch")
 
 
 def render_swing_tab(bundle: dict[str, Any]) -> None:
@@ -980,7 +1210,7 @@ def main() -> None:
     status_line = html.escape(build_status_strip(bundle))
 
     st.markdown(
-        f'<div class="sr-topbar"><div class="sr-brand">Stock Radar</div><div class="sr-status-line">{status_line}</div></div>',
+        f'<div class="sr-topbar"><div class="sr-brand-wrap"><span class="sr-brand-dot"></span><div class="sr-brand">Stock Radar</div></div><div class="sr-status-pill"><span class="sr-status-dot"></span>{status_line}</div></div>',
         unsafe_allow_html=True,
     )
 

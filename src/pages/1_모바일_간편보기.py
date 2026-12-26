@@ -33,23 +33,26 @@ from dashboard import (  # noqa: E402
     TEAL_SWING,
     TEXT_MUTED,
     TEXT_PRIMARY,
+    build_smart_brief_lines,
     build_status_strip,
-    extract_brief_highlights,
     get_core_top5_drawdown,
     load_all_bundle,
 )
 
 MOBILE_CSS = f"""
 <style>
-.stApp {{ background-color: {BG_PAGE}; color: {TEXT_PRIMARY}; }}
-.block-container {{ padding: 0.9rem 0.9rem 2rem 0.9rem; max-width: 460px; }}
-.mb-hdr {{ padding-bottom: 10px; border-bottom: 2px solid {NAVY_PRIMARY}; margin-bottom: 14px; }}
-.mb-title {{ font-size: 1.25rem; font-weight: 800; color: {NAVY_PRIMARY}; margin: 0 0 3px 0; }}
-.mb-meta {{ font-size: 0.78rem; color: {TEXT_MUTED}; font-variant-numeric: tabular-nums; }}
-.mb-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 10px; padding: 14px 15px; margin-bottom: 12px; }}
-.mb-card-title {{ font-size: 0.95rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 0 0 10px 0; }}
-.mb-brief {{ margin: 0; padding-left: 16px; font-size: 0.88rem; line-height: 1.55; color: {TEXT_PRIMARY}; }}
-.mb-brief li {{ margin-bottom: 5px; }}
+.stApp {{ background: linear-gradient(180deg, #E8EEF6 0%, #F2F5FA 38%, #EEF2F7 100%); color: {TEXT_PRIMARY}; }}
+.block-container {{ padding: 3.2rem 0.95rem 2.2rem 0.95rem; max-width: 460px; }}
+.mb-hdr {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-top: 4px solid {NAVY_PRIMARY}; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 13px 16px; margin-bottom: 14px; }}
+.mb-title-row {{ display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }}
+.mb-dot {{ width: 8px; height: 8px; border-radius: 999px; background: {NAVY_PRIMARY}; display: inline-block; }}
+.mb-title {{ font-size: 1.24rem; font-weight: 800; color: {NAVY_PRIMARY}; margin: 0; }}
+.mb-meta {{ font-size: 0.77rem; color: {TEXT_MUTED}; font-weight: 600; font-variant-numeric: tabular-nums; }}
+.mb-card {{ background: {BG_CARD}; border: 1px solid #D7E0EC; border-radius: 14px; box-shadow: 0 6px 20px rgba(15, 39, 68, 0.06); padding: 15px 16px; margin-bottom: 13px; }}
+.mb-card-title {{ font-size: 0.96rem; font-weight: 700; color: {NAVY_PRIMARY}; margin: 0 0 10px 0; }}
+.mb-brief {{ margin: 0; padding-left: 16px; font-size: 0.88rem; line-height: 1.62; color: {TEXT_PRIMARY}; }}
+.mb-brief li {{ margin-bottom: 6px; }}
+.mb-brief li:last-child {{ margin-bottom: 0; }}
 .mb-bar-row {{ margin-bottom: 10px; }}
 .mb-bar-top {{ display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; color: {TEXT_PRIMARY}; margin-bottom: 4px; font-variant-numeric: tabular-nums; }}
 .mb-bar-track {{ background: #EDF1F7; border-radius: 999px; height: 9px; width: 100%; overflow: hidden; }}
@@ -148,17 +151,13 @@ def main() -> None:
     status_line = html.escape(build_status_strip(bundle))
 
     st.markdown(
-        f'<div class="mb-hdr"><div class="mb-title">Stock Radar</div><div class="mb-meta">{status_line}</div></div>',
+        f'<div class="mb-hdr"><div class="mb-title-row"><span class="mb-dot"></span><div class="mb-title">Stock Radar</div></div><div class="mb-meta">{status_line}</div></div>',
         unsafe_allow_html=True,
     )
 
-    # 1. 오늘의 브리핑 (3줄 요약)
-    highlights = extract_brief_highlights(bundle["brief_md"], max_items=3)
-    brief_html = (
-        '<ul class="mb-brief">' + "".join(f"<li>{html.escape(h)}</li>" for h in highlights) + "</ul>"
-        if highlights
-        else '<div class="mb-empty">아직 생성된 오늘의 브리핑이 없습니다.</div>'
-    )
+    # 1. 오늘의 브리핑 (스마트 3줄 요약)
+    smart_lines = build_smart_brief_lines(bundle)
+    brief_html = '<ul class="mb-brief">' + "".join(f"<li>{line}</li>" for line in smart_lines) + "</ul>"
     st.markdown(f'<div class="mb-card"><div class="mb-card-title">오늘의 브리핑</div>{brief_html}</div>', unsafe_allow_html=True)
 
     # 2. 장기 코어 낙폭 TOP 5
