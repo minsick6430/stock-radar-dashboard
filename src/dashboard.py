@@ -2136,8 +2136,9 @@ def build_swing_full_brief_html(bundle: dict[str, Any], currency: str) -> dict[s
         )
     sector_html = f'<div class="sr-mini-sub">섹터별 평균 낙폭 요약</div><div class="sr-sector-grid">{"".join(sec_tiles)}</div>'
 
-    # 스윙 판정 요약 알약 배지
+    # 스윙 판정 요약 알약 배지 (최대 5종목 표시 + 외 N건 + 줄바꿈 허용)
     buckets: dict[str, list[str]] = {"매수 검토": [], "한도 보류": [], "제외": []}
+    buckets_raw: dict[str, list[str]] = {"매수 검토": [], "한도 보류": [], "제외": []}
     plan = bundle.get("paper_plan")
     if plan and plan.get("evaluations"):
         for row in plan.get("evaluations", []) or []:
@@ -2149,11 +2150,27 @@ def build_swing_full_brief_html(bundle: dict[str, Any], currency: str) -> dict[s
             ko = DECISION_KO.get(str(row.get("decision", "")).upper())
             if ko in buckets and sym:
                 buckets[ko].append(ko_span(sym))
+                buckets_raw[ko].append(ko_name(sym))
     pill_items = []
     for k in ("매수 검토", "한도 보류", "제외"):
-        joined = ",&#160;".join(buckets[k])
-        suffix = f" ({joined})" if joined else ""
-        pill_items.append(f'<span class="sr-pill" style="color:{DECISION_COLORS[k]};background:{DECISION_BG[k]};">{k} {len(buckets[k])}건{suffix}</span>')
+        items = buckets[k]
+        raw_names = buckets_raw[k]
+        if items:
+            shown = ",&#160;".join(items[:5])
+            rem = len(items) - 5
+            more = f" 외 {rem}건" if rem > 0 else ""
+            suffix = f" ({shown}{more})"
+            tooltip = html.escape(", ".join(raw_names))
+            title_attr = f' title="{tooltip}"'
+        else:
+            suffix = ""
+            title_attr = ""
+        pill_items.append(
+            f'<span class="sr-pill"{title_attr} '
+            f'style="color:{DECISION_COLORS[k]};background:{DECISION_BG[k]};'
+            f'white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.5;">'
+            f'{k} {len(items)}건{suffix}</span>'
+        )
     badges_html = f'<div class="sr-mini-sub">스윙 판정 요약</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px 0;">{"".join(pill_items)}</div>'
 
     # 최근 주요 공시 (스윙 종목 전용, 숲색 열기 링크, 넉넉한 하단 여백)
