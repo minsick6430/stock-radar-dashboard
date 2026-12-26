@@ -432,6 +432,44 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
 .sr-read-guide {{ margin: 8px 0 2px 0; padding-top: 9px; border-top: 1px solid #EFEAE0; font-size: 13.5px; color: #6B665D; line-height: 1.5; }}
 .sr-read-guide b {{ color: #8C6A43; font-weight: 700; }}
 
+.stButton button[kind="primary"], button[data-testid="stBaseButton-primary"], button[data-testid="baseButton-primary"] {{
+  background: #2C6E49 !important;
+  color: #FFFDF9 !important;
+  border: 1px solid #2C6E49 !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  padding: 0.48rem 0.75rem !important;
+  box-shadow: 0 2px 8px rgba(44, 110, 73, 0.22) !important;
+  transition: all 0.14s ease !important;
+}}
+.stButton button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p, button[data-testid="baseButton-primary"] p {{
+  color: #FFFDF9 !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}}
+.stButton button[kind="secondary"], button[data-testid="stBaseButton-secondary"], button[data-testid="baseButton-secondary"] {{
+  background: #FAF7F1 !important;
+  color: #1F2421 !important;
+  border: 1px solid #DFD7C8 !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  padding: 0.48rem 0.75rem !important;
+  box-shadow: none !important;
+  transition: all 0.14s ease !important;
+}}
+.stButton button[kind="secondary"]:hover, button[data-testid="stBaseButton-secondary"]:hover, button[data-testid="baseButton-secondary"]:hover {{
+  background: #EFE9DD !important;
+  border-color: #CBBFA9 !important;
+  color: #1F2421 !important;
+}}
+.stButton button[kind="secondary"] p, button[data-testid="stBaseButton-secondary"] p, button[data-testid="baseButton-secondary"] p {{
+  color: #1F2421 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+}}
+.sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 4px 0 14px 0; }}
 .sr-core-footer-wrap {{ margin-top: 22px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
@@ -1761,8 +1799,11 @@ def build_swing_home_brief_lines(bundle: dict[str, Any]) -> list[str]:
     swing_syms = bundle["swing_symbols"]
     plan = bundle["paper_plan"]
 
-    # 01. 스윙 매수 검토 / 한도 보류 요약
-    if plan and plan.get("evaluations"):
+    # 01. 스윙 매수 검토 / 한도 보류 요약 (수집 0종목일 때 과거 파일 오표시 차단)
+    sw_got = count_collected_swing(bundle)
+    if sw_got == 0:
+        lines.append(f"스윙 시세 수집 대기 중입니다. (현재 <b>0 / {len(swing_syms)}종목</b> 수집)")
+    elif plan and plan.get("evaluations"):
         buy_syms, cap_syms = [], []
         for row in plan.get("evaluations", []) or []:
             if not isinstance(row, dict):
@@ -1832,6 +1873,16 @@ def build_swing_priority_bento_html(bundle: dict[str, Any], currency: str, limit
     """홈 우측 40% 벤토: 매수 검토 우선순위 TOP 5 (매수 검토 우선 -> 한도 보류)."""
     plan = bundle["paper_plan"]
     usd_krw = bundle.get("usd_krw")
+    swing_syms = bundle.get("swing_symbols") or []
+    sw_got = count_collected_swing(bundle)
+    if sw_got == 0:
+        return (
+            f'<div class="sr-bento">'
+            f'<div class="sr-bento-title"><span>매수 검토 우선순위</span>'
+            f'<span class="sr-bento-sub">0 / {len(swing_syms)}종목 수집</span></div>'
+            f'<div class="sr-muted">수집된 스윙 시세 자료가 없습니다. 수집 완료 후 자동으로 표시됩니다.</div>'
+            f'</div>'
+        )
     if not plan or not plan.get("evaluations"):
         return '<div class="sr-bento"><div class="sr-bento-title"><span>매수 검토 우선순위</span></div><div class="sr-muted">스윙 점검 자료가 없습니다.</div></div>'
 
@@ -2294,31 +2345,51 @@ def main() -> None:
     with hdr_l:
         st.markdown(build_masthead_html(bundle, subtitle="MINSIK 100 · SWING RESEARCH"), unsafe_allow_html=True)
     with hdr_r:
-        currency = st.radio(
-            "통화",
-            options=["KRW", "USD"],
-            index=0,
-            horizontal=True,
-            label_visibility="collapsed",
-            key="v41_currency",
-        )
+        if "v42_currency" not in st.session_state:
+            st.session_state["v42_currency"] = "KRW"
+        cur_val = st.session_state["v42_currency"]
+        cc1, cc2 = st.columns(2, gap="small")
+        with cc1:
+            if st.button("KRW", key="v42_cur_krw", type="primary" if cur_val == "KRW" else "secondary", use_container_width=True):
+                st.session_state["v42_currency"] = "KRW"
+                st.rerun()
+        with cc2:
+            if st.button("USD", key="v42_cur_usd", type="primary" if cur_val == "USD" else "secondary", use_container_width=True):
+                st.session_state["v42_currency"] = "USD"
+                st.rerun()
+        currency = st.session_state["v42_currency"]
 
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
         st.caption("실시간 환율을 불러오지 못해 USD로 표시합니다.")
 
-    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 4개 탭
-    tab_home, tab_swing, tab_charts, tab_all = st.tabs(
-        ["홈", "스윙 점검", "차트 분석", "공시·전체표"]
-    )
+    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 4개 필 버튼 (DOM 독립)
+    nav_tabs = ["홈", "스윙 점검", "차트 분석", "공시·전체표"]
+    if "v42_active_tab" not in st.session_state or st.session_state["v42_active_tab"] not in nav_tabs:
+        st.session_state["v42_active_tab"] = nav_tabs[0]
+    active_tab = st.session_state["v42_active_tab"]
 
-    with tab_home:
+    nav_cols = st.columns(4, gap="small")
+    for idx, label in enumerate(nav_tabs):
+        with nav_cols[idx]:
+            if st.button(
+                label,
+                key=f"v42_nav_{idx}",
+                type="primary" if active_tab == label else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["v42_active_tab"] = label
+                st.rerun()
+
+    st.markdown('<div class="sr-nav-divider"></div>', unsafe_allow_html=True)
+
+    if active_tab == "홈":
         render_home_tab(bundle, currency)
-    with tab_swing:
+    elif active_tab == "스윙 점검":
         render_swing_tab(bundle, currency)
-    with tab_charts:
+    elif active_tab == "차트 분석":
         render_charts_tab(bundle, currency)
-    with tab_all:
+    else:
         render_filings_and_table_tab(bundle, currency)
 
     st.markdown(

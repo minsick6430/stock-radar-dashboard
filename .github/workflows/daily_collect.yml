@@ -34,6 +34,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install python-dotenv
 
       - name: Verify watchlist counts (100 Swing / 11 Core)
         run: |
@@ -47,7 +48,7 @@ jobs:
           print(f"[INFO] Configured watchlist -> Swing: {len(sw_items)} | Core: {len(co_items)}")
           PYEOF
 
-      - name: Collect daily bars (111 symbols, polite pacing, read-only)
+      - name: Collect daily bars (Core 11 + Swing 100, polite pacing, read-only)
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
@@ -56,7 +57,51 @@ jobs:
           STOCK_RADAR_SLEEP_SEC: "0.2"
           STOCK_RADAR_DRY_RUN: "1"
         run: |
-          python src/fetch_bars.py --all
+          python - << 'PYEOF'
+          import json
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          # 1) Core 11 symbols via --all
+          print("[INFO] Collecting Core symbols via fetch_bars.py --all ...")
+          core_res = subprocess.run([sys.executable, "src/fetch_bars.py", "--all"], check=False)
+          if core_res.returncode != 0:
+              print(f"[WARN] Core --all exited with code {core_res.returncode}; continuing to Swing 100.")
+
+          # 2) All 100 Swing symbols explicitly via --symbol <SYM>
+          raw = json.loads(Path("config/tickers_swing.json").read_text(encoding="utf-8"))
+          items = raw.get("tickers", raw) if isinstance(raw, dict) else raw
+          swing_syms = []
+          for item in items:
+              sym = str((item.get("symbol") if isinstance(item, dict) else item) or "").strip().upper()
+              if sym and sym not in swing_syms:
+                  swing_syms.append(sym)
+
+          print(f"[INFO] Collecting {len(swing_syms)} Swing symbols via --symbol ...")
+          ok_cnt = 0
+          failed = []
+          for idx, sym in enumerate(swing_syms, 1):
+              try:
+                  res = subprocess.run(
+                      [sys.executable, "src/fetch_bars.py", "--symbol", sym],
+                      check=False,
+                  )
+                  if res.returncode == 0:
+                      ok_cnt += 1
+                  else:
+                      failed.append(sym)
+                      print(f"[WARN] failed {sym} (exit={res.returncode}) [{idx}/{len(swing_syms)}]")
+              except Exception as exc:
+                  failed.append(sym)
+                  print(f"[WARN] failed {sym} ({exc}) [{idx}/{len(swing_syms)}]")
+              time.sleep(0.2)
+
+          print(f"[SUMMARY] Swing fetch loop complete: ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)}")
+          if failed:
+              print(f"[WARN] Failed Swing symbols ({len(failed)}): {', '.join(failed[:30])}")
+          PYEOF
 
       - name: Calculate indicators
         run: |
