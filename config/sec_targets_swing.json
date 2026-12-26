@@ -1,0 +1,98 @@
+{
+  "_note": "SEC.gov EDGAR CIK 검증 완료 (BRK.B는 버크셔 해서웨이 본사 CIK 공유, IWM·TLT는 iShares Trust 공용 CIK)",
+  "targets": [
+    {
+      "symbol": "MSFT",
+      "entity_name": "MICROSOFT CORP",
+      "cik": "0000789019",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "AMZN",
+      "entity_name": "AMAZON COM INC",
+      "cik": "0001018724",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "AMD",
+      "entity_name": "ADVANCED MICRO DEVICES INC",
+      "cik": "0000002488",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "AVGO",
+      "entity_name": "Broadcom Inc.",
+      "cik": "0001730168",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "UNP",
+      "entity_name": "UNION PACIFIC CORP",
+      "cik": "0000100885",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "CAT",
+      "entity_name": "CATERPILLAR INC",
+      "cik": "0000018230",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "BRK.B",
+      "entity_name": "BERKSHIRE HATHAWAY INC",
+      "cik": "0001067983",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "LLY",
+      "entity_name": "ELI LILLY & CO",
+      "cik": "0000059478",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "JNJ",
+      "entity_name": "JOHNSON & JOHNSON",
+      "cik": "0000200406",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "XOM",
+      "entity_name": "EXXON MOBIL CORP",
+      "cik": "0000034088",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "WMT",
+      "entity_name": "Walmart Inc.",
+      "cik": "0000104169",
+      "entity_type": "operating_company",
+      "forms": ["10-K", "10-Q", "8-K"]
+    },
+    {
+      "symbol": "IWM",
+      "entity_name": "iShares Trust (iShares Russell 2000 ETF)",
+      "cik": "0001100663",
+      "entity_type": "etf_trust",
+      "forms": ["N-PORT", "N-CSR", "497", "497K"],
+      "note": "iShares Trust 공용 CIK이므로 다수 ETF 공시가 함께 조회됨 (읽기 전용 참고용)"
+    },
+    {
+      "symbol": "TLT",
+      "entity_name": "iShares Trust (iShares 20+ Year Treasury Bond ETF)",
+      "cik": "0001100663",
+      "entity_type": "etf_trust",
+      "forms": ["N-PORT", "N-CSR", "497", "497K"],
+      "note": "iShares Trust 공용 CIK이므로 다수 ETF 공시가 함께 조회됨 (읽기 전용 참고용)"
+    }
+  ]
+}

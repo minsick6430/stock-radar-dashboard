@@ -1,0 +1,28 @@
+{
+  "_disclaimer": "교육 및 모의투자(Paper Trading) 시뮬레이션 전용 규칙입니다. 투자 자문이나 매매 권유가 아닙니다.",
+  "paper_only": true,
+  "max_order_notional_usd": 10.0,
+  "min_order_notional_usd": 1.0,
+  "max_orders_per_day": 3,
+  "require_history_ok": true,
+  "recent_filing_review_days": 7,
+  "review_filing_forms": [
+    "8-K",
+    "10-Q",
+    "10-K"
+  ],
+  "order_defaults": {
+    "side": "buy",
+    "type": "market",
+    "time_in_force": "day",
+    "use_notional": true,
+    "notional_usd": 10.0
+  },
+  "entry_rules": {
+    "description": "52주 고점 대비 하락률과 RSI(14)를 조합한 단순 교육용 예시 조건 (수익을 보장하지 않음)",
+    "max_drawdown_52w_pct": -15.0,
+    "max_rsi_14": 40.0
+  },
+  "universe_allowlist": [],
+  "universe_blocklist": []
+}

@@ -1,0 +1,15 @@
+{
+  "tickers": [
+    { "symbol": "VOO", "role": "미국 S&P 500 대형주 코어 ETF" },
+    { "symbol": "QQQM", "role": "나스닥 100 성장주 ETF" },
+    { "symbol": "NVDA", "role": "AI·GPU 반도체 대표 개별주" },
+    { "symbol": "SCHD", "role": "미국 배당성장 ETF" },
+    { "symbol": "JEPQ", "role": "나스닥 100 커버드콜 인컴 ETF" },
+    { "symbol": "GLD", "role": "금 실물 추종 방어형 ETF" },
+    { "symbol": "VEU", "role": "미국 제외 글로벌 주식 ETF" },
+    { "symbol": "PAVE", "role": "미국 인프라·산업재 테마 ETF" },
+    { "symbol": "URA", "role": "우라늄·원자력 테마 ETF" },
+    { "symbol": "NASA", "role": "우주 혁신 테마 ETF (2026-03 상장)" },
+    { "symbol": "CPNG", "role": "쿠팡 이커머스 개별주" }
+  ]
+}

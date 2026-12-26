@@ -1,0 +1,130 @@
+{
+  "defaults": {
+    "request_interval_sec": 0.2,
+    "timeout_sec": 20,
+    "max_retries": 4,
+    "lookback_days": 120,
+    "max_filings_per_symbol": 15
+  },
+  "form_profiles": {
+    "equity": ["10-K", "10-Q", "8-K"],
+    "grantor_trust": ["10-K", "10-Q", "8-K"],
+    "etf": ["485BPOS", "497", "N-CSR", "N-PORT", "NPORT-P", "8-K"]
+  },
+  "targets": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA CORP",
+      "entity_type": "equity",
+      "cik": "0001045810",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": null,
+      "umbrella_trust": false
+    },
+    {
+      "symbol": "CPNG",
+      "name": "Coupang, Inc.",
+      "entity_type": "equity",
+      "cik": "0001834584",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": null,
+      "umbrella_trust": false
+    },
+    {
+      "symbol": "GLD",
+      "name": "SPDR GOLD TRUST",
+      "entity_type": "grantor_trust",
+      "cik": "0001222333",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": null,
+      "umbrella_trust": false,
+      "note": "Physical gold grantor trust (1934 Act 10-K/10-Q/8-K, not 1940 Act ETF)"
+    },
+    {
+      "symbol": "VOO",
+      "name": "Vanguard 500 Index Fund",
+      "entity_type": "etf",
+      "cik": "0000036405",
+      "cik_source": "verified_sec_edgar",
+      "series_id": "S000002839",
+      "class_id": "C000007773",
+      "umbrella_trust": true
+    },
+    {
+      "symbol": "QQQM",
+      "name": "Invesco NASDAQ 100 ETF",
+      "entity_type": "etf",
+      "cik": "0001378872",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": "C000221604",
+      "umbrella_trust": true
+    },
+    {
+      "symbol": "SCHD",
+      "name": "Schwab U.S. Dividend Equity ETF",
+      "entity_type": "etf",
+      "cik": "0001454889",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": null,
+      "umbrella_trust": true
+    },
+    {
+      "symbol": "JEPQ",
+      "name": "JPMorgan Nasdaq Equity Premium Income ETF",
+      "entity_type": "etf",
+      "cik": "0001485894",
+      "cik_source": "verified_sec_edgar",
+      "series_id": "S000077070",
+      "class_id": null,
+      "umbrella_trust": true
+    },
+    {
+      "symbol": "VEU",
+      "name": "Vanguard FTSE All-World ex-US Index Fund",
+      "entity_type": "etf",
+      "cik": "0000857489",
+      "cik_source": "verified_sec_edgar",
+      "series_id": null,
+      "class_id": "C000043573",
+      "umbrella_trust": true
+    },
+    {
+      "symbol": "PAVE",
+      "name": "Global X U.S. Infrastructure Development ETF",
+      "entity_type": "etf",
+      "cik": "0001432353",
+      "cik_source": "verified_sec_edgar",
+      "series_id": "S000058429",
+      "class_id": null,
+      "umbrella_trust": true,
+      "note": "Shares CIK 0001432353 (Global X Funds) with URA and sibling ETFs"
+    },
+    {
+      "symbol": "URA",
+      "name": "Global X Uranium ETF",
+      "entity_type": "etf",
+      "cik": "0001432353",
+      "cik_source": "verified_sec_edgar",
+      "series_id": "S000029442",
+      "class_id": "C000090393",
+      "umbrella_trust": true,
+      "note": "Shares CIK 0001432353 (Global X Funds) with PAVE and sibling ETFs"
+    },
+    {
+      "symbol": "NASA",
+      "name": "Tema Space Innovators ETF",
+      "entity_type": "etf",
+      "cik": "0001944285",
+      "cik_source": "verified_sec_edgar",
+      "series_id": "S000102192",
+      "class_id": "C000272658",
+      "umbrella_trust": true,
+      "note": "Tema ETF Trust; umbrella CIK may include sibling ETFs"
+    }
+  ]
+}
