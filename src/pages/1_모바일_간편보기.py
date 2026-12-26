@@ -1,4 +1,4 @@
-"""Stock Radar v3.2 — 모바일 간편보기 (Warm Ivory & Espresso, ~390px 최적화)."""
+"""Stock Radar v3.3 — 모바일 간편보기 (Warm Ivory & Espresso, ~390px 최적화)."""
 
 from __future__ import annotations
 
@@ -40,20 +40,21 @@ MOBILE_CSS = f"""
 .block-container {{ padding: 3.2rem 0.95rem 2.2rem 0.95rem; max-width: 460px; }}
 .mb-title {{ font-size: 1.32rem; font-weight: 800; color: {INK_CHARCOAL}; margin: 0 0 2px 0; font-family: Georgia, "Noto Serif KR", serif; }}
 .mb-meta {{ font-size: 0.76rem; color: {TEXT_MUTED}; font-weight: 500; font-variant-numeric: tabular-nums; margin-bottom: 6px; }}
-.mb-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.04); padding: 15px 16px; margin-bottom: 12px; }}
-.mb-card-title {{ font-size: 0.95rem; font-weight: 700; color: {INK_CHARCOAL}; margin: 0 0 10px 0; }}
-.mb-brief-row {{ display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.86rem; line-height: 1.54; color: {INK_CHARCOAL}; }}
+.mb-card {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05); padding: 16px 17px 18px 17px; margin-bottom: 13px; }}
+.mb-card-title {{ font-size: 1.07rem; font-weight: 700; color: {INK_CHARCOAL}; margin: 0 0 10px 0; }}
+.mb-brief-row {{ display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.96rem; line-height: 1.58; color: {INK_CHARCOAL}; }}
 .mb-brief-row:last-child {{ border-bottom: none; padding-bottom: 2px; }}
 .mb-dot {{ flex: 0 0 auto; width: 22px; height: 22px; border-radius: 999px; background: #F5ECDC; color: {BRONZE_AMBER}; border: 1px solid #E8D8BC; font-size: 0.70rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; font-variant-numeric: tabular-nums; }}
 .mb-bar-row {{ margin-bottom: 10px; }}
-.mb-bar-top {{ display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; color: {INK_CHARCOAL}; margin-bottom: 4px; font-variant-numeric: tabular-nums; }}
+.mb-bar-top {{ display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 600; color: {INK_CHARCOAL}; margin-bottom: 5px; font-variant-numeric: tabular-nums; }}
 .mb-bar-track {{ background: #ECE6DA; border-radius: 999px; height: 8px; width: 100%; overflow: hidden; }}
 .mb-bar-fill {{ background: {INK_CHARCOAL}; height: 8px; border-radius: 999px; }}
 .mb-bar-fill-top {{ background: {FOREST_GREEN}; height: 8px; border-radius: 999px; }}
-.mb-item {{ display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.86rem; font-variant-numeric: tabular-nums; }}
+.mb-item {{ display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #EFEAE0; font-size: 0.95rem; font-variant-numeric: tabular-nums; }}
 .mb-item:last-child {{ border-bottom: none; padding-bottom: 2px; }}
 .mb-pill {{ padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }}
-.mb-link {{ color: {FOREST_GREEN}; text-decoration: none; font-weight: 600; font-size: 0.82rem; }}
+.mb-link, .mb-link:link, .mb-link:visited {{ color: {FOREST_GREEN} !important; text-decoration: none !important; font-weight: 700; font-size: 0.90rem; white-space: nowrap; }}
+.mb-link:hover {{ color: #1E4E33 !important; text-decoration: underline !important; }}
 .mb-empty {{ font-size: 0.84rem; color: {TEXT_MUTED}; }}
 .mb-footer {{ margin-top: 14px; font-size: 0.74rem; color: {TEXT_MUTED}; text-align: center; }}
 </style>
@@ -147,7 +148,7 @@ def main() -> None:
     with hdr_l:
         st.markdown(f'<div class="mb-title">Stock Radar</div>', unsafe_allow_html=True)
     with hdr_r:
-        currency = st.radio("통화", ["KRW", "USD"], index=0, horizontal=True, label_visibility="collapsed", key="v32_mob_currency")
+        currency = st.radio("통화", ["KRW", "USD"], index=0, horizontal=True, label_visibility="collapsed", key="v33_mob_currency")
 
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
