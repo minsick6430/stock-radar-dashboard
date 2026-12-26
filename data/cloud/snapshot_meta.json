@@ -1,8 +1,8 @@
 {
   "as_of_date": "2026-12-24",
-  "generated_at_kst": "2026-12-27 06:12 KST",
-  "ticker_count": 11,
-  "bar_rows": 2927,
+  "generated_at_kst": "2026-12-27 06:22 KST",
+  "ticker_count": 111,
+  "bar_rows": 30327,
   "filings_rows": 130,
   "source": "github-actions",
   "usd_krw": 1334.75,
