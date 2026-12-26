@@ -1,0 +1,28 @@
+# Secrets & environment variables (NEVER commit)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python & virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Raw data & local databases (NEVER commit)
+data/raw/
+data/*.db
+data/*.sqlite*
+data/processed/*.db
+data/processed/*.sqlite*
+
+# Logs & OS junk
+logs/
+*.log
+.DS_Store
+Thumbs.db

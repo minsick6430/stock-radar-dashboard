@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.1",
+  "disclaimer": "교육 및 모의투자(Paper Trading) 시뮬레이션 전용 규칙입니다. 투자 자문이나 매매 권유가 아닙니다.",
+  "paper_only": true,
+  "paper_base_url": "https://paper-api.alpaca.markets",
+  "plan_date": "2026-12-27",
+  "generated_at_utc": "2026-12-26T18:39:04.777115+00:00",
+  "priority_sort": "drawdown_52w_pct_asc",
+  "rules_hash": "304aa28653f95e59e6263262897a93b7e9f7ab1a1dcc10a46dab3fd109d45cca",
+  "plan_hash": "44a658d7c8995b4543499dbbd1476bc0f9ab2809d4f78aff664c093fcacf48f3",
+  "limits": {
+    "max_order_notional_usd": 10.0,
+    "max_orders_per_day": 3,
+    "require_history_ok": true,
+    "recent_filing_review_days": 7
+  },
+  "planned_orders": [
+    {
+      "symbol": "CAT",
+      "side": "buy",
+      "type": "market",
+      "time_in_force": "day",
+      "notional": "10.00",
+      "client_order_id": "sr-20261227-CAT-BUY",
+      "drawdown_52w_pct": -45.2,
+      "filing_review_flags": [],
+      "rule_reason": "52주낙폭<=-15.0%"
+    },
+    {
+      "symbol": "AMD",
+      "side": "buy",
+      "type": "market",
+      "time_in_force": "day",
+      "notional": "10.00",
+      "client_order_id": "sr-20261227-AMD-BUY",
+      "drawdown_52w_pct": -26.86,
+      "filing_review_flags": [],
+      "rule_reason": "52주낙폭<=-15.0%"
+    },
+    {
+      "symbol": "AVGO",
+      "side": "buy",
+      "type": "market",
+      "time_in_force": "day",
+      "notional": "10.00",
+      "client_order_id": "sr-20261227-AVGO-BUY",
+      "drawdown_52w_pct": -19.51,
+      "filing_review_flags": [],
+      "rule_reason": "52주낙폭<=-15.0%"
+    }
+  ],
+  "evaluations": [
+    {
+      "symbol": "CAT",
+      "close": 588.24,
+      "drawdown_52w_pct": -45.2,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "PLAN_BUY",
+      "notional_usd": 10.0,
+      "client_order_id": "sr-20261227-CAT-BUY",
+      "reason": "52주낙폭<=-15.0%"
+    },
+    {
+      "symbol": "AMD",
+      "close": 481.58,
+      "drawdown_52w_pct": -26.86,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "PLAN_BUY",
+      "notional_usd": 10.0,
+      "client_order_id": "sr-20261227-AMD-BUY",
+      "reason": "52주낙폭<=-15.0%"
+    },
+    {
+      "symbol": "AVGO",
+      "close": 398.42,
+      "drawdown_52w_pct": -19.51,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "PLAN_BUY",
+      "notional_usd": 10.0,
+      "client_order_id": "sr-20261227-AVGO-BUY",
+      "reason": "52주낙폭<=-15.0%"
+    },
+    {
+      "symbol": "MSFT",
+      "close": 466.785,
+      "drawdown_52w_pct": -16.51,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "CAPPED",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "일일 최대 주문 수(3건) 초과 (낙폭 우선순위 후순위)"
+    },
+    {
+      "symbol": "XOM",
+      "close": 160.16,
+      "drawdown_52w_pct": -15.02,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "CAPPED",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "일일 최대 주문 수(3건) 초과 (낙폭 우선순위 후순위)"
+    },
+    {
+      "symbol": "TLT",
+      "close": 79.68,
+      "drawdown_52w_pct": -12.29,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "IWM",
+      "close": 268.02,
+      "drawdown_52w_pct": -12.17,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "JNJ",
+      "close": 257.65,
+      "drawdown_52w_pct": -11.19,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "LLY",
+      "close": 1349.45,
+      "drawdown_52w_pct": -8.49,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "UNP",
+      "close": 290.035,
+      "drawdown_52w_pct": -8.07,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "WMT",
+      "close": 124.69,
+      "drawdown_52w_pct": -7.73,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "AMZN",
+      "close": 274.28,
+      "drawdown_52w_pct": -4.49,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    },
+    {
+      "symbol": "BRK.B",
+      "close": 588.2,
+      "drawdown_52w_pct": -1.43,
+      "rsi_14": null,
+      "history_ok": true,
+      "filing_flags": [],
+      "decision": "SKIP",
+      "notional_usd": null,
+      "client_order_id": null,
+      "reason": "조건 미충족"
+    }
+  ],
+  "orders_submitted": 0
+}

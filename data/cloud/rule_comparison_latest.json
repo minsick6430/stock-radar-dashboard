@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "disclaimer": "교육·검증용 시뮬레이션 비교 전용(주문 미제출, 투자 자문 아님)",
+  "orders_submitted": 0,
+  "generated_at_utc": "2026-12-26T18:45:28Z",
+  "as_of_date": "2026-12-24",
+  "priority_sort": "drawdown_52w_pct_asc",
+  "universe_name": "swing_v1",
+  "universe_count": 13,
+  "presets": [
+    {
+      "preset": "conservative",
+      "label_ko": "보수적",
+      "max_drawdown_52w_pct": -20.0,
+      "max_orders_per_day": 2,
+      "eligible_count": 2,
+      "plan_buy_count": 2,
+      "capped_count": 0,
+      "blocked_count": 0,
+      "skip_count": 11,
+      "missing_count": 0,
+      "plan_buy_symbols": [
+        "CAT",
+        "AMD"
+      ],
+      "capped_symbols": [],
+      "blocked_symbols": [],
+      "missing_symbols": []
+    },
+    {
+      "preset": "baseline",
+      "label_ko": "기준(swing_v1)",
+      "max_drawdown_52w_pct": -15.0,
+      "max_orders_per_day": 3,
+      "eligible_count": 5,
+      "plan_buy_count": 3,
+      "capped_count": 2,
+      "blocked_count": 0,
+      "skip_count": 8,
+      "missing_count": 0,
+      "plan_buy_symbols": [
+        "CAT",
+        "AMD",
+        "AVGO"
+      ],
+      "capped_symbols": [
+        "MSFT",
+        "XOM"
+      ],
+      "blocked_symbols": [],
+      "missing_symbols": []
+    },
+    {
+      "preset": "active",
+      "label_ko": "적극적",
+      "max_drawdown_52w_pct": -10.0,
+      "max_orders_per_day": 4,
+      "eligible_count": 8,
+      "plan_buy_count": 4,
+      "capped_count": 4,
+      "blocked_count": 0,
+      "skip_count": 5,
+      "missing_count": 0,
+      "plan_buy_symbols": [
+        "CAT",
+        "AMD",
+        "AVGO",
+        "MSFT"
+      ],
+      "capped_symbols": [
+        "XOM",
+        "TLT",
+        "IWM",
+        "JNJ"
+      ],
+      "blocked_symbols": [],
+      "missing_symbols": []
+    }
+  ],
+  "symbol_matrix": [
+    {
+      "symbol": "CAT",
+      "close": 588.24,
+      "drawdown_52w_pct": -45.2,
+      "history_status": "ok",
+      "conservative_decision": "PLAN_BUY",
+      "baseline_decision": "PLAN_BUY",
+      "active_decision": "PLAN_BUY"
+    },
+    {
+      "symbol": "AMD",
+      "close": 481.58,
+      "drawdown_52w_pct": -26.86,
+      "history_status": "ok",
+      "conservative_decision": "PLAN_BUY",
+      "baseline_decision": "PLAN_BUY",
+      "active_decision": "PLAN_BUY"
+    },
+    {
+      "symbol": "AVGO",
+      "close": 398.42,
+      "drawdown_52w_pct": -19.51,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "PLAN_BUY",
+      "active_decision": "PLAN_BUY"
+    },
+    {
+      "symbol": "MSFT",
+      "close": 466.785,
+      "drawdown_52w_pct": -16.51,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "CAPPED",
+      "active_decision": "PLAN_BUY"
+    },
+    {
+      "symbol": "XOM",
+      "close": 160.16,
+      "drawdown_52w_pct": -15.02,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "CAPPED",
+      "active_decision": "CAPPED"
+    },
+    {
+      "symbol": "TLT",
+      "close": 79.68,
+      "drawdown_52w_pct": -12.29,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "CAPPED"
+    },
+    {
+      "symbol": "IWM",
+      "close": 268.02,
+      "drawdown_52w_pct": -12.17,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "CAPPED"
+    },
+    {
+      "symbol": "JNJ",
+      "close": 257.65,
+      "drawdown_52w_pct": -11.19,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "CAPPED"
+    },
+    {
+      "symbol": "LLY",
+      "close": 1349.45,
+      "drawdown_52w_pct": -8.49,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "SKIP"
+    },
+    {
+      "symbol": "UNP",
+      "close": 290.035,
+      "drawdown_52w_pct": -8.07,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "SKIP"
+    },
+    {
+      "symbol": "WMT",
+      "close": 124.69,
+      "drawdown_52w_pct": -7.73,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "SKIP"
+    },
+    {
+      "symbol": "AMZN",
+      "close": 274.28,
+      "drawdown_52w_pct": -4.49,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "SKIP"
+    },
+    {
+      "symbol": "BRK.B",
+      "close": 588.2,
+      "drawdown_52w_pct": -1.43,
+      "history_status": "ok",
+      "conservative_decision": "SKIP",
+      "baseline_decision": "SKIP",
+      "active_decision": "SKIP"
+    }
+  ]
+}

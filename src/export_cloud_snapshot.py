@@ -1,0 +1,231 @@
+"""stock-radar 클라우드 배포용 읽기 전용 스냅샷 내보내기 (v1).
+
+역할:
+- 로컬 market.db (data/processed/market.db 또는 data/market.db)에서 일별 OHLCV를 읽어
+  경량 CSV(data/cloud/bars_daily_snapshot.csv)로 내보냅니다.
+- data/processed/의 안전한 요약 산출물(지표, 스윙 계획, 규칙 비교, 공시, 브리핑, 수집 상태)을
+  원본 수정 없이 data/cloud/로 복사합니다.
+- .env, API 키, 계좌 잔고, 원본 DB, raw 파일은 절대 복사하지 않습니다.
+"""
+
+from __future__ import annotations
+
+import shutil
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PROCESSED_DIR = ROOT_DIR / "data" / "processed"
+CLOUD_DIR = ROOT_DIR / "data" / "cloud"
+
+DB_CANDIDATES = (
+    PROCESSED_DIR / "market.db",
+    ROOT_DIR / "data" / "market.db",
+)
+
+BARS_SNAPSHOT_NAME = "bars_daily_snapshot.csv"
+BARS_COLUMNS = ["symbol", "date", "open", "high", "low", "close", "volume"]
+
+SUMMARY_FILES = (
+    "indicators_latest.csv",
+    "paper_plan_swing_latest.json",
+    "rule_comparison_latest.json",
+    "morning_brief_latest.md",
+    "last_run_status.json",
+    "filings_latest.csv",
+)
+
+FORBIDDEN_NAMES = {".env", ".env.local", ".env.phase2", "secrets.toml"}
+
+
+def _connect_ro(db_path: Path) -> sqlite3.Connection:
+    return sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
+
+
+def find_market_db(root_dir: Path | None = None) -> Path | None:
+    candidates = (
+        (root_dir / "data" / "processed" / "market.db", root_dir / "data" / "market.db")
+        if root_dir is not None
+        else DB_CANDIDATES
+    )
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def export_bars_snapshot(db_path: Path, out_csv: Path) -> int:
+    """market.db의 bars 테이블을 data/cloud/bars_daily_snapshot.csv로 내보냅니다."""
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = _connect_ro(db_path)
+        cur = conn.cursor()
+        tables = {
+            row[0]
+            for row in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        if "bars" not in tables:
+            print("[건너뜀] market.db에 'bars' 테이블이 없습니다.")
+            return 0
+
+        cols = {row[1] for row in cur.execute("PRAGMA table_info(bars)").fetchall()}
+        date_col = next((c for c in ("bar_ts_utc", "date", "timestamp") if c in cols), None)
+        if not date_col or not {"symbol", "close"}.issubset(cols):
+            print("[건너뜀] 'bars' 테이블에 필수 컬럼(symbol, date/bar_ts_utc, close)이 없습니다.")
+            return 0
+
+        select_cols = ["symbol", date_col]
+        for opt in ("open", "high", "low", "close", "volume"):
+            if opt in cols:
+                select_cols.append(opt)
+
+        where_clause = "WHERE timeframe = '1Day'" if "timeframe" in cols else ""
+        df = pd.read_sql_query(
+            f"SELECT {', '.join(select_cols)} FROM bars {where_clause} ORDER BY symbol ASC, {date_col} ASC",
+            conn,
+        )
+        if df.empty and where_clause:
+            df = pd.read_sql_query(
+                f"SELECT {', '.join(select_cols)} FROM bars ORDER BY symbol ASC, {date_col} ASC",
+                conn,
+            )
+
+        if df.empty:
+            print("[건너뜀] 'bars' 테이블이 비어 있습니다.")
+            return 0
+
+        df["symbol"] = df["symbol"].astype(str).str.strip().str.upper()
+        df["date"] = df[date_col].astype(str).str[:10]
+        for col in ("open", "high", "low", "close", "volume"):
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce")
+            elif col in ("open", "high", "low"):
+                df[col] = df["close"]
+            else:
+                df[col] = 0.0
+
+        df = (
+            df.dropna(subset=["date", "close"])
+            .drop_duplicates(subset=["symbol", "date"], keep="last")
+            .sort_values(["symbol", "date"])
+            .reset_index(drop=True)
+        )
+        out_df = df[BARS_COLUMNS]
+        out_csv.parent.mkdir(parents=True, exist_ok=True)
+        out_df.to_csv(out_csv, index=False, encoding="utf-8-sig")
+        return len(out_df)
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def export_filings_from_db(db_path: Path, out_csv: Path) -> int:
+    """filings_latest.csv가 없을 때 market.db의 filings 테이블에서 대체 추출합니다."""
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = _connect_ro(db_path)
+        cur = conn.cursor()
+        tables = {
+            row[0]
+            for row in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        if "filings" not in tables:
+            return 0
+        cols = [row[1] for row in cur.execute("PRAGMA table_info(filings)").fetchall()]
+        wanted = [
+            c
+            for c in ("symbol", "entity_type", "form", "filing_date", "report_date", "primary_doc", "sec_url", "items")
+            if c in cols
+        ]
+        if not wanted:
+            return 0
+        order_cols = [c for c in ("symbol", "filing_date") if c in wanted]
+        order_sql = f"ORDER BY {', '.join(order_cols)}" if order_cols else ""
+        df = pd.read_sql_query(f"SELECT {', '.join(wanted)} FROM filings {order_sql}", conn)
+        if df.empty:
+            return 0
+        out_csv.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(out_csv, index=False, encoding="utf-8-sig")
+        return len(df)
+    except sqlite3.Error:
+        return 0
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def export_all_snapshots(root_dir: Path | None = None) -> dict[str, int]:
+    """모든 안전한 스냅샷 파일을 data/cloud/에 생성/복사하고 요약을 반환합니다."""
+    base = root_dir or ROOT_DIR
+    processed_dir = base / "data" / "processed"
+    cloud_dir = base / "data" / "cloud"
+    cloud_dir.mkdir(parents=True, exist_ok=True)
+
+    exported: dict[str, int] = {}
+    db_path = find_market_db(base)
+
+    print("=== stock-radar 클라우드 스냅샷 내보내기 시작 ===")
+    if db_path is not None:
+        bars_out = cloud_dir / BARS_SNAPSHOT_NAME
+        bar_rows = export_bars_snapshot(db_path, bars_out)
+        if bar_rows > 0:
+            size_kb = bars_out.stat().st_size / 1024.0
+            print(f"[OK] {BARS_SNAPSHOT_NAME}: {bar_rows:,}행 ({size_kb:.1f} KB) <- {db_path.name}")
+            exported[BARS_SNAPSHOT_NAME] = bar_rows
+    else:
+        print("[안내] 로컬 market.db를 찾지 못해 일봉 스냅샷 생성을 건너뜁니다.")
+
+    for filename in SUMMARY_FILES:
+        if filename.lower() in FORBIDDEN_NAMES:
+            continue
+        src = processed_dir / filename
+        dst = cloud_dir / filename
+        if src.is_file():
+            shutil.copy2(src, dst)
+            size_kb = dst.stat().st_size / 1024.0
+            row_count = -1
+            if filename.endswith(".csv"):
+                try:
+                    row_count = len(pd.read_csv(dst, encoding="utf-8-sig"))
+                except Exception:
+                    row_count = -1
+            if row_count >= 0:
+                print(f"[OK] {filename}: {row_count:,}행 ({size_kb:.1f} KB)")
+            else:
+                print(f"[OK] {filename}: 복사 완료 ({size_kb:.1f} KB)")
+            exported[filename] = max(row_count, 1)
+        elif filename == "filings_latest.csv" and db_path is not None:
+            cnt = export_filings_from_db(db_path, dst)
+            if cnt > 0:
+                size_kb = dst.stat().st_size / 1024.0
+                print(f"[OK] {filename}: {cnt:,}행 ({size_kb:.1f} KB) <- market.db filings 테이블")
+                exported[filename] = cnt
+            else:
+                print(f"[건너뜀] {filename}: 원본 파일 없음")
+        else:
+            print(f"[건너뜀] {filename}: 원본 파일 없음")
+
+    # 안전성 확인: 금지 파일 존재 여부 점검
+    leaked = [
+        p.name
+        for p in cloud_dir.iterdir()
+        if p.name.startswith(".env") or p.suffix.lower() in {".db", ".sqlite", ".key", ".pem", ".log"}
+    ]
+    if leaked:
+        raise RuntimeError(f"보안 경고: 허용되지 않은 파일이 data/cloud/에 감지되었습니다: {leaked}")
+
+    print("------------------------------------------------")
+    print(f"총 {len(exported)}개 스냅샷 파일 준비 완료 -> {cloud_dir}")
+    print("[보안 확인] .env / API 키 / 계좌 잔고 / 원본 DB 파일 복사 0건")
+    return exported
+
+
+def main() -> int:
+    export_all_snapshots()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
