@@ -56,7 +56,7 @@ jobs:
           STOCK_RADAR_SLEEP_SEC: "0.2"
           STOCK_RADAR_DRY_RUN: "1"
         run: |
-          python src/fetch_bars.py
+          python src/fetch_bars.py --all
 
       - name: Calculate indicators
         run: |
