@@ -496,19 +496,73 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
   border-radius: 999px;
   white-space: nowrap;
 }}
-.sr-kpi-btn-wrap {{
-  margin-top: -2px;
-  margin-bottom: 6px;
+.sr-ov-wrap {{
+  position: relative;
+  width: 100%;
+  margin-bottom: 8px;
 }}
-.sr-kpi-btn-wrap .stButton button {{
-  border-radius: 999px !important;
-  padding: 4px 10px !important;
-  font-size: 12.5px !important;
-  min-height: 30px !important;
+.sr-ov-card {{
+  background: #FFFDF9;
+  border: 1px solid #E2DBD0;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04);
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }}
-.sr-kpi-btn-wrap .stButton button p {{
-  font-size: 12.5px !important;
+.sr-ov-card-kpi {{ height: 92px; padding: 14px 16px 12px 16px; }}
+.sr-ov-card-strategy {{ height: 172px; padding: 14px 16px 12px 16px; display: flex; flex-direction: column; justify-content: space-between; }}
+.sr-ov-card-sector {{ height: 76px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+.sr-ov-btn-kpi .stButton button,
+.sr-ov-btn-kpi button {{
+  margin-top: -92px !important;
+  height: 92px !important;
+  min-height: 92px !important;
+  opacity: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }}
+.sr-ov-btn-strategy .stButton button,
+.sr-ov-btn-strategy button {{
+  margin-top: -172px !important;
+  height: 172px !important;
+  min-height: 172px !important;
+  opacity: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}}
+.sr-ov-btn-sector .stButton button,
+.sr-ov-btn-sector button {{
+  margin-top: -76px !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  opacity: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}}
+.sr-ov-btn-kpi, .sr-ov-btn-strategy, .sr-ov-btn-sector {{
+  height: 0px !important;
+  overflow: visible !important;
+}}
+div[data-testid="stElementContainer"]:has(.sr-ov-btn-kpi) {{ margin-bottom: 0 !important; }}
+div[data-testid="stElementContainer"]:has(.sr-ov-btn-strategy) {{ margin-bottom: 0 !important; }}
+div[data-testid="stElementContainer"]:has(.sr-ov-btn-sector) {{ margin-bottom: 0 !important; }}
 .sr-core-footer-wrap {{ margin-top: 22px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
@@ -2292,6 +2346,182 @@ def filter_swing_evals_by_verdict(evals: list[dict[str, Any]], active_verdict: s
     ]
 
 
+STRATEGY_DEFAULTS = [
+    {"mode": "보수형", "code": "conservative", "dd": -20.0, "cap": 2, "accent": "#A67C52", "tint": "#F7F1E8"},
+    {"mode": "기본형", "code": "baseline", "dd": -15.0, "cap": 3, "accent": "#2C6E49", "tint": "#EAF2ED"},
+    {"mode": "적극형", "code": "active", "dd": -10.0, "cap": 4, "accent": "#1D3557", "tint": "#EBF0F6"},
+]
+
+
+def toggle_sector_filter(current: str | None, clicked: str) -> str | None:
+    """이미 선택된 섹터 카드를 다시 누르면 전체 보기로 해제(None)."""
+    return None if current == clicked else clicked
+
+
+def resolve_strategy_presets(
+    ind_df: pd.DataFrame | None,
+    swing_syms: list[str],
+    rule_comp: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """보수형/기본형/적극형 전략 기준과 100종목 실시간 평가 집계를 반환합니다."""
+    rc_map: dict[str, dict[str, Any]] = {}
+    if isinstance(rule_comp, dict):
+        for p_item in (rule_comp.get("presets") or []):
+            if isinstance(p_item, dict):
+                rc_map[str(p_item.get("preset", "")).strip()] = p_item
+
+    out: list[dict[str, Any]] = []
+    for base in STRATEGY_DEFAULTS:
+        rc = rc_map.get(base["code"], {})
+        dd_val = base["dd"]
+        if rc.get("max_drawdown_52w_pct") is not None:
+            try:
+                num = float(rc["max_drawdown_52w_pct"])
+                dd_val = num if num < 0 else -num
+            except (TypeError, ValueError):
+                pass
+        cap_val = base["cap"]
+        if rc.get("max_orders_per_day") is not None:
+            try:
+                cap_val = int(rc["max_orders_per_day"])
+            except (TypeError, ValueError):
+                pass
+        evals = evaluate_swing_for_strategy(ind_df, swing_syms, dd_val, cap_val)
+        buy_syms = [r["symbol"] for r in evals if r["decision"] == "PLAN_BUY"]
+        cap_cnt = sum(1 for r in evals if r["decision"] == "CAPPED")
+        skip_cnt = sum(1 for r in evals if r["decision"] in {"SKIP", "NO_DATA"})
+        blk_cnt = sum(1 for r in evals if r["decision"] == "BLOCKED")
+        out.append({
+            **base,
+            "dd": dd_val,
+            "cap": cap_val,
+            "evals": evals,
+            "buy_count": len(buy_syms),
+            "cap_count": cap_cnt,
+            "skip_count": skip_cnt + blk_cnt,
+            "buy_syms": buy_syms,
+        })
+    return out
+
+
+def evaluate_swing_for_strategy(
+    ind_df: pd.DataFrame | None,
+    swing_syms: list[str],
+    dd_threshold: float,
+    daily_cap: int,
+) -> list[dict[str, Any]]:
+    """선택된 전략 모드(낙폭 기준, 일일 상한)로 전체 스윙 종목을 실시간 재평가합니다."""
+    if ind_df is None or ind_df.empty or "symbol" not in ind_df.columns:
+        return []
+    swing_set = set(swing_syms)
+    sub = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(swing_set)].copy()
+    if sub.empty:
+        return []
+    sub["symbol"] = sub["symbol"].astype(str).str.strip().str.upper()
+    rows: list[dict[str, Any]] = []
+    for _, row in sub.iterrows():
+        sym = row["symbol"]
+        dd_raw = row.get("drawdown_52w_pct")
+        close_raw = row.get("close")
+        dd_num = pd.to_numeric(dd_raw, errors="coerce") if dd_raw is not None else float("nan")
+        close_num = pd.to_numeric(close_raw, errors="coerce") if close_raw is not None else float("nan")
+        rows.append({
+            "symbol": sym,
+            "drawdown_52w_pct": None if pd.isna(dd_num) else float(dd_num),
+            "close": None if pd.isna(close_num) else float(close_num),
+        })
+    rows.sort(key=lambda r: (r["drawdown_52w_pct"] is None, r["drawdown_52w_pct"] if r["drawdown_52w_pct"] is not None else 999.0))
+    buy_used = 0
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        dd = r["drawdown_52w_pct"]
+        if dd is None:
+            code = "NO_DATA"
+            reason = "52주 낙폭 지표 데이터 부족"
+        elif dd <= dd_threshold:
+            if buy_used < daily_cap:
+                code = "PLAN_BUY"
+                reason = f"낙폭 기준 충족 (52주 {dd:.1f}% ≤ {dd_threshold:.0f}%)"
+                buy_used += 1
+            else:
+                code = "CAPPED"
+                reason = f"기준 충족 · 일일 상한({daily_cap}건) 보류"
+        else:
+            code = "SKIP"
+            reason = f"기준 미충족 (52주 {dd:.1f}% > {dd_threshold:.0f}%)"
+        out.append({
+            "symbol": r["symbol"],
+            "decision": code,
+            "drawdown_52w_pct": dd,
+            "close": r["close"],
+            "reason": reason,
+        })
+    return out
+
+
+def build_strategy_card_html(preset_info: dict[str, Any], is_active: bool = False) -> str:
+    """스윙 점검 상단 단일 클릭형 전략 규칙 카드(172px 고정 높이)."""
+    accent = preset_info["accent"]
+    tint = preset_info["tint"]
+    mode = preset_info["mode"]
+    dd_txt = f"{preset_info['dd']:.1f}%"
+    cap_txt = f"{preset_info['cap']}건"
+    buy_syms = preset_info.get("buy_syms") or []
+    chips = "".join(f'<span class="sr-chip">{ko_span(s)}</span>' for s in buy_syms[:4])
+    if len(buy_syms) > 4:
+        chips += f'<span class="sr-chip">외 {len(buy_syms) - 4}건</span>'
+    if not chips:
+        chips = '<span class="sr-muted" style="font-size:12px;">해당 종목 없음</span>'
+    if is_active:
+        style = f"border-top:4px solid {accent};border:2px solid {accent};border-top-width:4px;background:{tint};box-shadow:0 6px 16px rgba(31,36,33,0.08);"
+        badge = f'<span class="sr-kpi-tag" style="color:{accent};background:#FFFDF9;">✓ 적용 중</span>'
+    else:
+        style = f"border-top:4px solid {accent};"
+        badge = f'<span class="sr-pill" style="color:{DECISION_COLORS["매수 검토"]};background:{DECISION_BG["매수 검토"]};">매수 검토</span>'
+    return (
+        f'<div class="sr-ov-card sr-ov-card-strategy" style="{style}">'
+        f'<div class="sr-kpi-card-top"><span class="sr-preset-name">{html.escape(mode)}</span>{badge}</div>'
+        f'<div class="sr-preset-count" style="color:{accent};margin:2px 0;">{preset_info["buy_count"]}건</div>'
+        f'<div class="sr-preset-meta" style="font-size:12.5px;">'
+        f'<span>낙폭 기준 <b>{dd_txt}</b></span>'
+        f'<span>일일 상한 <b>{cap_txt}</b></span>'
+        f'<span>한도 보류 <b>{preset_info["cap_count"]}건</b></span>'
+        f'<span>관망/제외 <b>{preset_info["skip_count"]}건</b></span>'
+        f'</div>'
+        f'<div class="sr-preset-chips">{chips}</div>'
+        f'</div>'
+    )
+
+
+def build_sector_card_html(sec_name: str, count: int, avg_dd: float | None, is_active: bool = False) -> str:
+    """공시·전체표 3x3 단일 클릭형 섹터 필터 카드(76px 고정 높이)."""
+    dd_txt = f"{avg_dd:.1f}%" if avg_dd is not None else "-"
+    dd_color = "#9E3824" if (avg_dd is not None and avg_dd <= -15.0) else INK_CHARCOAL
+    if is_active:
+        style = f"border:2px solid #2C6E49;border-top:4px solid #2C6E49;background:#EAF2ED;box-shadow:0 6px 14px rgba(44,110,73,0.10);"
+        tag = '<span class="sr-kpi-tag" style="color:#2C6E49;background:#FFFDF9;margin-left:6px;">✓ 선택됨</span>'
+    else:
+        style = "border-top:3px solid #D8CFC0;"
+        tag = ""
+    return (
+        f'<div class="sr-ov-card sr-ov-card-sector" style="{style}">'
+        f'<div><div class="sr-sector-name" style="display:flex;align-items:center;">{html.escape(sec_name)}{tag}</div>'
+        f'<div class="sr-sector-meta">수집 {count}종목</div></div>'
+        f'<div class="sr-sector-dd" style="color:{dd_color};">{dd_txt}</div>'
+        f'</div>'
+    )
+
+
+def render_overlay_card_button(card_html: str, btn_key: str, kind: str) -> bool:
+    """Styled HTML Bento 카드 위에 투명 native st.button을 정확히 덮어 단일 클릭 카드로 만듭니다."""
+    with st.container():
+        st.markdown(f'<div class="sr-ov-wrap">{card_html}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sr-ov-btn-{kind}">', unsafe_allow_html=True)
+        clicked = st.button(" ", key=btn_key, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    return clicked
+
+
 def build_kpi_card_html(label: str, count: int, is_active: bool = False) -> str:
     """스윙 점검 탭용 Warm Ivory Bento KPI 카드 HTML (선택 시 테두리·배경·선택됨 태그 강조)."""
     accent_map = {
@@ -2303,13 +2533,13 @@ def build_kpi_card_html(label: str, count: int, is_active: bool = False) -> str:
     fg = accent_map.get(label, DECISION_COLORS.get(label, "#4A4E4B"))
     bg_tint = DECISION_BG.get(label, "#EFECE6")
     if is_active:
-        card_style = f"border-top:4px solid {fg};border-color:{fg};box-shadow:0 0 0 1px {fg}, 0 6px 16px rgba(31,36,33,0.08);background:{bg_tint};"
+        card_style = f"border:2px solid {fg};border-top:4px solid {fg};background:{bg_tint};box-shadow:0 6px 16px rgba(31,36,33,0.08);"
         tag_html = f'<span class="sr-kpi-tag" style="color:{fg};background:#FFFDF9;">✓ 선택됨</span>'
     else:
         card_style = f"border-top:4px solid {fg};"
         tag_html = ""
     return (
-        f'<div class="sr-kpi-card" style="{card_style}">'
+        f'<div class="sr-ov-card sr-ov-card-kpi" style="{card_style}">'
         f'<div class="sr-kpi-card-top"><span class="sr-stat-label">{html.escape(label)}</span>{tag_html}</div>'
         f'<div class="sr-stat-val" style="color:{fg};">{count}건</div>'
         f'</div>'
@@ -2319,7 +2549,30 @@ def build_kpi_card_html(label: str, count: int, is_active: bool = False) -> str:
 def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
     swing_syms = bundle["swing_symbols"]
-    plan = bundle["paper_plan"]
+    ind_df = bundle["indicators_df"]
+    rule_comp = bundle["rule_comp"]
+    plan = bundle["paper_plan"] or {}
+
+    # 1) 전략 규칙 선택 (보수형 / 기본형 / 적극형) — 단일 클릭형 투명 오버레이 카드
+    presets = resolve_strategy_presets(ind_df, swing_syms, rule_comp)
+    if "swing_strategy_mode" not in st.session_state or st.session_state["swing_strategy_mode"] not in {"보수형", "기본형", "적극형"}:
+        st.session_state["swing_strategy_mode"] = "기본형"
+    active_mode = st.session_state["swing_strategy_mode"]
+
+    st.markdown('<div class="sr-section-title">전략 모드 선택 (클릭 시 전체 100종목 즉시 재평가)</div>', unsafe_allow_html=True)
+    sc_cols = st.columns(3, gap="small")
+    active_preset = presets[1] if len(presets) > 1 else presets[0]
+    for idx, p_info in enumerate(presets):
+        if p_info["mode"] == active_mode:
+            active_preset = p_info
+        with sc_cols[idx]:
+            if render_overlay_card_button(
+                build_strategy_card_html(p_info, is_active=(p_info["mode"] == active_mode)),
+                btn_key=f"v45_strat_{idx}",
+                kind="strategy",
+            ):
+                st.session_state["swing_strategy_mode"] = p_info["mode"]
+                st.rerun()
 
     # 섹터 필터 & 종목 검색
     fc1, fc2, fc3 = st.columns([2.2, 2.0, 1.3], vertical_alignment="bottom")
@@ -2338,15 +2591,19 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             return False
         return True
 
-    if not plan:
+    # 선택된 전략 모드로 재평가된 100종목 결과
+    mode_evals = active_preset["evals"] if active_preset.get("evals") else (plan.get("evaluations", []) or [])
+    if not mode_evals:
         st.info("스윙 점검 자료가 아직 없습니다.")
     else:
-        filtered_evals = [r for r in (plan.get("evaluations", []) or []) if isinstance(r, dict) and _keep(r.get("symbol", ""))]
+        filtered_evals = [r for r in mode_evals if isinstance(r, dict) and _keep(r.get("symbol", ""))]
         counts_ko = {"매수 검토": 0, "한도 보류": 0, "관망": 0, "제외": 0}
         for row in filtered_evals:
             label = DECISION_KO.get(str(row.get("decision", "")).upper(), "관망")
-            counts_ko[label] = counts_ko.get(label, 0) + 1
+            if label in counts_ko:
+                counts_ko[label] += 1
 
+        # 2) 판정 KPI 카드 (매수 검토 / 한도 보류 / 관망 / 제외) — 단일 클릭형 투명 오버레이 카드
         if "swing_verdict_filter" not in st.session_state:
             st.session_state["swing_verdict_filter"] = None
         active_verdict = st.session_state["swing_verdict_filter"]
@@ -2354,55 +2611,47 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             active_verdict = None
             st.session_state["swing_verdict_filter"] = None
 
-        kpi_labels = ("매수 검토", "한도 보류", "관망", "제외")
         kpi_cols = st.columns(4, gap="small")
-        for idx, k in enumerate(kpi_labels):
+        for idx, k in enumerate(("매수 검토", "한도 보류", "관망", "제외")):
             with kpi_cols[idx]:
-                is_active = (active_verdict == k)
-                st.markdown(build_kpi_card_html(k, counts_ko[k], is_active=is_active), unsafe_allow_html=True)
-                st.markdown('<div class="sr-kpi-btn-wrap">', unsafe_allow_html=True)
-                btn_txt = "선택 해제" if is_active else "보기"
-                if st.button(
-                    btn_txt,
-                    key=f"v441_kpi_{idx}",
-                    type="primary" if is_active else "secondary",
-                    use_container_width=True,
+                if render_overlay_card_button(
+                    build_kpi_card_html(k, counts_ko[k], is_active=(active_verdict == k)),
+                    btn_key=f"v45_kpi_{idx}",
+                    kind="kpi",
                 ):
                     st.session_state["swing_verdict_filter"] = toggle_swing_verdict(active_verdict, k)
                     st.rerun()
-                st.markdown('</div>', unsafe_allow_html=True)
 
         table_evals = filter_swing_evals_by_verdict(filtered_evals, active_verdict)
         st.markdown('<div class="sr-section-title">스윙 종목별 점검 결과</div>', unsafe_allow_html=True)
+        chip_parts = [
+            f'<span class="sr-pill" style="color:{active_preset["accent"]};background:{active_preset["tint"]};">전략: {active_mode} ({active_preset["dd"]:.0f}% / 상한 {active_preset["cap"]}건)</span>'
+        ]
         if active_verdict:
             fg = DECISION_COLORS.get(active_verdict, "#2C6E49")
             bg = DECISION_BG.get(active_verdict, "#E6F0EA")
-            st.markdown(
-                f'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 10px 0;">'
+            chip_parts.append(
                 f'<span class="sr-pill" style="color:{fg};background:{bg};">필터 적용 중: {active_verdict} ({len(table_evals)}건)</span>'
-                f'<span style="font-size:12.5px;color:{TEXT_MUTED};">같은 카드를 다시 누르면 전체 보기로 돌아갑니다.</span>'
-                f'</div>',
-                unsafe_allow_html=True,
+                f'<span style="font-size:12.5px;color:{TEXT_MUTED};">같은 카드를 다시 누르면 해제됩니다.</span>'
             )
+        st.markdown(
+            f'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 10px 0;">{"".join(chip_parts)}</div>',
+            unsafe_allow_html=True,
+        )
 
         total_eval = len(table_evals)
         shown_evals = table_evals if (show_all or not sec_opt.startswith("전체") or q or active_verdict) else table_evals[:25]
         filtered_plan = {**plan, "evaluations": shown_evals}
         st.markdown(build_swing_eval_table_html(filtered_plan, currency, usd_krw), unsafe_allow_html=True)
         if total_eval > len(shown_evals):
-            st.caption(f"상위 {len(shown_evals)} / {total_eval}건 표시 중 — 우측 상단 '전체 행 표시'를 켜거나 섹터·판정 필터를 선택하세요.")
+            st.caption(f"상위 {len(shown_evals)} / {total_eval}건 표시 중 — 우측 상단 '전체 행 표시'를 켜거나 섹터·판정 카드를 클릭하세요.")
 
-    rule_comp = bundle["rule_comp"]
     if rule_comp:
-        st.markdown('<div class="sr-section-title">전략 규칙 비교 (보수형 / 기본형 / 적극형)</div>', unsafe_allow_html=True)
-        presets = rule_comp.get("presets", []) or []
-        if presets:
-            st.markdown(build_preset_cards_html(presets), unsafe_allow_html=True)
         matrix = [r for r in (rule_comp.get("symbol_matrix", []) or []) if isinstance(r, dict) and _keep(r.get("symbol", ""))]
         if matrix:
+            st.markdown('<div class="sr-section-title">전략별 판정 비교표 (기존 스냅샷 기준)</div>', unsafe_allow_html=True)
             shown_matrix = matrix if (show_all or not sec_opt.startswith("전체") or q) else matrix[:25]
             st.markdown(build_rule_matrix_table_html(shown_matrix, currency, usd_krw), unsafe_allow_html=True)
-
 
 CHART_QUESTIONS = [
     "지금 싸졌나?",
@@ -2546,19 +2795,52 @@ def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     if ind_df.empty:
         st.info("지표 자료가 없습니다.")
     else:
-        c1, c2, c3 = st.columns([2.2, 2.2, 1.6], vertical_alignment="bottom")
-        with c1:
-            sec_opt = st.selectbox("섹터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_full_sec")
+        base_sw = ind_df[ind_df["symbol"].isin(swing_set)].copy()
+        if "table_sector_filter" not in st.session_state:
+            st.session_state["table_sector_filter"] = None
+        active_sec = st.session_state["table_sector_filter"]
+        if active_sec not in SECTOR_ORDER:
+            active_sec = None
+            st.session_state["table_sector_filter"] = None
+
+        # 3) 9개 섹터 필터 카드 (3x3 벤토 그리드) — 단일 클릭형 투명 오버레이 카드
+        for row_start in range(0, len(SECTOR_ORDER), 3):
+            sec_row = SECTOR_ORDER[row_start:row_start + 3]
+            g_cols = st.columns(3, gap="small")
+            for ci, sec_name in enumerate(sec_row):
+                sec_sub = base_sw[base_sw["symbol"].map(sector_of) == sec_name]
+                cnt = len(sec_sub)
+                valid_dd = sec_sub["drawdown_52w_pct"].dropna() if "drawdown_52w_pct" in sec_sub.columns else pd.Series(dtype=float)
+                avg_dd = float(valid_dd.mean()) if not valid_dd.empty else None
+                with g_cols[ci]:
+                    if render_overlay_card_button(
+                        build_sector_card_html(sec_name, cnt, avg_dd, is_active=(active_sec == sec_name)),
+                        btn_key=f"v45_sec_{row_start + ci}",
+                        kind="sector",
+                    ):
+                        st.session_state["table_sector_filter"] = toggle_sector_filter(active_sec, sec_name)
+                        st.rerun()
+
+        c2, c3 = st.columns([3.0, 1.8], vertical_alignment="bottom")
         with c2:
             q = st.text_input("종목 검색", value="", placeholder="한글명 또는 티커", key="v41_full_q").strip().lower()
         with c3:
             sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v41_full_sort")
 
-        sub = ind_df[ind_df["symbol"].isin(swing_set)].copy()
-        if not sec_opt.startswith("전체"):
-            sub = sub[sub["symbol"].map(sector_of) == sec_opt]
+        sub = base_sw.copy()
+        if active_sec:
+            sub = sub[sub["symbol"].map(sector_of) == active_sec]
         if q:
             sub = sub[sub["symbol"].map(lambda s: q in ko_name(s).lower() or q in str(s).lower())]
+
+        if active_sec:
+            st.markdown(
+                f'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 8px 0;">'
+                f'<span class="sr-pill" style="color:#2C6E49;background:#EAF2ED;">필터 적용 중: {html.escape(active_sec)} ({len(sub)}종목)</span>'
+                f'<span style="font-size:12.5px;color:{TEXT_MUTED};">같은 카드를 다시 누르면 전체 100종목으로 돌아갑니다.</span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
 
         st.markdown(build_full_indicators_table_html(sub, currency, usd_krw, sort_by), unsafe_allow_html=True)
         st.caption(f"표시 중: {len(sub)} / {len(swing_syms)}종목 · 종목명 위에 마우스를 올리면 영문 티커가 표시됩니다.")
