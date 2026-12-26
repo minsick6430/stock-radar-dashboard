@@ -2242,6 +2242,21 @@ def render_home_tab(bundle: dict[str, Any], currency: str) -> None:
         st.markdown(build_swing_priority_bento_html(bundle, currency, limit=5), unsafe_allow_html=True)
 
 
+def toggle_swing_verdict(current: str | None, clicked: str) -> str | None:
+    """이미 활성화된 판정 카드를 다시 누르면 필터 해제(None)."""
+    return None if current == clicked else clicked
+
+
+def filter_swing_evals_by_verdict(evals: list[dict[str, Any]], active_verdict: str | None) -> list[dict[str, Any]]:
+    """선택된 판정(active_verdict)으로 스윙 평가 목록을 필터링합니다."""
+    if not active_verdict:
+        return list(evals)
+    return [
+        r for r in evals
+        if isinstance(r, dict) and DECISION_KO.get(str(r.get("decision", "")).upper(), "관망") == active_verdict
+    ]
+
+
 def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
     swing_syms = bundle["swing_symbols"]
@@ -2273,22 +2288,47 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             label = DECISION_KO.get(str(row.get("decision", "")).upper(), "관망")
             counts_ko[label] = counts_ko.get(label, 0) + 1
 
-        cards_html = "".join(
-            f'<div class="sr-stat-card" style="border-top:3px solid {DECISION_COLORS[k]};">'
-            f'<div class="sr-stat-label">{k}</div>'
-            f'<div class="sr-stat-val" style="color:{DECISION_COLORS[k]};">{counts_ko[k]}건</div>'
-            f'</div>'
-            for k in ("매수 검토", "한도 보류", "관망", "제외")
-        )
-        st.markdown(f'<div class="sr-badge-grid">{cards_html}</div>', unsafe_allow_html=True)
+        if "swing_verdict_filter" not in st.session_state:
+            st.session_state["swing_verdict_filter"] = None
+        active_verdict = st.session_state["swing_verdict_filter"]
+        if active_verdict not in ("매수 검토", "한도 보류", "관망", "제외"):
+            active_verdict = None
+            st.session_state["swing_verdict_filter"] = None
 
+        kpi_labels = ("매수 검토", "한도 보류", "관망", "제외")
+        kpi_cols = st.columns(4, gap="small")
+        for idx, k in enumerate(kpi_labels):
+            with kpi_cols[idx]:
+                is_active = (active_verdict == k)
+                btn_txt = f"{k}\n{counts_ko[k]}건"
+                if st.button(
+                    btn_txt,
+                    key=f"v44_kpi_{idx}",
+                    type="primary" if is_active else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["swing_verdict_filter"] = toggle_swing_verdict(active_verdict, k)
+                    st.rerun()
+
+        table_evals = filter_swing_evals_by_verdict(filtered_evals, active_verdict)
         st.markdown('<div class="sr-section-title">스윙 종목별 점검 결과</div>', unsafe_allow_html=True)
-        total_eval = len(filtered_evals)
-        shown_evals = filtered_evals if (show_all or not sec_opt.startswith("전체") or q) else filtered_evals[:25]
+        if active_verdict:
+            fg = DECISION_COLORS.get(active_verdict, "#2C6E49")
+            bg = DECISION_BG.get(active_verdict, "#E6F0EA")
+            st.markdown(
+                f'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 10px 0;">'
+                f'<span class="sr-pill" style="color:{fg};background:{bg};">필터 적용 중: {active_verdict} ({len(table_evals)}건)</span>'
+                f'<span style="font-size:12.5px;color:{TEXT_MUTED};">같은 카드를 다시 누르면 전체 보기로 돌아갑니다.</span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        total_eval = len(table_evals)
+        shown_evals = table_evals if (show_all or not sec_opt.startswith("전체") or q or active_verdict) else table_evals[:25]
         filtered_plan = {**plan, "evaluations": shown_evals}
         st.markdown(build_swing_eval_table_html(filtered_plan, currency, usd_krw), unsafe_allow_html=True)
         if total_eval > len(shown_evals):
-            st.caption(f"상위 {len(shown_evals)} / {total_eval}건 표시 중 — 우측 상단 '전체 행 표시'를 켜거나 섹터 필터를 선택하세요.")
+            st.caption(f"상위 {len(shown_evals)} / {total_eval}건 표시 중 — 우측 상단 '전체 행 표시'를 켜거나 섹터·판정 필터를 선택하세요.")
 
     rule_comp = bundle["rule_comp"]
     if rule_comp:
