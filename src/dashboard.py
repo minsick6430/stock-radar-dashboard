@@ -1,4 +1,4 @@
-"""Stock Radar v4.0 — 민식이의 100 Swing-First Edition (PC 메인 앱).
+"""Stock Radar v4.1 — 민식이의 100 Swing-First Edition (PC 메인 앱).
 
 특징:
 - Warm Ivory & Espresso 에디토리얼 웰스 팔레트 (#F6F2EA / #FFFDF9 / #2C6E49 / #A67C52)
@@ -44,7 +44,7 @@ BRONZE_AMBER = "#A67C52"
 CLAY_DOWN = "#9C4A3F"
 SLATE_LINE = "#5C6B73"
 
-# 24종목 한국어 표시명 (화면은 한국어명 전용, 영문 티커는 호버로 노출)
+# 111종목 한국어 표시명 매핑 (메인 화면은 민식이의 100 스윙 전용)
 # 111종목 한국어 표시명 (장기 코어 11 + 민식이의 100 스윙, 호버 시 영문 티커 표시)
 TICKER_NAMES_KO: dict[str, str] = {
     "VOO": "S&P 500 ETF",
@@ -386,13 +386,13 @@ CUSTOM_CSS = f"""
 .sr-pos {{ color: {FOREST_GREEN}; font-weight: 700; }}
 .sr-neg {{ color: #B5432A; font-weight: 700; }}
 .sr-dd-deep {{ color: #9E3824; font-weight: 700; }}
-div[data-testid="stTabs"] [data-baseweb="tab-list"] {{ background: #EFE9DD; border: 1px solid #DFD7C8; border-radius: 14px; padding: 6px; gap: 6px; width: 100%; margin: 6px 0 18px 0; box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04); }}
-div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ display: none !important; }}
-div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display: none !important; }}
-div[data-testid="stTabs"] button[role="tab"] {{ flex: 1 1 0; justify-content: center; border-radius: 10px !important; padding: 11px 16px !important; font-size: 15.5px !important; font-weight: 600 !important; color: #4A463F !important; background: transparent !important; border: none !important; transition: all 0.16s ease; white-space: nowrap; }}
-div[data-testid="stTabs"] button[role="tab"]:hover {{ background: rgba(255, 253, 249, 0.72) !important; color: {INK_CHARCOAL} !important; }}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ background: {FOREST_GREEN} !important; color: #FFFDF9 !important; font-weight: 700 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.24); }}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+.stTabs [data-baseweb="tab-list"], div[data-baseweb="tab-list"] {{ background: #EFE9DD !important; border: 1px solid #DFD7C8 !important; border-radius: 14px !important; padding: 6px !important; gap: 6px !important; width: 100% !important; margin: 6px 0 18px 0 !important; box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important; }}
+.stTabs div[data-baseweb="tab-highlight"], div[data-baseweb="tab-highlight"] {{ display: none !important; height: 0 !important; }}
+.stTabs div[data-baseweb="tab-border"], div[data-baseweb="tab-border"] {{ display: none !important; height: 0 !important; }}
+.stTabs button[data-baseweb="tab"], button[data-baseweb="tab"] {{ flex: 1 1 0 !important; justify-content: center !important; border-radius: 10px !important; padding: 10px 18px !important; font-size: 15.5px !important; font-weight: 600 !important; color: #4A463F !important; background: transparent !important; border: none !important; transition: all 0.16s ease !important; white-space: nowrap !important; height: auto !important; }}
+.stTabs button[data-baseweb="tab"]:hover, button[data-baseweb="tab"]:hover {{ background: rgba(255, 253, 249, 0.72) !important; color: #1F2421 !important; }}
+.stTabs button[data-baseweb="tab"][aria-selected="true"], button[data-baseweb="tab"][aria-selected="true"] {{ background: #2C6E49 !important; color: #FFFDF9 !important; font-weight: 700 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.24) !important; }}
+.stTabs button[data-baseweb="tab"][aria-selected="true"] p, button[data-baseweb="tab"][aria-selected="true"] p, button[data-baseweb="tab"][aria-selected="true"] div {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
 div[data-testid="stVerticalBlockBorderWrapper"] {{ background: {BG_CARD} !important; border: 1px solid {BORDER_HAIRLINE} !important; border-radius: 14px !important; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05) !important; padding: 16px 18px 10px 18px !important; }}
 div[data-testid="stVerticalBlockBorderWrapper"] > div {{ background: {BG_CARD} !important; }}
 div[data-testid="stExpander"] {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 14px rgba(31, 36, 33, 0.04); margin-bottom: 16px; }}
@@ -417,16 +417,16 @@ div[data-testid="stMultiSelect"] span[data-baseweb="tag"]:nth-of-type(8), div[da
 .sr-meta-pill-warn {{ background: #F5ECDC; border-color: #E7D5B4; color: #8C5E26; }}
 .sr-meta-pill-err {{ background: #F4E4E2; border-color: #E5C7C3; color: #8C3B32; }}
 .sr-status-dot {{ width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: inline-block; }}
-div.st-key-v40_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
-div.st-key-v40_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 5px 14px !important; border-radius: 999px !important; cursor: pointer; font-size: 13px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; transition: all 0.15s ease; }}
-div.st-key-v40_currency div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
-div.st-key-v40_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v40_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 2px 6px rgba(44, 110, 73, 0.25); }}
-div.st-key-v40_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v40_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
-div.st-key-v40_chart_mode div[role="radiogroup"] {{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 4px 0 12px 0; }}
-div.st-key-v40_chart_mode div[role="radiogroup"] > label {{ margin: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; border: 1px solid #E2DBD0 !important; background: #FFFDF9 !important; cursor: pointer; font-size: 13.5px !important; font-weight: 600 !important; color: #4A463F !important; box-shadow: 0 2px 6px rgba(31, 36, 33, 0.03); }}
-div.st-key-v40_chart_mode div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
-div.st-key-v40_chart_mode div[role="radiogroup"] > label[data-checked="true"], div.st-key-v40_chart_mode div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; border-color: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22); }}
-div.st-key-v40_chart_mode div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v40_chart_mode div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+div.st-key-v41_currency div[role="radiogroup"] {{ display: inline-flex !important; flex-direction: row !important; gap: 2px !important; background: #EAE3D7; border: 1px solid #DDD4C5; border-radius: 999px; padding: 3px; width: fit-content; float: right; }}
+div.st-key-v41_currency div[role="radiogroup"] > label {{ margin: 0 !important; padding: 5px 14px !important; border-radius: 999px !important; cursor: pointer; font-size: 13px !important; font-weight: 700 !important; color: #5F5B53 !important; background: transparent !important; transition: all 0.15s ease; }}
+div.st-key-v41_currency div[role="radiogroup"] > label > div:first-child, div.st-key-v41_currency div[role="radiogroup"] > label > div:first-of-type, div.st-key-v41_currency input[type="radio"] {{ display: none !important; width: 0 !important; height: 0 !important; }}
+div.st-key-v41_currency div[role="radiogroup"] > label[data-checked="true"], div.st-key-v41_currency div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 2px 6px rgba(44, 110, 73, 0.25); }}
+div.st-key-v41_currency div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v41_currency div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
+div.st-key-v41_chart_mode div[role="radiogroup"] {{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 4px 0 12px 0; }}
+div.st-key-v41_chart_mode div[role="radiogroup"] > label {{ margin: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; border: 1px solid #E2DBD0 !important; background: #FFFDF9 !important; cursor: pointer; font-size: 13.5px !important; font-weight: 600 !important; color: #4A463F !important; box-shadow: 0 2px 6px rgba(31, 36, 33, 0.03); }}
+div.st-key-v41_chart_mode div[role="radiogroup"] > label > div:first-child {{ display: none !important; }}
+div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"], div.st-key-v41_chart_mode div[role="radiogroup"] > label:has(input:checked) {{ background: #2C6E49 !important; border-color: #2C6E49 !important; color: #FFFDF9 !important; box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22); }}
+div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p, div.st-key-v41_chart_mode div[role="radiogroup"] > label:has(input:checked) p {{ color: #FFFDF9 !important; font-weight: 700 !important; }}
 .sr-insight-banner {{ display: flex; align-items: center; gap: 9px; background: #F5F1E8; border: 1px solid #E5DEC9; border-left: 3.5px solid #2C6E49; border-radius: 10px; padding: 10px 14px; margin: 2px 0 12px 0; font-size: 14.5px; color: #1F2421; line-height: 1.5; font-variant-numeric: tabular-nums; }}
 .sr-insight-tag {{ flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #2C6E49; background: #E6F0EA; border-radius: 999px; padding: 2px 8px; letter-spacing: 0.02em; }}
 .sr-read-guide {{ margin: 8px 0 2px 0; padding-top: 9px; border-top: 1px solid #EFEAE0; font-size: 13.5px; color: #6B665D; line-height: 1.5; }}
@@ -437,7 +437,14 @@ div.st-key-v40_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary p {{ font-size: 12.5px !important; color: #8A8479 !important; margin: 0 !important; }}
 .sr-core-footer-wrap div[data-testid="stExpanderDetails"] {{ padding: 8px 14px 14px 14px !important; }}
-@media (max-width: 860px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .sr-mini-grid {{ grid-template-columns: 1fr; }} .sr-preset-grid {{ grid-template-columns: 1fr; }} }}
+
+.sr-sector-grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 12px 0; }}
+.sr-sector-tile {{ background: #FAF7F1; border: 1px solid #E5DEC9; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }}
+.sr-sector-name {{ font-size: 13.5px; font-weight: 700; color: #1F2421; }}
+.sr-sector-meta {{ font-size: 12px; color: #6B665D; margin-top: 2px; }}
+.sr-sector-dd {{ font-size: 14px; font-weight: 800; color: #1F2421; white-space: nowrap; }}
+.sr-partial-note {{ background: #F8F3E6; border: 1px solid #E6D8B8; border-radius: 10px; padding: 8px 14px; margin: -4px 0 12px 0; font-size: 13.5px; color: #6C5530; line-height: 1.45; }}
+@media (max-width: 860px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .sr-mini-grid {{ grid-template-columns: 1fr; }} .sr-preset-grid {{ grid-template-columns: 1fr; }} .sr-sector-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 </style>
 """
 
@@ -642,7 +649,7 @@ def build_filings_table_html(op_df: pd.DataFrame) -> str:
 
 
 def build_full_indicators_table_html(sub: pd.DataFrame, currency: str, usd_krw: float | None, sort_by: str) -> str:
-    """전체 종목 지표표(24종목) Warm Ivory HTML 벤토 테이블."""
+    """스윙 전체 종목 지표표(민식이의 100) Warm Ivory HTML 벤토 테이블."""
     if sub is None or sub.empty:
         return '<div class="sr-bento"><div class="sr-muted">지표 자료가 없습니다.</div></div>'
     df = sub.copy()
@@ -1081,6 +1088,15 @@ def build_status_strip(bundle: dict[str, Any]) -> str:
 RADAR_SVG_ICON = '<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#2C6E49" stroke-width="1.8" opacity="0.35"/><circle cx="14" cy="14" r="6.8" stroke="#2C6E49" stroke-width="1.8" opacity="0.62"/><circle cx="14" cy="14" r="2.2" fill="#2C6E49"/><path d="M14 14L21.5 7.5" stroke="#2C6E49" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="9.2" r="1.8" fill="#A67C52"/></svg>'
 
 
+def count_collected_swing(bundle: dict[str, Any]) -> int:
+    """현재 스냅샷(indicators_df)에 실제 수집된 스윙 종목 수를 반환합니다."""
+    swing_set = set(bundle.get("swing_symbols") or [])
+    ind_df = bundle.get("indicators_df")
+    if not swing_set or ind_df is None or ind_df.empty or "symbol" not in ind_df.columns:
+        return 0
+    return int(ind_df["symbol"].astype(str).str.strip().str.upper().isin(swing_set).sum())
+
+
 def build_masthead_html(bundle: dict[str, Any], subtitle: str = "") -> str:
     """에디토리얼 마스트헤드: 인라인 SVG 레이더 아이콘 + EYEBROW + 상태/신선도 알약 배지."""
     pills = build_status_pills_html(bundle)
@@ -1137,7 +1153,10 @@ def build_status_pills_html(bundle: dict[str, Any]) -> str:
         src_ko = "자동 수집" if src_raw == "github-actions" else ("로컬 수집" if src_raw == "local-windows" else "웹 조회")
     else:
         src_ko = "로컬 조회"
-    pills.append(f'<span class="sr-meta-pill">스윙 {len(bundle.get("swing_symbols") or [])}종목</span>')
+    sw_total = len(bundle.get("swing_symbols") or [])
+    sw_got = count_collected_swing(bundle)
+    sw_badge_txt = f"스윙 {sw_total}종목" if (sw_total > 0 and sw_got >= sw_total) else f"스윙 {sw_got} / {sw_total}종목"
+    pills.append(f'<span class="sr-meta-pill">{html.escape(sw_badge_txt)}</span>')
     pills.append(f'<span class="sr-meta-pill">{html.escape(src_ko)}</span>')
 
     return f'<div class="sr-status-pills">{"".join(pills)}</div>'
@@ -1762,9 +1781,13 @@ def build_swing_home_brief_lines(bundle: dict[str, Any]) -> list[str]:
                 parts.append(f'<b>매수 검토 {len(buy_syms)}건</b>({top_buy}{more})')
             if cap_syms:
                 parts.append(f'<b>한도 보류 {len(cap_syms)}건</b>')
-            lines.append(f'스윙 100종목 중 {", ".join(parts)}이 포착됐습니다.')
+            sw_got = count_collected_swing(bundle)
+            sw_lbl = f'스윙 {len(swing_syms)}종목' if sw_got >= len(swing_syms) else f'스윙 {sw_got} / {len(swing_syms)}종목'
+            lines.append(f'{sw_lbl} 중 {", ".join(parts)}이 포착됐습니다.')
         else:
-            lines.append("현재 스윙 100종목 중 매수 검토·한도 보류 종목이 없습니다.")
+            sw_got = count_collected_swing(bundle)
+            sw_lbl = f"스윙 {len(swing_syms)}종목" if sw_got >= len(swing_syms) else f"스윙 {sw_got} / {len(swing_syms)}종목"
+            lines.append(f"현재 {sw_lbl} 중 매수 검토·한도 보류 종목이 없습니다.")
     else:
         lines.append("스윙 점검 자료를 준비 중입니다.")
 
@@ -1787,7 +1810,9 @@ def build_swing_home_brief_lines(bundle: dict[str, Any]) -> list[str]:
     if not ind_df.empty and {"symbol", "drawdown_52w_pct"}.issubset(ind_df.columns):
         sw = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].copy()
         below15 = int((sw["drawdown_52w_pct"] <= -15.0).sum()) if not sw.empty else 0
-        lines.append(f'52주 고점 대비 -15% 이하 조정 중인 스윙 종목은 총 <b>{below15}개</b>(수집 대상 {len(swing_syms)}종목)입니다.')
+        sw_got = count_collected_swing(bundle)
+        sw_cov = f'수집 {sw_got} / {len(swing_syms)}종목' if sw_got < len(swing_syms) else f'전체 {len(swing_syms)}종목'
+        lines.append(f'52주 고점 대비 -15% 이하 조정 중인 스윙 종목은 총 <b>{below15}개</b>({sw_cov})입니다.')
     else:
         lines.append(f'민식이의 100 스윙 모니터링 대상은 총 <b>{len(swing_syms)}종목</b>입니다.')
 
@@ -1880,9 +1905,130 @@ def build_core_summary_table_html(ind_df: pd.DataFrame, core_symbols: list[str],
     )
 
 
+def build_swing_full_brief_html(bundle: dict[str, Any], currency: str) -> dict[str, str]:
+    """홈 '전체 브리핑 펼치기' 전용 — 100% 민식이의 100 스윙 데이터(장기 코어 완전 제외)."""
+    ind_df = bundle["indicators_df"]
+    swing_syms = bundle["swing_symbols"]
+    swing_set = set(swing_syms)
+    usd_krw = bundle.get("usd_krw")
+    sub = ind_df[ind_df["symbol"].isin(swing_set)].copy() if (not ind_df.empty and "symbol" in ind_df.columns) else pd.DataFrame()
+
+    # Left card: 52주 낙폭 상위 5 (가격 KRW/USD 동기화)
+    dd_html = '<div class="sr-muted">자료 없음</div>'
+    if not sub.empty and "drawdown_52w_pct" in sub.columns:
+        dd_top = sub[sub["drawdown_52w_pct"].notna()].sort_values("drawdown_52w_pct", ascending=True).head(5)
+        if not dd_top.empty:
+            dd_html = "".join(
+                f'<div class="sr-mini-row"><span>{ko_span(r["symbol"], bold=True)} <span style="color:{TEXT_MUTED};font-size:13.5px;">· {html.escape(format_price(r.get("close"), currency, usd_krw))}</span></span><span class="sr-dd-deep">{float(r["drawdown_52w_pct"]):.1f}%</span></div>'
+                for _, r in dd_top.iterrows()
+            )
+    dd_card = f'<div class="sr-mini-card"><div class="sr-mini-title">52주 낙폭 상위 5</div>{dd_html}</div>'
+
+    # Right card: 20일 변동성 상위 5
+    vol_html = '<div class="sr-muted">자료 없음</div>'
+    if not sub.empty and "vol_20d_ann_pct" in sub.columns:
+        vol_top = sub[sub["vol_20d_ann_pct"].notna()].sort_values("vol_20d_ann_pct", ascending=False).head(5)
+        if not vol_top.empty:
+            vol_html = "".join(
+                f'<div class="sr-mini-row"><span>{ko_span(r["symbol"], bold=True)} <span style="color:{TEXT_MUTED};font-size:13px;">· {html.escape(sector_of(r["symbol"]))}</span></span><span><b>{float(r["vol_20d_ann_pct"]):.1f}%</b></span></div>'
+                for _, r in vol_top.iterrows()
+            )
+    vol_card = f'<div class="sr-mini-card"><div class="sr-mini-title">20일 변동성 상위 5</div>{vol_html}</div>'
+    top_grid_html = f'<div class="sr-mini-grid">{dd_card}{vol_card}</div>'
+
+    # 9개 섹터별 낙폭 요약
+    sec_tiles = []
+    for sec in SECTOR_ORDER:
+        if not sub.empty and "drawdown_52w_pct" in sub.columns:
+            sec_df = sub[sub["symbol"].map(sector_of) == sec]
+            cnt = len(sec_df)
+            valid_dd = sec_df["drawdown_52w_pct"].dropna()
+            dd_txt = f"{float(valid_dd.mean()):.1f}%" if not valid_dd.empty else "-"
+            dd_style = f'color:#9E3824;' if (not valid_dd.empty and float(valid_dd.mean()) <= -15.0) else f'color:{INK_CHARCOAL};'
+        else:
+            cnt, dd_txt, dd_style = 0, "-", f'color:{TEXT_MUTED};'
+        sec_tiles.append(
+            f'<div class="sr-sector-tile">'
+            f'<div><div class="sr-sector-name">{html.escape(sec)}</div><div class="sr-sector-meta">수집 {cnt}종목</div></div>'
+            f'<div class="sr-sector-dd" style="{dd_style}">{dd_txt}</div>'
+            f'</div>'
+        )
+    sector_html = f'<div class="sr-mini-sub">섹터별 평균 낙폭 요약</div><div class="sr-sector-grid">{"".join(sec_tiles)}</div>'
+
+    # 스윙 판정 요약 알약 배지
+    buckets: dict[str, list[str]] = {"매수 검토": [], "한도 보류": [], "제외": []}
+    plan = bundle.get("paper_plan")
+    if plan and plan.get("evaluations"):
+        for row in plan.get("evaluations", []) or []:
+            if not isinstance(row, dict):
+                continue
+            sym = str(row.get("symbol", "")).strip().upper()
+            if sym not in swing_set:
+                continue
+            ko = DECISION_KO.get(str(row.get("decision", "")).upper())
+            if ko in buckets and sym:
+                buckets[ko].append(ko_span(sym))
+    pill_items = []
+    for k in ("매수 검토", "한도 보류", "제외"):
+        joined = ",&#160;".join(buckets[k])
+        suffix = f" ({joined})" if joined else ""
+        pill_items.append(f'<span class="sr-pill" style="color:{DECISION_COLORS[k]};background:{DECISION_BG[k]};">{k} {len(buckets[k])}건{suffix}</span>')
+    badges_html = f'<div class="sr-mini-sub">스윙 판정 요약</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px 0;">{"".join(pill_items)}</div>'
+
+    # 최근 주요 공시 (스윙 종목 전용, 숲색 열기 링크, 넉넉한 하단 여백)
+    filing_body = '<div class="sr-muted">최근 공시 없음</div>'
+    fdf_raw = bundle.get("filings_df")
+    umb_map = bundle.get("umbrella_map") or {}
+    if fdf_raw is not None and not fdf_raw.empty:
+        fdf = fdf_raw.copy()
+        fdf["symbol"] = fdf["symbol"].astype(str).str.strip().str.upper() if "symbol" in fdf.columns else ""
+        fdf = fdf[fdf["symbol"].isin(swing_set)].copy()
+        fdf["entity_type"] = fdf["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in fdf.columns else ""
+        is_umb = fdf.apply(lambda r: umb_map[r["symbol"]] if r["symbol"] in umb_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
+        op = fdf[~is_umb].copy()
+        if not op.empty:
+            if "filing_date" in op.columns:
+                op = op.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
+            rows = []
+            for _, r in op.head(5).iterrows():
+                form = html.escape(str(r.get("form", "")))
+                fdate = html.escape(str(r.get("filing_date", "")))
+                kind = html.escape(ENTITY_KO.get(str(r.get("entity_type", "")), "기업"))
+                url = str(r.get("sec_url", "") or "").strip()
+                link = f'<a class="sr-brief-link" href="{html.escape(url)}" target="_blank" rel="noopener">열기</a>' if url.startswith("http") else ""
+                rows.append(f'<div class="sr-mini-row"><span>{ko_span(r["symbol"], bold=True)} · <span class="sr-form-badge">{form}</span> <span style="color:{TEXT_MUTED};font-size:13px;">({kind}, {fdate})</span></span>{link}</div>')
+            filing_body = "".join(rows)
+    filings_html = f'<div class="sr-mini-sub">최근 주요 공시</div><div class="sr-mini-card" style="margin-top:6px;padding-bottom:14px;margin-bottom:8px;">{filing_body}</div>'
+    return {
+        "top_grid_html": top_grid_html,
+        "sector_html": sector_html,
+        "badges_html": badges_html,
+        "filings_html": filings_html,
+    }
+
+
 def render_home_tab(bundle: dict[str, Any], currency: str) -> None:
-    """100% Swing-First 홈: 오늘의 스윙 요약(민식이의 100) + 하단 60:40(스윙 낙폭 TOP 5 / 매수 검토 우선순위)."""
+    """100% Swing-First 홈: 오늘의 스윙 요약 + 전체 브리핑 펼치기 + 하단 60:40 벤토."""
+    sw_total = len(bundle["swing_symbols"])
+    sw_got = count_collected_swing(bundle)
+    if 0 < sw_got < sw_total:
+        st.markdown(
+            f'<div class="sr-partial-note">현재 <b>{sw_got}종목</b> 스냅샷이 표시 중입니다. GitHub Actions에서 <b>Run workflow</b>를 실행하면 {sw_total}종목 전체가 수집됩니다.</div>',
+            unsafe_allow_html=True,
+        )
+
     st.markdown(build_swing_home_brief_card_html(bundle), unsafe_allow_html=True)
+
+    with st.expander("전체 브리핑 펼치기"):
+        blocks = build_swing_full_brief_html(bundle, currency)
+        st.markdown(blocks["top_grid_html"], unsafe_allow_html=True)
+        st.markdown(blocks["sector_html"], unsafe_allow_html=True)
+        st.markdown(blocks["badges_html"], unsafe_allow_html=True)
+        rule_comp = bundle.get("rule_comp")
+        if rule_comp and rule_comp.get("presets"):
+            st.markdown('<div class="sr-mini-sub">규칙 비교표 (보수형 / 기본형 / 적극형)</div>', unsafe_allow_html=True)
+            st.markdown(build_preset_cards_html(rule_comp.get("presets") or []), unsafe_allow_html=True)
+        st.markdown(blocks["filings_html"], unsafe_allow_html=True)
 
     left_col, right_col = st.columns([6, 4], gap="medium")
     with left_col:
@@ -1906,11 +2052,11 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     # 섹터 필터 & 종목 검색
     fc1, fc2, fc3 = st.columns([2.2, 2.0, 1.3], vertical_alignment="bottom")
     with fc1:
-        sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v40_sw_sec")
+        sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_sw_sec")
     with fc2:
-        q = st.text_input("종목 검색 (한글명 또는 티커)", value="", placeholder="예: 애플, 마이크로, MSFT", key="v40_sw_q").strip().lower()
+        q = st.text_input("종목 검색 (한글명 또는 티커)", value="", placeholder="예: 애플, 마이크로, MSFT", key="v41_sw_q").strip().lower()
     with fc3:
-        show_all = st.checkbox("전체 행 표시", value=False, key="v40_sw_all")
+        show_all = st.checkbox("전체 행 표시", value=False, key="v41_sw_all")
 
     def _keep(sym: str) -> bool:
         s = str(sym or "").strip().upper()
@@ -1974,7 +2120,7 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
         index=0,
         horizontal=True,
         label_visibility="collapsed",
-        key="v40_chart_mode",
+        key="v41_chart_mode",
     )
     ohlcv_df = bundle["ohlcv_df"]
     ind_df = bundle["indicators_df"]
@@ -1986,9 +2132,9 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
         if choice == "지금 싸졌나?":
             c1, c2 = st.columns([2.2, 2.0])
             with c1:
-                sec_opt = st.selectbox("대상 섹터", ["전체 스윙 (낙폭 상위 30)", "전체 스윙 (100)"] + SECTOR_ORDER, index=0, key="v40_sc_sec")
+                sec_opt = st.selectbox("대상 섹터", ["전체 스윙 (낙폭 상위 30)", "전체 스윙 (100)"] + SECTOR_ORDER, index=0, key="v41_sc_sec")
             with c2:
-                color_choice = st.radio("색상 기준", ["스윙 판정별", "그룹별 (코어 / 스윙)"], horizontal=True, key="v40_sc_color")
+                color_choice = st.radio("색상 기준", ["스윙 판정별", "그룹별 (코어 / 스윙)"], horizontal=True, key="v41_sc_color")
             if sec_opt == "전체 스윙 (100)":
                 sub_ind = ind_df[ind_df["symbol"].isin(swing_syms)].copy()
             elif sec_opt.startswith("전체 스윙 (낙폭 상위"):
@@ -2012,9 +2158,9 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             ordered = [s for s in swing_syms if s in avail]
             c1, c2 = st.columns([3, 2])
             with c1:
-                sym = st.selectbox("종목", ordered, format_func=lambda s: f"{ko_name(s)} · {sector_of(s)}", key="v40_candle_sym")
+                sym = st.selectbox("종목", ordered, format_func=lambda s: f"{ko_name(s)} · {sector_of(s)}", key="v41_candle_sym")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v40_candle_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v41_candle_win")
             st.markdown(build_insight_candle(ohlcv_df, sym, currency, usd_krw), unsafe_allow_html=True)
             st.plotly_chart(build_candlestick_figure(ohlcv_df, sym, win, currency, usd_krw), width="stretch")
             st.markdown(_guide_html("20일선 위로 안착하고 거래량이 함께 늘면 하락 진정 신호로 볼 수 있습니다."), unsafe_allow_html=True)
@@ -2027,9 +2173,9 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             ordered = [s for s in swing_syms if s in avail]
             c1, c2 = st.columns([3, 1])
             with c1:
-                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v40_uw_syms")
+                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v41_uw_syms")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v40_uw_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v41_uw_win")
             st.markdown(build_insight_underwater(ohlcv_df, picks, win), unsafe_allow_html=True)
             st.plotly_chart(build_underwater_drawdown(ohlcv_df, picks, win), width="stretch")
             st.markdown(_guide_html("점선(평균 낙폭)보다 한참 아래에 머물수록 이 종목에서 드문 조정 구간입니다."), unsafe_allow_html=True)
@@ -2038,7 +2184,7 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             if ohlcv_df.empty:
                 st.info("일봉 시세 자료가 없습니다.")
                 return
-            hm_opt = st.selectbox("대상 묶음 (가독성을 위해 최대 15종목 표시)", ["낙폭 상위 12종목"] + SECTOR_ORDER, index=0, key="v40_hm_grp")
+            hm_opt = st.selectbox("대상 묶음 (가독성을 위해 최대 15종목 표시)", ["낙폭 상위 12종목"] + SECTOR_ORDER, index=0, key="v41_hm_grp")
             if hm_opt == "낙폭 상위 12종목":
                 sw_dd = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].sort_values("drawdown_52w_pct", ascending=True) if not ind_df.empty else pd.DataFrame()
                 syms = sw_dd["symbol"].head(12).tolist() if not sw_dd.empty else swing_syms[:12]
@@ -2062,9 +2208,9 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             defaults = [s for s in ("MSFT", "AMZN", "AMD", "CAT", "LLY") if s in ordered] or ordered[:4]
             c1, c2 = st.columns([3, 1])
             with c1:
-                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v40_norm_syms")
+                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v41_norm_syms")
             with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v40_norm_win")
+                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v41_norm_win")
             st.markdown(build_insight_normalized(ohlcv_df, picks, win), unsafe_allow_html=True)
             st.plotly_chart(build_normalized_performance(ohlcv_df, picks, win), width="stretch")
             st.markdown(_guide_html("시작일을 100으로 맞췄을 때 위쪽 선이 선택 기간 동안 더 잘 버틴 종목입니다."), unsafe_allow_html=True)
@@ -2102,11 +2248,11 @@ def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     else:
         c1, c2, c3 = st.columns([2.2, 2.2, 1.6], vertical_alignment="bottom")
         with c1:
-            sec_opt = st.selectbox("섹터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v40_full_sec")
+            sec_opt = st.selectbox("섹터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_full_sec")
         with c2:
-            q = st.text_input("종목 검색", value="", placeholder="한글명 또는 티커", key="v40_full_q").strip().lower()
+            q = st.text_input("종목 검색", value="", placeholder="한글명 또는 티커", key="v41_full_q").strip().lower()
         with c3:
-            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v40_full_sort")
+            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v41_full_sort")
 
         sub = ind_df[ind_df["symbol"].isin(swing_set)].copy()
         if not sec_opt.startswith("전체"):
@@ -2154,7 +2300,7 @@ def main() -> None:
             index=0,
             horizontal=True,
             label_visibility="collapsed",
-            key="v40_currency",
+            key="v41_currency",
         )
 
     if currency == "KRW" and not bundle.get("usd_krw"):

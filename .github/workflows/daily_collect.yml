@@ -35,6 +35,18 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
+      - name: Verify watchlist counts (100 Swing / 11 Core)
+        run: |
+          python - << 'PYEOF'
+          import json
+          from pathlib import Path
+          sw = json.loads(Path("config/tickers_swing.json").read_text(encoding="utf-8"))
+          sw_items = sw.get("tickers", sw) if isinstance(sw, dict) else sw
+          co = json.loads(Path("config/tickers.json").read_text(encoding="utf-8"))
+          co_items = co.get("tickers", co) if isinstance(co, dict) else co
+          print(f"[INFO] Configured watchlist -> Swing: {len(sw_items)} | Core: {len(co_items)}")
+          PYEOF
+
       - name: Collect daily bars (111 symbols, polite pacing, read-only)
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
@@ -55,7 +67,7 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           STOCK_RADAR_SLEEP_SEC: "0.2"
         run: |
-          python src/fetch_filings.py || true
+          python src/fetch_filings.py || echo "[WARN] Some SEC filings failed; continuing safely."
 
       - name: Run Swing planning simulation (--dry-run ONLY, zero orders)
         run: |
@@ -69,11 +81,36 @@ jobs:
         run: |
           python src/daily_brief.py
 
-      - name: Export lightweight cloud snapshot (111 symbols x ~260 days)
+      - name: Export lightweight cloud snapshot
         env:
           GITHUB_ACTIONS: "true"
         run: |
           python src/export_cloud_snapshot.py
+
+      - name: Log collected symbol coverage
+        run: |
+          python - << 'PYEOF'
+          import csv, json
+          from pathlib import Path
+          sw = json.loads(Path("config/tickers_swing.json").read_text(encoding="utf-8"))
+          sw_syms = {
+              str((x.get("symbol") if isinstance(x, dict) else x) or "").strip().upper()
+              for x in (sw.get("tickers", sw) if isinstance(sw, dict) else sw)
+          }
+          sw_syms.discard("")
+          fetched_sw = set()
+          ind_path = Path("data/cloud/indicators_latest.csv")
+          if ind_path.exists():
+              with ind_path.open("r", encoding="utf-8") as f:
+                  for row in csv.DictReader(f):
+                      s = str(row.get("symbol") or "").strip().upper()
+                      if s in sw_syms:
+                          fetched_sw.add(s)
+          missing = sorted(sw_syms - fetched_sw)
+          print(f"[SUMMARY] Fetched {len(fetched_sw)} / {len(sw_syms)} swing symbols")
+          if missing:
+              print(f"[WARN] Missing swing symbols ({len(missing)}): {', '.join(missing[:20])}")
+          PYEOF
 
       - name: Commit and push updated cloud snapshot
         run: |
