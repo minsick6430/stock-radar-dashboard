@@ -514,55 +514,50 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
 .sr-ov-card-kpi {{ height: 92px; padding: 14px 16px 12px 16px; }}
 .sr-ov-card-strategy {{ height: 172px; padding: 14px 16px 12px 16px; display: flex; flex-direction: column; justify-content: space-between; }}
 .sr-ov-card-sector {{ height: 76px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
-.sr-ov-btn-kpi .stButton button,
-.sr-ov-btn-kpi button {{
-  margin-top: -92px !important;
-  height: 92px !important;
-  min-height: 92px !important;
-  opacity: 0 !important;
-  width: 100% !important;
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-ov-card),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-ov-card) {{
   position: relative !important;
-  z-index: 10 !important;
-  cursor: pointer !important;
+  gap: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-ov-card) > div[data-testid="stElementContainer"]:has(button),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-ov-card) > div[data-testid="element-container"]:has(button) {{
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
+  z-index: 20 !important;
+  opacity: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  overflow: hidden !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-ov-card) div[data-testid="stButton"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-ov-card) div[data-testid="stButton"] {{
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-ov-card) button,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-ov-card) button {{
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: transparent !important;
   box-shadow: none !important;
 }}
-.sr-ov-btn-strategy .stButton button,
-.sr-ov-btn-strategy button {{
-  margin-top: -172px !important;
-  height: 172px !important;
-  min-height: 172px !important;
-  opacity: 0 !important;
-  width: 100% !important;
-  position: relative !important;
-  z-index: 10 !important;
-  cursor: pointer !important;
-  padding: 0 !important;
-  border: 0 !important;
-  box-shadow: none !important;
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-ov-card):has(button:hover) .sr-ov-card {{
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(31, 36, 33, 0.08);
 }}
-.sr-ov-btn-sector .stButton button,
-.sr-ov-btn-sector button {{
-  margin-top: -76px !important;
-  height: 76px !important;
-  min-height: 76px !important;
-  opacity: 0 !important;
-  width: 100% !important;
-  position: relative !important;
-  z-index: 10 !important;
-  cursor: pointer !important;
-  padding: 0 !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}}
-.sr-ov-btn-kpi, .sr-ov-btn-strategy, .sr-ov-btn-sector {{
-  height: 0px !important;
-  overflow: visible !important;
-}}
-div[data-testid="stElementContainer"]:has(.sr-ov-btn-kpi) {{ margin-bottom: 0 !important; }}
-div[data-testid="stElementContainer"]:has(.sr-ov-btn-strategy) {{ margin-bottom: 0 !important; }}
-div[data-testid="stElementContainer"]:has(.sr-ov-btn-sector) {{ margin-bottom: 0 !important; }}
 .sr-core-footer-wrap {{ margin-top: 22px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
@@ -2513,12 +2508,10 @@ def build_sector_card_html(sec_name: str, count: int, avg_dd: float | None, is_a
 
 
 def render_overlay_card_button(card_html: str, btn_key: str, kind: str) -> bool:
-    """Styled HTML Bento 카드 위에 투명 native st.button을 정확히 덮어 단일 클릭 카드로 만듭니다."""
+    """Styled HTML Bento 카드 위에 투명 native st.button을 직접 덮어 단일 클릭 카드로 만듭니다."""
     with st.container():
         st.markdown(f'<div class="sr-ov-wrap">{card_html}</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="sr-ov-btn-{kind}">', unsafe_allow_html=True)
         clicked = st.button(" ", key=btn_key, use_container_width=True)
-        st.markdown("</div>", unsafe_allow_html=True)
     return clicked
 
 
