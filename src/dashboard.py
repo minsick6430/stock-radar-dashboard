@@ -474,6 +474,41 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
   font-size: 14px !important;
 }}
 .sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 12px 0 16px 0; }}
+.sr-kpi-card {{
+  background: #FFFDF9;
+  border: 1px solid #E2DBD0;
+  border-radius: 14px;
+  padding: 14px 16px 12px 16px;
+  box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04);
+  margin-bottom: 6px;
+  transition: all 0.14s ease;
+}}
+.sr-kpi-card-top {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}}
+.sr-kpi-tag {{
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}}
+.sr-kpi-btn-wrap {{
+  margin-top: -2px;
+  margin-bottom: 6px;
+}}
+.sr-kpi-btn-wrap .stButton button {{
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-size: 12.5px !important;
+  min-height: 30px !important;
+}}
+.sr-kpi-btn-wrap .stButton button p {{
+  font-size: 12.5px !important;
+}}
 .sr-core-footer-wrap {{ margin-top: 22px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] {{ background: transparent !important; border: 1px dashed #DFD8CB !important; border-radius: 10px !important; box-shadow: none !important; opacity: 0.78; margin-bottom: 6px; }}
 .sr-core-footer-wrap div[data-testid="stExpander"] summary {{ padding: 6px 12px !important; font-size: 12.5px !important; color: #8A8479 !important; font-weight: 500 !important; }}
@@ -2257,6 +2292,30 @@ def filter_swing_evals_by_verdict(evals: list[dict[str, Any]], active_verdict: s
     ]
 
 
+def build_kpi_card_html(label: str, count: int, is_active: bool = False) -> str:
+    """스윙 점검 탭용 Warm Ivory Bento KPI 카드 HTML (선택 시 테두리·배경·선택됨 태그 강조)."""
+    accent_map = {
+        "매수 검토": "#2C6E49",
+        "한도 보류": "#A67C52",
+        "관망": "#5B615D",
+        "제외": "#9E3E2E",
+    }
+    fg = accent_map.get(label, DECISION_COLORS.get(label, "#4A4E4B"))
+    bg_tint = DECISION_BG.get(label, "#EFECE6")
+    if is_active:
+        card_style = f"border-top:4px solid {fg};border-color:{fg};box-shadow:0 0 0 1px {fg}, 0 6px 16px rgba(31,36,33,0.08);background:{bg_tint};"
+        tag_html = f'<span class="sr-kpi-tag" style="color:{fg};background:#FFFDF9;">✓ 선택됨</span>'
+    else:
+        card_style = f"border-top:4px solid {fg};"
+        tag_html = ""
+    return (
+        f'<div class="sr-kpi-card" style="{card_style}">'
+        f'<div class="sr-kpi-card-top"><span class="sr-stat-label">{html.escape(label)}</span>{tag_html}</div>'
+        f'<div class="sr-stat-val" style="color:{fg};">{count}건</div>'
+        f'</div>'
+    )
+
+
 def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
     swing_syms = bundle["swing_symbols"]
@@ -2300,15 +2359,18 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
         for idx, k in enumerate(kpi_labels):
             with kpi_cols[idx]:
                 is_active = (active_verdict == k)
-                btn_txt = f"{k}\n{counts_ko[k]}건"
+                st.markdown(build_kpi_card_html(k, counts_ko[k], is_active=is_active), unsafe_allow_html=True)
+                st.markdown('<div class="sr-kpi-btn-wrap">', unsafe_allow_html=True)
+                btn_txt = "선택 해제" if is_active else "보기"
                 if st.button(
                     btn_txt,
-                    key=f"v44_kpi_{idx}",
+                    key=f"v441_kpi_{idx}",
                     type="primary" if is_active else "secondary",
                     use_container_width=True,
                 ):
                     st.session_state["swing_verdict_filter"] = toggle_swing_verdict(active_verdict, k)
                     st.rerun()
+                st.markdown('</div>', unsafe_allow_html=True)
 
         table_evals = filter_swing_evals_by_verdict(filtered_evals, active_verdict)
         st.markdown('<div class="sr-section-title">스윙 종목별 점검 결과</div>', unsafe_allow_html=True)
