@@ -514,10 +514,15 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   min-width: 0 !important;
   padding: 0 !important;
 }}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stColumn"] > div,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stColumn"] > div,
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stElementContainer"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stElementContainer"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="element-container"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="element-container"] {{
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   margin: 0 !important;
   padding: 0 !important;
 }}
@@ -545,9 +550,15 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   background: #FAF7F1 !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label {{
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) label[data-baseweb="checkbox"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) label[data-baseweb="checkbox"] {{
   width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
   justify-content: center !important;
+  box-sizing: border-box !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
@@ -768,17 +779,29 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   border-radius: 16px !important;
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
   box-sizing: border-box !important;
-  padding: 18px 24px 16px 24px !important;
+  overflow: hidden !important;
+  padding: 16px 20px 16px 20px !important;
   box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05), inset 0 -3px 0 #2C6E49, inset 0 -5px 0 #A67C52 !important;
   margin: 0 0 12px 0 !important;
   gap: 0 !important;
 }}
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"],
-div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"] {{
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-masthead-card-marker) div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-masthead-card-marker) div[data-testid="stHorizontalBlock"] {{
   width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   margin: 0 !important;
   padding: 0 !important;
+  gap: 12px !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
 }}
 .sr-masthead-v491 {{
   display: flex;
