@@ -4901,7 +4901,7 @@ def build_depth_pin_scatter_v5(
         })
         # Place zone label pill CLEANLY in top-left paper margin (zero collision with ANY scatter dot)
         annotations.append({
-            "x": 0.0, "y": 1.03,
+            "x": 0.0, "y": 1.015,
             "xref": "paper", "yref": "paper",
             "text": f"<b>{html.escape(z_lbl)}</b>",
             "showarrow": False, "xanchor": "left", "yanchor": "bottom",
@@ -5158,10 +5158,10 @@ def build_depth_pin_scatter_v5(
             ))
 
     fig.update_layout(
-        title={"text": title, "font": {"size": 14.5, "color": "#1F2421"}, "x": 0.02, "xanchor": "left"},
+        title={"text": title, "font": {"size": 14.5, "color": "#1F2421"}, "x": 0.02, "xanchor": "left", "y": 0.965, "yanchor": "top", "pad": {"b": 14}},
         shapes=shapes, annotations=annotations,
         plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9",
-        height=435, margin={"l": 54, "r": 18, "t": 76 if color_mode == "섹터별" else 64, "b": 46},
+        height=435, margin={"l": 54, "r": 18, "t": 90 if color_mode == "섹터별" else 78, "b": 46},
         legend={
             "orientation": "h", "yanchor": "bottom", "y": 1.02,
             "xanchor": "right", "x": 1.0,
