@@ -20,6 +20,7 @@ from typing import Any
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -953,6 +954,97 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   font-weight: 700 !important;
   box-shadow: 0 2px 8px rgba(44, 110, 73, 0.28) !important;
 }}
+
+/* v5.0 Charts 2.5D Toolbar & 7-Column Swing Ledger */
+.sr-seg-marker, .sr-ledger-hdr-marker, .sr-ledger-row-marker, .sr-ledger-buy-marker, .sr-v50-card-marker {{ display: none !important; }}
+div[data-testid="stElementContainer"]:has(.sr-seg-marker),
+div[data-testid="element-container"]:has(.sr-seg-marker),
+div[data-testid="stElementContainer"]:has(.sr-v50-card-marker),
+div[data-testid="element-container"]:has(.sr-v50-card-marker) {{
+  display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-v50-card-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-v50-card-marker) {{
+  background: #FFFDF9 !important;
+  border: 1px solid #E2D9C9 !important;
+  border-radius: 16px !important;
+  padding: 16px 20px !important;
+  box-shadow: 0 3px 14px rgba(31, 36, 33, 0.04) !important;
+  margin-bottom: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-seg-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-seg-marker) {{
+  background: #F4EFE6 !important;
+  border: 1px solid #DFD7C8 !important;
+  border-radius: 11px !important;
+  padding: 3px !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-seg-marker) div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-seg-marker) div[data-testid="stHorizontalBlock"] {{
+  gap: 3px !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-seg-marker) button,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-seg-marker) button {{
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 8px !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-seg-marker) button[kind="secondary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-seg-marker) button[kind="secondary"] {{
+  background: transparent !important; color: #554F46 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-seg-marker) button[kind="primary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-seg-marker) button[kind="primary"] {{
+  background: #2C6E49 !important; color: #FFFFFF !important;
+}}
+.sr-ledger-thead {{
+  display: grid;
+  grid-template-columns: 2.35fr 1.15fr 1.15fr 0.95fr 1.25fr 0.95fr 0.85fr 0.85fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #554F46;
+  border-bottom: 1.5px solid #DFD7C8;
+  background: #FAF7F1;
+  border-radius: 10px 10px 0 0;
+}}
+.sr-ledger-thead .r {{ text-align: right; }}
+.sr-ledger-thead .c {{ text-align: center; }}
+.sr-ledger-row {{
+  display: grid;
+  grid-template-columns: 2.35fr 1.15fr 1.15fr 0.95fr 1.25fr 0.95fr 0.85fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-bottom: 1px solid #EDE6D9;
+  font-size: 13px;
+  color: #1F2421;
+  font-variant-numeric: tabular-nums;
+}}
+.sr-ledger-row-buy {{
+  border-left: 3px solid #2C6E49;
+  background: #F2F8F4;
+  border-radius: 4px 0 0 4px;
+}}
+.sr-ledger-name {{ font-size: 13.5px; font-weight: 700; color: #1F2421; line-height: 1.25; }}
+.sr-ledger-sec {{ font-size: 11.5px; color: #6B655B; margin-top: 1px; }}
+.sr-ledger-warn {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #B38A2E; margin-left: 5px; vertical-align: middle; }}
+.sr-ledger-pill {{ display: inline-flex; align-items: center; justify-content: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }}
+.sr-ledger-dd-bar {{ width: 100%; height: 5px; border-radius: 999px; background: #EDE6D9; overflow: hidden; margin-top: 4px; }}
+.sr-ledger-dd-fill {{ height: 100%; border-radius: 999px; background: #9E3E2E; }}
+.sr-ledger-num {{ text-align: right; font-weight: 600; white-space: nowrap; }}
+.sr-ledger-ctr {{ text-align: center; }}
 </style>
 """
 
@@ -4398,6 +4490,287 @@ def _cb_set_chart_mode(q_label: str) -> None:
     st.session_state["v46_chart_mode"] = q_label
 
 
+def _get_active_strategy_info(bundle: dict[str, Any]) -> tuple[str, float, int, str, dict[str, dict[str, Any]]]:
+    """활성 전략 모드(기본 균형형)와 스윙 전체 실시간 판정 맵을 반환합니다."""
+    presets_by_mode = {p["mode"]: p for p in STRATEGY_DEFAULTS} if "STRATEGY_DEFAULTS" in globals() else {}
+    default_mode = DEFAULT_STRATEGY_MODE if "DEFAULT_STRATEGY_MODE" in globals() else "균형형"
+    mode = st.session_state.get("swing_strategy_mode", default_mode)
+    if mode not in presets_by_mode:
+        mode = default_mode if default_mode in presets_by_mode else "균형형"
+    p_info = presets_by_mode.get(mode, {"mode": "균형형", "dd": -12.5, "cap": 4, "accent": "#1F6F78"})
+    dd_thr = float(p_info["dd"])
+    daily_cap = int(p_info["cap"])
+    accent = str(p_info.get("accent") or "#1F6F78")
+    evals = evaluate_swing_for_strategy(bundle.get("indicators_df"), bundle.get("swing_symbols") or [], dd_thr, daily_cap)
+    eval_map = {r["symbol"]: r for r in evals if isinstance(r, dict) and r.get("symbol")}
+    return mode, dd_thr, daily_cap, accent, eval_map
+
+
+def _cb_jump_to_lab(symbol: str) -> None:
+    """실제 콜백: 선택 종목을 종목 연구소에 세팅하고 즉시 탭 이동합니다."""
+    sym = str(symbol or "").strip().upper()
+    if sym:
+        st.session_state["v46_lab_sel"] = sym
+        st.session_state["v42_active_tab"] = "종목 연구소"
+
+
+def _cb_set_chart_color(val: str) -> None:
+    st.session_state["v50_chart_color"] = val
+
+
+def _cb_set_chart_labels(val: str) -> None:
+    st.session_state["v50_chart_labels"] = val
+
+
+def _cb_set_ledger_sort(val: str) -> None:
+    st.session_state["v50_ledger_sort"] = val
+
+
+def _cb_toggle_ledger_only() -> None:
+    st.session_state["v50_ledger_only"] = not bool(st.session_state.get("v50_ledger_only", False))
+
+
+def _cb_toggle_ledger_all() -> None:
+    st.session_state["v50_ledger_all"] = not bool(st.session_state.get("v50_ledger_all", False))
+
+
+def _verdict_badge_style(code: str) -> tuple[str, str, str]:
+    c = str(code or "SKIP").upper()
+    if c == "PLAN_BUY":
+        return "매수 검토", "#23533A", "#E6F1EA"
+    if c == "CAPPED":
+        return "한도 보류", "#7A5B1F", "#FBF3E0"
+    if c in {"BLOCKED", "NO_DATA"}:
+        return "제외", "#8C3B32", "#F8ECE9"
+    return "관망", "#554F46", "#EFE9DE"
+
+
+def _compute_scatter_metrics_from_ohlcv(ohlcv_df: pd.DataFrame, syms: list[str]) -> pd.DataFrame:
+    """OHLCV로부터 RSI(14), 20일 수익률, 60일 수익률, 1년 평균 낙폭을 안전하게 산출합니다."""
+    if ohlcv_df is None or ohlcv_df.empty or not {"symbol", "date", "close"}.issubset(ohlcv_df.columns):
+        return pd.DataFrame()
+    sym_set = {str(s).strip().upper() for s in syms}
+    sub = ohlcv_df[ohlcv_df["symbol"].astype(str).str.strip().str.upper().isin(sym_set)].copy()
+    if sub.empty:
+        return pd.DataFrame()
+    sub["symbol"] = sub["symbol"].astype(str).str.strip().str.upper()
+    sub = sub.sort_values(["symbol", "date"])
+    rows: list[dict[str, Any]] = []
+    for sym, grp in sub.groupby("symbol"):
+        closes = pd.to_numeric(grp["close"], errors="coerce").dropna().values
+        if len(closes) < 22:
+            continue
+        cur = float(closes[-1])
+        ret20 = ((cur / float(closes[-21])) - 1.0) * 100.0 if closes[-21] > 0 else None
+        ret60 = ((cur / float(closes[-61])) - 1.0) * 100.0 if len(closes) >= 61 and closes[-61] > 0 else None
+        # RSI(14)
+        deltas = np.diff(closes[-30:]) if len(closes) >= 16 else np.diff(closes)
+        gains = np.where(deltas > 0, deltas, 0.0)
+        losses = np.where(deltas < 0, -deltas, 0.0)
+        avg_g = float(np.mean(gains[-14:])) if len(gains) >= 14 else float(np.mean(gains))
+        avg_l = float(np.mean(losses[-14:])) if len(losses) >= 14 else float(np.mean(losses))
+        rsi = 100.0 if (avg_l == 0 and avg_g > 0) else (50.0 if avg_l == 0 else (100.0 - (100.0 / (1.0 + avg_g / avg_l))))
+        # 1y average drawdown
+        tail = closes[-252:]
+        peak = np.maximum.accumulate(tail)
+        dd_series = np.where(peak > 0, (tail / peak - 1.0) * 100.0, 0.0)
+        avg_dd = float(np.mean(dd_series))
+        cur_dd = float(dd_series[-1])
+        rows.append({
+            "symbol": sym,
+            "rsi14": round(rsi, 1),
+            "ret_20d": round(ret20, 2) if ret20 is not None else None,
+            "ret_60d": round(ret60, 2) if ret60 is not None else None,
+            "avg_dd_1y": round(avg_dd, 2),
+            "cur_dd_1y": round(cur_dd, 2),
+        })
+    return pd.DataFrame(rows)
+
+
+def build_depth_pin_scatter_v5(
+    df: pd.DataFrame,
+    x_col: str,
+    y_col: str,
+    x_title: str,
+    y_title: str,
+    title: str,
+    eval_map: dict[str, dict[str, Any]],
+    mode: str,
+    dd_thr: float | None = None,
+    color_mode: str = "판정별",
+    label_mode: str = "주요만",
+    zone_rect: tuple[float, float, float, float, str] | None = None,
+    y_is_pct: bool = True,
+) -> tuple[go.Figure, list[str]]:
+    """3계층 2.5D 입체 핀 산점도 (배경 구간 음영 → 중간 비교군 점 → 전면 매수 검토 핀)."""
+    fig = go.Figure()
+    if df is None or df.empty or x_col not in df.columns or y_col not in df.columns:
+        fig.update_layout(height=420, plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9")
+        return fig, []
+
+    work = df.copy()
+    work["symbol"] = work["symbol"].astype(str).str.strip().str.upper()
+    work["_x"] = pd.to_numeric(work[x_col], errors="coerce")
+    work["_y"] = pd.to_numeric(work[y_col], errors="coerce")
+    work = work[work["_x"].notna() & work["_y"].notna() & np.isfinite(work["_x"]) & np.isfinite(work["_y"])].copy()
+    if work.empty:
+        fig.update_layout(height=420, plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9")
+        return fig, []
+
+    # Layer 1: Zone shading + dynamic strategy dashed reference line
+    shapes: list[dict[str, Any]] = []
+    annotations: list[dict[str, Any]] = []
+    if zone_rect is not None:
+        x0, x1, y0, y1, z_lbl = zone_rect
+        shapes.append({
+            "type": "rect", "xref": "x", "yref": "y",
+            "x0": x0, "x1": x1, "y0": y0, "y1": y1,
+            "fillcolor": "rgba(44, 110, 73, 0.08)",
+            "line": {"width": 0}, "layer": "below",
+        })
+        annotations.append({
+            "x": (x0 + x1) / 2.0, "y": y0 + (y1 - y0) * 0.14,
+            "xref": "x", "yref": "y", "text": z_lbl,
+            "showarrow": False, "font": {"size": 11, "color": "#2C6E49"},
+        })
+
+    if dd_thr is not None:
+        x_min, x_max = float(work["_x"].min()), float(work["_x"].max())
+        pad = max(1.0, (x_max - x_min) * 0.08)
+        shapes.append({
+            "type": "line", "xref": "x", "yref": "y",
+            "x0": x_min - pad, "x1": x_max + pad, "y0": dd_thr, "y1": dd_thr,
+            "line": {"color": "#A67C52", "width": 1.6, "dash": "dash"},
+            "layer": "below",
+        })
+        annotations.append({
+            "x": x_min, "y": dd_thr, "xref": "x", "yref": "y",
+            "text": f"{mode} 기준선 ({_fmt_dd_thresh(dd_thr)})",
+            "showarrow": False, "xanchor": "left", "yanchor": "top",
+            "yshift": -4, "font": {"size": 11, "color": "#8A633C"},
+        })
+
+    sec_palette = {
+        sec: col for sec, col in zip(
+            SECTOR_ORDER,
+            ["#2C6E49", "#1F6F78", "#A67C52", "#5B6770", "#7D5A7B", "#3B6978", "#8C583A", "#5C7A52", "#7A6A4F"],
+        )
+    }
+
+    work["_code"] = work["symbol"].map(lambda s: str((eval_map.get(s) or {}).get("decision") or "SKIP").upper())
+    hero_df = work[work["_code"] == "PLAN_BUY"].copy()
+    bg_df = work[work["_code"] != "PLAN_BUY"].copy()
+
+    # Layer 2: Midground muted comparison dots
+    if not bg_df.empty:
+        bg_colors = (
+            [sec_palette.get(sector_of(s), "#9E978B") for s in bg_df["symbol"]]
+            if color_mode == "섹터별"
+            else ["#A8A095" for _ in bg_df["symbol"]]
+        )
+        bg_hover = [
+            f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+            if y_is_pct else
+            f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+            for s, c, xv, yv in zip(bg_df["symbol"], bg_df["_code"], bg_df["_x"], bg_df["_y"])
+        ]
+        fig.add_trace(go.Scatter(
+            x=bg_df["_x"], y=bg_df["_y"], mode="markers",
+            name="비교군 (보류·관망)",
+            marker={"size": 9, "color": bg_colors, "opacity": 0.62, "line": {"color": "#FFFDF9", "width": 1}},
+            hovertext=bg_hover, hoverinfo="text",
+        ))
+
+    # Layer 3: Front hero 2.5D elevated pins for active-strategy 매수 검토
+    hero_syms: list[str] = []
+    if not hero_df.empty:
+        hero_hover = [
+            f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+            if y_is_pct else
+            f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+            for s, xv, yv in zip(hero_df["symbol"], hero_df["_x"], hero_df["_y"])
+        ]
+        fig.add_trace(go.Scatter(
+            x=hero_df["_x"], y=hero_df["_y"], mode="markers",
+            name="매수 검토 (강조 핀)",
+            marker={"size": 12, "color": "#2C6E49", "line": {"color": "#FFFDF9", "width": 2}},
+            hovertext=hero_hover, hoverinfo="text",
+        ))
+        hero_df = hero_df.sort_values("_y", ascending=True)
+        offsets = [(-28, -26), (18, -32), (-16, -48), (22, -22), (-24, 24), (20, 26)]
+        for i, (_, r) in enumerate(hero_df.iterrows()):
+            s = r["symbol"]
+            hero_syms.append(s)
+            ax, ay = offsets[i % len(offsets)]
+            yv = float(r["_y"])
+            val_txt = f"{yv:.1f}%" if y_is_pct else f"{yv:.1f}"
+            annotations.append({
+                "x": float(r["_x"]), "y": yv, "xref": "x", "yref": "y",
+                "text": f"<b>● {ko_name(s)}</b> {val_txt}",
+                "showarrow": True, "arrowhead": 0, "arrowwidth": 1.3, "arrowcolor": "#2C6E49",
+                "ax": ax, "ay": ay,
+                "bgcolor": "#FFFDF9", "bordercolor": "#2C6E49", "borderwidth": 1.4, "borderpad": 4,
+                "font": {"size": 11.5, "color": "#1F2421"},
+            })
+
+    # If user selects 전체 labels, show subtle non-clashing text labels for bg points too
+    if label_mode == "전체" and not bg_df.empty:
+        fig.add_trace(go.Scatter(
+            x=bg_df["_x"], y=bg_df["_y"], mode="text",
+            text=[ko_name(s) for s in bg_df["symbol"]],
+            textposition="top center",
+            textfont={"size": 10, "color": "#554F46"},
+            showlegend=False, hoverinfo="skip",
+        ))
+
+    fig.update_layout(
+        title={"text": title, "font": {"size": 15, "color": "#1F2421"}},
+        shapes=shapes, annotations=annotations,
+        plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9",
+        height=440, margin={"l": 56, "r": 24, "t": 52, "b": 48},
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "right", "x": 1.0, "font": {"size": 11.5}},
+        xaxis={"title": x_title, "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46"},
+        yaxis={"title": y_title, "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46", "ticksuffix": "%" if y_is_pct else ""},
+    )
+    return fig, hero_syms
+
+
+def build_tile_correlation_heatmap_v5(ohlcv_df: pd.DataFrame, syms: list[str], label: str) -> tuple[go.Figure, int]:
+    """2.5D 타일형 상관관계 히트맵 (0.70 이상 겹침 쌍 강조)."""
+    fig = go.Figure()
+    if ohlcv_df is None or ohlcv_df.empty or not syms:
+        return fig, 0
+    sub = ohlcv_df[ohlcv_df["symbol"].astype(str).str.strip().str.upper().isin(set(syms))].copy()
+    if sub.empty:
+        return fig, 0
+    sub["symbol"] = sub["symbol"].astype(str).str.strip().str.upper()
+    piv = sub.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index().tail(65)
+    rets = piv.pct_change().dropna(how="all")
+    cols = [s for s in syms if s in rets.columns]
+    if len(cols) < 2:
+        return fig, 0
+    corr = rets[cols].corr().fillna(0.0)
+    names = [ko_name(s) for s in cols]
+    z = corr.values
+    txt = [[f"{v:.2f}" for v in row] for row in z]
+    fig.add_trace(go.Heatmap(
+        z=z, x=names, y=names, text=txt, texttemplate="%{text}",
+        textfont={"size": 10.5, "color": "#1F2421"},
+        colorscale=[[0.0, "#D7E8DF"], [0.45, "#F6F2EA"], [0.7, "#E8C7B8"], [1.0, "#B86A5B"]],
+        zmin=-0.2, zmax=1.0, xgap=4, ygap=4, showscale=True,
+        colorbar={"title": "상관계수", "thickness": 12},
+        hovertemplate="%{y} ↔ %{x}<br>상관계수: %{z:.2f}<extra></extra>",
+    ))
+    fig.update_layout(
+        title={"text": f"종목 간 상관관계 타일 ({label})", "font": {"size": 15, "color": "#1F2421"}},
+        plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9",
+        height=440, margin={"l": 80, "r": 24, "t": 48, "b": 70},
+        xaxis={"tickangle": -30, "color": "#554F46"},
+        yaxis={"autorange": "reversed", "color": "#554F46"},
+    )
+    return fig, len(cols)
+
+
 def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
     if "v46_chart_mode" not in st.session_state or st.session_state["v46_chart_mode"] not in CHART_QUESTIONS:
         st.session_state["v46_chart_mode"] = CHART_QUESTIONS[0]
@@ -4413,180 +4786,301 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
                 args=(q_lbl,),
                 use_container_width=True,
             )
+
+    if "v50_chart_color" not in st.session_state:
+        st.session_state["v50_chart_color"] = "판정별"
+    if "v50_chart_labels" not in st.session_state:
+        st.session_state["v50_chart_labels"] = "주요만"
+    color_mode = st.session_state["v50_chart_color"]
+    label_mode = st.session_state["v50_chart_labels"]
+
     ohlcv_df = bundle["ohlcv_df"]
     ind_df = bundle["indicators_df"]
     swing_syms = bundle["swing_symbols"]
-    core_syms = bundle["core_symbols"]
-    usd_krw = bundle.get("usd_krw")
+    mode, dd_thr, daily_cap, _, eval_map = _get_active_strategy_info(bundle)
 
-    with st.container(border=True):
-        if choice == "지금 싸졌나?":
-            c1, c2 = st.columns([2.2, 2.0])
-            with c1:
-                sec_opt = st.selectbox("대상 섹터", ["전체 스윙 (낙폭 상위 30)", "전체 스윙 (100)"] + SECTOR_ORDER, index=0, key="v41_sc_sec")
-            with c2:
-                color_choice = st.radio("색상 기준", ["스윙 판정별", "그룹별 (코어 / 스윙)"], horizontal=True, key="v41_sc_color")
-            if sec_opt == "전체 스윙 (100)":
-                sub_ind = ind_df[ind_df["symbol"].isin(swing_syms)].copy()
-            elif sec_opt.startswith("전체 스윙 (낙폭 상위"):
-                sw_only = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].copy()
-                sub_ind = sw_only.sort_values("drawdown_52w_pct", ascending=True).head(30) if not sw_only.empty else ind_df[ind_df["symbol"].isin(swing_syms)].copy()
+    with st.container():
+        st.markdown('<span class="sr-v50-card-marker"></span>', unsafe_allow_html=True)
+        tc1, tc2, tc3 = st.columns([2.4, 1.35, 1.35], vertical_alignment="bottom")
+        with tc1:
+            sec_opt = st.selectbox("대상 섹터", ["전체 스윙 (낙폭 상위 30)", "전체 스윙 (100)"] + SECTOR_ORDER, index=0, key="v50_sc_sec")
+        with tc2:
+            with st.container():
+                st.markdown('<span class="sr-seg-marker"></span>', unsafe_allow_html=True)
+                cc1, cc2 = st.columns(2, gap="small")
+                with cc1:
+                    st.button("판정별", key="v50_cc_verdict", type="primary" if color_mode == "판정별" else "secondary", on_click=_cb_set_chart_color, args=("판정별",), use_container_width=True)
+                with cc2:
+                    st.button("섹터별", key="v50_cc_sector", type="primary" if color_mode == "섹터별" else "secondary", on_click=_cb_set_chart_color, args=("섹터별",), use_container_width=True)
+        with tc3:
+            with st.container():
+                st.markdown('<span class="sr-seg-marker"></span>', unsafe_allow_html=True)
+                lc1, lc2 = st.columns(2, gap="small")
+                with lc1:
+                    st.button("주요만", key="v50_lc_hero", type="primary" if label_mode == "주요만" else "secondary", on_click=_cb_set_chart_labels, args=("주요만",), use_container_width=True)
+                with lc2:
+                    st.button("전체", key="v50_lc_all", type="primary" if label_mode == "전체" else "secondary", on_click=_cb_set_chart_labels, args=("전체",), use_container_width=True)
+
+        # Filter strictly Swing-only (zero Core tickers)
+        if ind_df is None or ind_df.empty:
+            st.info("지표 자료가 없습니다.")
+            return
+        sw_base = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(set(swing_syms))].copy()
+        sw_base["symbol"] = sw_base["symbol"].astype(str).str.strip().str.upper()
+        if sec_opt == "전체 스윙 (100)":
+            sub_ind = sw_base.copy()
+        elif sec_opt.startswith("전체 스윙 (낙폭 상위"):
+            sw_dd = sw_base[pd.to_numeric(sw_base["drawdown_52w_pct"], errors="coerce").notna()].copy() if "drawdown_52w_pct" in sw_base.columns else pd.DataFrame()
+            if not sw_dd.empty:
+                sw_dd["_dd_s"] = pd.to_numeric(sw_dd["drawdown_52w_pct"], errors="coerce")
+                sub_ind = sw_dd.sort_values("_dd_s", ascending=True).head(30)
             else:
-                sec_syms = [s for s in swing_syms if sector_of(s) == sec_opt]
-                sub_ind = ind_df[ind_df["symbol"].isin(sec_syms)].copy()
-            st.markdown(build_insight_scatter(sub_ind, swing_syms), unsafe_allow_html=True)
-            fig, excluded = build_risk_drawdown_scatter(sub_ind, currency, usd_krw, color_by="판정" if color_choice.startswith("스윙") else "group")
+                sub_ind = sw_base.copy()
+        else:
+            sub_ind = sw_base[sw_base["symbol"].map(sector_of) == sec_opt].copy()
+
+        active_buy_syms = [s for s in sub_ind["symbol"].tolist() if (eval_map.get(s) or {}).get("decision") == "PLAN_BUY"]
+        buy_names = ", ".join(ko_name(s) for s in active_buy_syms[:3]) or "없음"
+        summary_txt = f"<b>{html.escape(mode)}({_fmt_dd_thresh(dd_thr)})</b> 기준 매수 검토 <b>{len(active_buy_syms)}개</b> · 주요 후보: {html.escape(buy_names)}"
+        st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
+
+        hero_jump_syms: list[str] = []
+        guide_txt = "떠 있는 녹색 핀이 핵심 후보, 옅은 점은 나머지 비교군입니다."
+
+        if choice == "지금 싸졌나?":
+            xs = pd.to_numeric(sub_ind["vol_20d_ann_pct"], errors="coerce").dropna() if "vol_20d_ann_pct" in sub_ind.columns else pd.Series(dtype=float)
+            ys = pd.to_numeric(sub_ind["drawdown_52w_pct"], errors="coerce").dropna() if "drawdown_52w_pct" in sub_ind.columns else pd.Series(dtype=float)
+            zone = (float(xs.min()), float(xs.median()), float(ys.min()), min(dd_thr, float(ys.median())), "스윙 매력 구간 (저변동 · 과낙폭)") if (not xs.empty and not ys.empty) else None
+            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+                sub_ind, "vol_20d_ann_pct", "drawdown_52w_pct",
+                "20일 변동성 (연환산 %)", "52주 낙폭 (%)",
+                "위험·낙폭 분포 (3계층 입체 핀)",
+                eval_map, mode, dd_thr=dd_thr, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+            )
             st.plotly_chart(fig, width="stretch")
-            if excluded:
-                st.caption(f"상장 기간이 짧은 종목({', '.join(ko_name(s) for s in excluded)})은 52주 낙폭 계산에서 제외됩니다.")
-            st.markdown(_guide_html("왼쪽 아래로 갈수록 변동성은 낮으면서 고점 대비 많이 빠진 자리입니다."), unsafe_allow_html=True)
+            guide_txt = "떠 있는 녹색 핀이 핵심 후보, 왼쪽 아래일수록 변동성은 낮고 낙폭은 깊은 매력 자리입니다."
 
         elif choice == "떨어지는 칼날인가?":
-            if ohlcv_df.empty:
-                st.info("일봉 시세 자료가 없습니다.")
-                return
-            avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in swing_syms if s in avail]
-            c1, c2 = st.columns([3, 2])
-            with c1:
-                sym = st.selectbox("종목", ordered, format_func=lambda s: f"{ko_name(s)} · {sector_of(s)}", key="v41_candle_sym")
-            with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v41_candle_win")
-            st.markdown(build_insight_candle(ohlcv_df, sym, currency, usd_krw), unsafe_allow_html=True)
-            st.plotly_chart(build_candlestick_figure(ohlcv_df, sym, win, currency, usd_krw), width="stretch")
-            st.markdown(_guide_html("20일선 위로 안착하고 거래량이 함께 늘면 하락 진정 신호로 볼 수 있습니다."), unsafe_allow_html=True)
+            m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
+            zone = (15.0, 35.0, float(m_df["ret_20d"].min()), 0.0, "과매도 · 단기 반등 점검") if (not m_df.empty and m_df["ret_20d"].notna().any()) else None
+            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+                m_df, "rsi14", "ret_20d",
+                "RSI(14)", "최근 20일 수익률 (%)",
+                "과매도 · 단기 탄력 분포 (3계층 입체 핀)",
+                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+            )
+            st.plotly_chart(fig, width="stretch")
+            guide_txt = "왼쪽 아래는 단기 과매도 구간입니다. 바닥 다지기와 거래량을 함께 확인하세요."
 
         elif choice == "평소보다 깊은 조정인가?":
-            if ohlcv_df.empty:
-                st.info("일봉 시세 자료가 없습니다.")
-                return
-            avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in swing_syms if s in avail]
-            c1, c2 = st.columns([3, 1])
-            with c1:
-                picks = st.multiselect("종목 선택", ordered, default=[ordered[0]], max_selections=4, format_func=ko_name, key="v41_uw_syms")
-            with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="1년", key="v41_uw_win")
-            st.markdown(build_insight_underwater(ohlcv_df, picks, win), unsafe_allow_html=True)
-            st.plotly_chart(build_underwater_drawdown(ohlcv_df, picks, win), width="stretch")
-            st.markdown(_guide_html("점선(평균 낙폭)보다 한참 아래에 머물수록 이 종목에서 드문 조정 구간입니다."), unsafe_allow_html=True)
+            m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
+            zone = (float(m_df["avg_dd_1y"].median()), 0.0, float(m_df["cur_dd_1y"].min()), dd_thr, "평소보다 깊은 조정 구간") if (not m_df.empty and m_df["avg_dd_1y"].notna().any()) else None
+            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+                m_df, "avg_dd_1y", "cur_dd_1y",
+                "1년 평균 낙폭 (%)", "현재 52주 낙폭 (%)",
+                "평균 낙폭 대비 현재 조정 깊이 (3계층 입체 핀)",
+                eval_map, mode, dd_thr=dd_thr, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+            )
+            st.plotly_chart(fig, width="stretch")
+            guide_txt = "기준선 아래로 더 깊게 내려올수록 과거 평균 대비 이례적인 조정 구간입니다."
 
         elif choice == "종목끼리 너무 겹치나?":
-            if ohlcv_df.empty:
-                st.info("일봉 시세 자료가 없습니다.")
-                return
-            hm_opt = st.selectbox("대상 묶음 (가독성을 위해 최대 15종목 표시)", ["낙폭 상위 12종목"] + SECTOR_ORDER, index=0, key="v41_hm_grp")
-            if hm_opt == "낙폭 상위 12종목":
-                sw_dd = ind_df[ind_df["symbol"].isin(swing_syms) & ind_df["drawdown_52w_pct"].notna()].sort_values("drawdown_52w_pct", ascending=True) if not ind_df.empty else pd.DataFrame()
-                syms = sw_dd["symbol"].head(12).tolist() if not sw_dd.empty else swing_syms[:12]
-                label = "스윙 낙폭 상위 12종목"
-            else:
-                syms = [s for s in swing_syms if sector_of(s) == hm_opt][:15]
-                label = hm_opt
-            st.markdown(build_insight_correlation(ohlcv_df, syms), unsafe_allow_html=True)
-            fig, n_cnt = build_correlation_heatmap(ohlcv_df, syms, label)
+            hm_syms = sub_ind["symbol"].head(12).tolist()
+            fig, _ = build_tile_correlation_heatmap_v5(ohlcv_df, hm_syms, sec_opt)
             st.plotly_chart(fig, width="stretch")
-            if len([s for s in swing_syms if sector_of(s) == hm_opt]) > 15:
-                st.caption("선택한 섹터 종목이 15개를 넘어 상위 15종목만 표시했습니다.")
-            st.markdown(_guide_html("진한 붉은색일수록 같이 움직이고, 진한 초록·흰색에 가까울수록 분산 효과가 큽니다."), unsafe_allow_html=True)
+            hero_jump_syms = hm_syms[:3]
+            guide_txt = "0.70 이상 붉은 타일은 함께 출렁이는 겹침 종목이며, 옅은 초록색일수록 분산 효과가 큽니다."
 
         elif choice == "시장 대비 누가 버티나?":
-            if ohlcv_df.empty:
-                st.info("일봉 시세 자료가 없습니다.")
-                return
-            avail = sorted(set(ohlcv_df["symbol"].unique()))
-            ordered = [s for s in swing_syms if s in avail]
-            defaults = [s for s in ("MSFT", "AMZN", "AMD", "CAT", "LLY") if s in ordered] or ordered[:4]
-            c1, c2 = st.columns([3, 1])
-            with c1:
-                picks = st.multiselect("비교 종목", ordered, default=defaults, max_selections=8, format_func=ko_name, key="v41_norm_syms")
-            with c2:
-                win = st.select_slider("기간", ["1개월", "3개월", "6개월", "1년", "전체"], value="6개월", key="v41_norm_win")
-            st.markdown(build_insight_normalized(ohlcv_df, picks, win), unsafe_allow_html=True)
-            st.plotly_chart(build_normalized_performance(ohlcv_df, picks, win), width="stretch")
-            st.markdown(_guide_html("시작일을 100으로 맞췄을 때 위쪽 선이 선택 기간 동안 더 잘 버틴 종목입니다."), unsafe_allow_html=True)
+            m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
+            merged = sub_ind[["symbol", "vol_20d_ann_pct"]].merge(m_df, on="symbol", how="inner") if not m_df.empty else pd.DataFrame()
+            zone = (float(merged["vol_20d_ann_pct"].min()), float(merged["vol_20d_ann_pct"].median()), 0.0, max(5.0, float(merged["ret_60d"].max())), "저변동 · 상대 강세 구간") if (not merged.empty and merged["ret_60d"].notna().any()) else None
+            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+                merged, "vol_20d_ann_pct", "ret_60d",
+                "20일 변동성 (연환산 %)", "최근 60거래일 수익률 (%)",
+                "변동성 대비 60일 방어력 (3계층 입체 핀)",
+                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+            )
+            st.plotly_chart(fig, width="stretch")
+            guide_txt = "왼쪽 위 핀일수록 변동성은 낮으면서 최근 60거래일 동안 잘 버틴 종목입니다."
+
+        # Footer bar: 보는 법 + 3 real interactive 연구소 바로가기 pill buttons
+        jump_candidates = (active_buy_syms or hero_jump_syms or sub_ind["symbol"].tolist())[:3]
+        fc_l, fc_r = st.columns([3.0, 2.2], vertical_alignment="center")
+        with fc_l:
+            st.markdown(_guide_html(guide_txt), unsafe_allow_html=True)
+        with fc_r:
+            if jump_candidates:
+                jcols = st.columns([1.2] + [1.0] * len(jump_candidates), gap="small", vertical_alignment="center")
+                with jcols[0]:
+                    st.markdown('<div style="font-size:12px;font-weight:700;color:#554F46;text-align:right;white-space:nowrap;">연구소 바로가기</div>', unsafe_allow_html=True)
+                for idx, jsym in enumerate(jump_candidates):
+                    with jcols[idx + 1]:
+                        st.button(
+                            ko_name(jsym)[:6],
+                            key=f"v50_chart_jump_{choice}_{idx}_{jsym}",
+                            on_click=_cb_jump_to_lab,
+                            args=(jsym,),
+                            use_container_width=True,
+                        )
 
 
 def render_filings_and_table_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
     swing_syms = bundle["swing_symbols"]
     swing_set = set(swing_syms)
+    ind_df = bundle["indicators_df"]
+    mode, dd_thr, daily_cap, _, eval_map = _get_active_strategy_info(bundle)
 
-    st.markdown('<div class="sr-section-title">스윙 주요 공시 (개별 기업)</div>', unsafe_allow_html=True)
+    if "v50_ledger_sort" not in st.session_state:
+        st.session_state["v50_ledger_sort"] = "낙폭 깊은 순"
+    if "v50_ledger_only" not in st.session_state:
+        st.session_state["v50_ledger_only"] = False
+    if "v50_ledger_all" not in st.session_state:
+        st.session_state["v50_ledger_all"] = False
+    sort_mode = st.session_state["v50_ledger_sort"]
+    only_action = bool(st.session_state["v50_ledger_only"])
+    show_all = bool(st.session_state["v50_ledger_all"])
+
+    with st.container():
+        st.markdown('<span class="sr-v50-card-marker"></span>', unsafe_allow_html=True)
+        # Single-row toolbar: 4 sort pill buttons + compact search + 매수·이상만 toggle pill
+        tb1, tb2, tb3 = st.columns([3.6, 1.8, 1.1], vertical_alignment="center")
+        with tb1:
+            s_opts = ["낙폭 깊은 순", "변동성 낮은 순", "일간 반등 순", "거래량 활발 순"]
+            scols = st.columns(4, gap="small")
+            for idx, slbl in enumerate(s_opts):
+                with scols[idx]:
+                    st.button(
+                        slbl, key=f"v50_lsort_{idx}",
+                        type="primary" if sort_mode == slbl else "secondary",
+                        on_click=_cb_set_ledger_sort, args=(slbl,),
+                        use_container_width=True,
+                    )
+        with tb2:
+            q = st.text_input("종목명·티커 검색", value="", placeholder="종목명·티커 검색", label_visibility="collapsed", key="v50_ledger_q").strip().lower()
+        with tb3:
+            st.button(
+                "● 매수·이상만" if only_action else "○ 매수·이상만",
+                key="v50_ledger_only_btn",
+                type="primary" if only_action else "secondary",
+                on_click=_cb_toggle_ledger_only,
+                use_container_width=True,
+            )
+
+        if ind_df is None or ind_df.empty:
+            st.info("표시할 지표 자료가 없습니다.")
+        else:
+            df = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(swing_set)].copy()
+            df["symbol"] = df["symbol"].astype(str).str.strip().str.upper()
+            df["_code"] = df["symbol"].map(lambda s: str((eval_map.get(s) or {}).get("decision") or "SKIP").upper())
+            df["_dd"] = pd.to_numeric(df.get("drawdown_52w_pct"), errors="coerce")
+            df["_vol"] = pd.to_numeric(df.get("vol_20d_ann_pct"), errors="coerce")
+            df["_ret1d"] = pd.to_numeric(df.get("ret_1d_pct") if "ret_1d_pct" in df.columns else df.get("daily_return_pct"), errors="coerce")
+            df["_vr"] = pd.to_numeric(df.get("vol_ratio_20d"), errors="coerce")
+            df["_warn"] = df["_dd"].isna() | df["_vol"].isna()
+
+            if q:
+                df = df[df.apply(lambda r: q in r["symbol"].lower() or q in ko_name(r["symbol"]).lower() or q in sector_of(r["symbol"]).lower(), axis=1)]
+            if only_action:
+                df = df[(df["_code"] == "PLAN_BUY") | df["_warn"]]
+
+            if sort_mode == "변동성 낮은 순":
+                df = df.sort_values("_vol", ascending=True, na_position="last")
+            elif sort_mode == "일간 반등 순":
+                df = df.sort_values("_ret1d", ascending=False, na_position="last")
+            elif sort_mode == "거래량 활발 순":
+                df = df.sort_values("_vr", ascending=False, na_position="last")
+            else:
+                df = df.sort_values("_dd", ascending=True, na_position="last")
+
+            total_cnt = len(df)
+            shown_df = df if show_all else df.head(25)
+
+            st.markdown(
+                '<div class="sr-ledger-thead">'
+                '<div>종목</div><div class="c">판정</div><div class="r">현재가</div>'
+                '<div class="r">일간</div><div class="r">52주 낙폭</div><div class="r">20일 변동성</div>'
+                '<div class="r">거래량</div><div class="c"></div></div>',
+                unsafe_allow_html=True,
+            )
+
+            if shown_df.empty:
+                st.caption("조건에 맞는 종목이 없습니다.")
+            else:
+                for _, row in shown_df.iterrows():
+                    sym = row["symbol"]
+                    code = row["_code"]
+                    v_lbl, v_fg, v_bg = _verdict_badge_style(code)
+                    px = format_price(row.get("close"), currency, usd_krw)
+                    r1d = _num(row["_ret1d"])
+                    if r1d is None:
+                        r1d_html = '<span style="color:#6B655B;">-</span>'
+                    elif r1d >= 0:
+                        r1d_html = f'<span style="color:#23533A;">▲ +{r1d:.2f}%</span>'
+                    else:
+                        r1d_html = f'<span style="color:#9E3E2E;">▼ {r1d:.2f}%</span>'
+
+                    dd = _num(row["_dd"])
+                    dd_txt = f"{dd:.1f}%" if dd is not None else "-"
+                    dd_w = min(100.0, max(0.0, abs(dd) / 65.0 * 100.0)) if dd is not None else 0.0
+                    vol_v = _num(row["_vol"])
+                    vol_txt = f"{vol_v:.1f}%" if vol_v is not None else "-"
+                    vr_v = _num(row["_vr"])
+                    vr_txt = f"{vr_v:.2f}배" if vr_v is not None else "-"
+                    warn_dot = '<span class="sr-ledger-warn" title="일부 지표 누락"></span>' if bool(row["_warn"]) else ""
+                    row_cls = "sr-ledger-row sr-ledger-row-buy" if code == "PLAN_BUY" else "sr-ledger-row"
+
+                    rc1, rc2 = st.columns([8.65, 0.85], vertical_alignment="center")
+                    with rc1:
+                        st.markdown(
+                            f'<div class="{row_cls}">'
+                            f'<div title="{html.escape(sym)}"><div class="sr-ledger-name">{html.escape(ko_name(sym))}{warn_dot}</div><div class="sr-ledger-sec">{html.escape(sector_of(sym))}</div></div>'
+                            f'<div class="sr-ledger-ctr"><span class="sr-ledger-pill" style="color:{v_fg};background:{v_bg};">{html.escape(v_lbl)}</span></div>'
+                            f'<div class="sr-ledger-num">{html.escape(px)}</div>'
+                            f'<div class="sr-ledger-num">{r1d_html}</div>'
+                            f'<div class="sr-ledger-num" style="color:#9E3E2E;">{html.escape(dd_txt)}<div class="sr-ledger-dd-bar"><div class="sr-ledger-dd-fill" style="width:{dd_w:.1f}%;"></div></div></div>'
+                            f'<div class="sr-ledger-num">{html.escape(vol_txt)}</div>'
+                            f'<div class="sr-ledger-num">{html.escape(vr_txt)}</div>'
+                            f'</div>',
+                            unsafe_allow_html=True,
+                        )
+                    with rc2:
+                        st.button(
+                            "연구소",
+                            key=f"v50_lab_go_{sym}",
+                            on_click=_cb_jump_to_lab,
+                            args=(sym,),
+                            use_container_width=True,
+                        )
+
+            st.caption(f"활성 전략: {mode} ({_fmt_dd_thresh(dd_thr)} · 일일 상한 {daily_cap}건) · 표시 중 {len(shown_df)} / {total_cnt}종목 · 종목명 위 호버 시 영문 티커 표시")
+            if total_cnt > 25:
+                st.button(
+                    f"상위 25개만 보기 ▲" if show_all else f"전체 보기 ({total_cnt}종목) ▼",
+                    key="v50_ledger_all_btn",
+                    on_click=_cb_toggle_ledger_all,
+                )
+
+    st.markdown('<div class="sr-section-title" style="margin-top:18px;">스윙 주요 공시 (개별 기업)</div>', unsafe_allow_html=True)
     filings_df = bundle["filings_df"]
     umbrella_map = bundle["umbrella_map"]
     if filings_df is None or filings_df.empty:
         st.info("표시할 공시 자료가 없습니다.")
     else:
-        df = filings_df.copy()
-        df["symbol"] = df["symbol"].astype(str).str.strip().str.upper() if "symbol" in df.columns else ""
-        df = df[df["symbol"].isin(swing_set)].copy()
-        df["entity_type"] = df["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in df.columns else ""
-        is_umb = df.apply(lambda r: umbrella_map[r["symbol"]] if r["symbol"] in umbrella_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
-        op_df = df[~is_umb].copy()
-        umb_df = df[is_umb].copy()
+        fdf = filings_df.copy()
+        fdf["symbol"] = fdf["symbol"].astype(str).str.strip().str.upper() if "symbol" in fdf.columns else ""
+        fdf = fdf[fdf["symbol"].isin(swing_set)].copy()
+        fdf["entity_type"] = fdf["entity_type"].astype(str).str.strip().str.lower() if "entity_type" in fdf.columns else ""
+        is_umb = fdf.apply(lambda r: umbrella_map[r["symbol"]] if r["symbol"] in umbrella_map else (r["entity_type"] in {"etf", "umbrella_trust"}), axis=1)
+        op_df = fdf[~is_umb].copy()
+        umb_df = fdf[is_umb].copy()
         if not op_df.empty and "filing_date" in op_df.columns:
             op_df = op_df.sort_values(["filing_date", "symbol"], ascending=[False, True], na_position="last")
         st.markdown(build_filings_table_html(op_df.head(40)), unsafe_allow_html=True)
         if not umb_df.empty:
             cnts = umb_df.groupby("symbol").size().sort_index()
             st.caption("스윙 ETF 공시 요약: 총 " + str(len(umb_df)) + "건 (" + ", ".join(f"{ko_name(s)} {c}건" for s, c in cnts.head(10).items()) + ")")
-
-    st.markdown('<div class="sr-section-title">스윙 전체 지표표 (민식이의 100)</div>', unsafe_allow_html=True)
-    ind_df = bundle["indicators_df"]
-    if ind_df.empty:
-        st.info("지표 자료가 없습니다.")
-    else:
-        base_sw = ind_df[ind_df["symbol"].isin(swing_set)].copy()
-        if "table_sector_filter" not in st.session_state:
-            st.session_state["table_sector_filter"] = None
-        active_sec = st.session_state["table_sector_filter"]
-        if active_sec not in SECTOR_ORDER:
-            active_sec = None
-            st.session_state["table_sector_filter"] = None
-
-        # 3) 9개 섹터 필터 카드 (3x3 벤토 그리드) — 단일 클릭형 투명 오버레이 카드
-        for row_start in range(0, len(SECTOR_ORDER), 3):
-            sec_row = SECTOR_ORDER[row_start:row_start + 3]
-            g_cols = st.columns(3, gap="small")
-            for ci, sec_name in enumerate(sec_row):
-                sec_sub = base_sw[base_sw["symbol"].map(sector_of) == sec_name]
-                cnt = len(sec_sub)
-                valid_dd = sec_sub["drawdown_52w_pct"].dropna() if "drawdown_52w_pct" in sec_sub.columns else pd.Series(dtype=float)
-                avg_dd = float(valid_dd.mean()) if not valid_dd.empty else None
-                with g_cols[ci]:
-                    render_overlay_card_button(
-                        build_sector_card_html(sec_name, cnt, avg_dd, is_active=(active_sec == sec_name)),
-                        btn_key=f"v452_sec_{row_start + ci}",
-                        kind="sector",
-                        on_click=_cb_toggle_sector,
-                        args=(sec_name,),
-                    )
-
-        c2, c3 = st.columns([3.0, 1.8], vertical_alignment="bottom")
-        with c2:
-            q = st.text_input("종목 검색", value="", placeholder="한글명 또는 티커", key="v41_full_q").strip().lower()
-        with c3:
-            sort_by = st.selectbox("정렬", ["52주 낙폭 순", "20일 변동성 순", "일간 수익률 순", "종목명 순"], index=0, key="v41_full_sort")
-
-        sub = base_sw.copy()
-        if active_sec:
-            sub = sub[sub["symbol"].map(sector_of) == active_sec]
-        if q:
-            sub = sub[sub["symbol"].map(lambda s: q in ko_name(s).lower() or q in str(s).lower())]
-
-        if active_sec:
-            st.markdown(
-                f'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 8px 0;">'
-                f'<span class="sr-pill" style="color:#2C6E49;background:#EAF2ED;">필터 적용 중: {html.escape(active_sec)} ({len(sub)}종목)</span>'
-                f'<span style="font-size:12.5px;color:{TEXT_MUTED};">같은 카드를 다시 누르면 전체 100종목으로 돌아갑니다.</span>'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
-
-        st.markdown(build_full_indicators_table_html(sub, currency, usd_krw, sort_by), unsafe_allow_html=True)
-        st.caption(f"표시 중: {len(sub)} / {len(swing_syms)}종목 · 종목명 위에 마우스를 올리면 영문 티커가 표시됩니다.")
-
 
 def render_quiet_core_expander(bundle: dict[str, Any], currency: str) -> None:
     """장기 코어(11종목)를 메인 내비게이션과 분리해 페이지 맨 아래 조용한 접이식 영역에 격리합니다."""
