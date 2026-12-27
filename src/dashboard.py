@@ -340,7 +340,12 @@ LOOKBACK_DAYS = {
 CUSTOM_CSS = f"""
 <style>
 .stApp {{ background: linear-gradient(180deg, {BG_CANVAS_TOP} 0%, {BG_CANVAS_BOT} 100%); color: {INK_CHARCOAL}; }}
-.block-container {{ padding-top: 3.8rem; padding-bottom: 2.8rem; max-width: 1240px; }}
+header[data-testid="stHeader"],
+[data-testid="stToolbar"] {{
+  background: transparent !important;
+  box-shadow: none !important;
+}}
+.block-container {{ padding-top: 1.2rem !important; padding-bottom: 2.6rem !important; max-width: 1240px; box-sizing: border-box; }}
 .sr-brand-title {{ font-size: 1.66rem; font-weight: 800; color: {INK_CHARCOAL}; letter-spacing: -0.02em; line-height: 1.15; margin: 0; font-family: Georgia, "Noto Serif KR", serif; }}
 .sr-brand-meta {{ font-size: 0.84rem; color: {TEXT_MUTED}; font-weight: 500; margin-top: 4px; font-variant-numeric: tabular-nums; }}
 .sr-bento {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05); padding: 18px 22px; margin-bottom: 14px; }}
@@ -749,6 +754,9 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   background: #FFFDF9 !important;
   border: 1px solid #E2D9C9 !important;
   border-radius: 16px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   padding: 18px 24px 16px 24px !important;
   box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05), inset 0 -3px 0 #2C6E49, inset 0 -5px 0 #A67C52 !important;
   margin: 0 0 12px 0 !important;
@@ -760,9 +768,9 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   gap: 16px;
 }}
 .sr-radar-badge-v491 {{
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
   background: linear-gradient(145deg, #327A52 0%, #245B3C 100%);
   display: inline-flex;
   align-items: center;
@@ -849,6 +857,9 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   background: #F1EBE0 !important;
   border: 1px solid #DFD7C8 !important;
   border-radius: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   padding: 6px 8px !important;
   box-shadow: inset 0 1px 2px rgba(31, 36, 33, 0.03) !important;
   margin: 0 0 16px 0 !important;
@@ -1665,7 +1676,7 @@ def build_status_strip(bundle: dict[str, Any]) -> str:
 
 
 
-RADAR_SVG_ICON = '<svg width="30" height="30" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#FFFFFF" stroke-width="1.7" opacity="0.48"/><circle cx="14" cy="14" r="6.8" stroke="#FFFFFF" stroke-width="1.7" opacity="0.78"/><circle cx="14" cy="14" r="2.1" fill="#FFFFFF"/><path d="M14 14L21.4 7.4" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><circle cx="19.6" cy="9.0" r="1.9" fill="#FFFFFF"/></svg>'
+RADAR_SVG_ICON = '<svg width="33" height="33" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#FFFFFF" stroke-width="1.7" opacity="0.48"/><circle cx="14" cy="14" r="6.8" stroke="#FFFFFF" stroke-width="1.7" opacity="0.78"/><circle cx="14" cy="14" r="2.1" fill="#FFFFFF"/><path d="M14 14L21.4 7.4" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><circle cx="19.6" cy="9.0" r="1.9" fill="#FFFFFF"/></svg>'
 
 
 def count_collected_swing(bundle: dict[str, Any]) -> int:
