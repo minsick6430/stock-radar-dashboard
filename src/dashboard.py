@@ -782,7 +782,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   min-width: 0 !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
-  padding: 16px 20px 16px 20px !important;
+  padding: 20px 20px 24px 20px !important;
   box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05), inset 0 -3px 0 #2C6E49, inset 0 -5px 0 #A67C52 !important;
   margin: 0 0 12px 0 !important;
   gap: 0 !important;
@@ -807,6 +807,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   display: flex;
   align-items: center;
   gap: 16px;
+  padding: 2px 0 14px 0;
 }}
 .sr-radar-badge-v491 {{
   width: 60px;
@@ -843,6 +844,9 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   align-items: center;
   gap: 8px;
   margin-top: 7px;
+  margin-bottom: 0;
+  padding-bottom: 2px;
+  line-height: 1.4;
   font-size: 0.84rem;
   color: #554F46;
   font-weight: 500;
