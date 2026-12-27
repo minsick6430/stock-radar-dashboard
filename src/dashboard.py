@@ -3562,16 +3562,85 @@ def build_pillar_cards_html(
     shares = _num(res.get("sharesOutstanding"))
     shares_txt = f"{shares / 1e9:.2f}B주" if (shares is not None and shares >= 1e9) else (f"{shares / 1e6:.1f}M주" if shares is not None else "집계 없음")
 
+    p2_extra_bars: list[str] = []
     roe = _num(res.get("returnOnEquity") if res.get("returnOnEquity") is not None else res.get("roe"))
+    roe_pct: float | None = None
+    if roe is not None:
+        roe_pct = roe * 100.0 if abs(roe) <= 3.0 else roe
+        if roe_pct >= 20.0:
+            re_lbl, re_fg, re_bg, re_fill = "우수", "#23533A", "#E6F1EA", "#2C6E49"
+        elif roe_pct >= 10.0:
+            re_lbl, re_fg, re_bg, re_fill = "양호", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        else:
+            re_lbl, re_fg, re_bg, re_fill = "보통", "#5F5B53", "#EFE9DE", "#9FA6A1"
+        re_w = min(100.0, max(4.0, roe_pct / 40.0 * 100.0)) if roe_pct > 0 else 0.0
+        p2_extra_bars.append(
+            f'<div class="sr-hbar-group">'
+            f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">ROE (자기자본이익률)</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{roe_pct:.1f}%</span>{_pill(re_lbl, re_fg, re_bg)}</span></div>'
+            f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{re_w:.1f}%;background:{re_fill};"></div></div>'
+            f'<div class="sr-hbar-sub">내 돈으로 낸 수익률 · 높을수록 효율적</div>'
+            f'</div>'
+        )
+
+    roa = _num(res.get("returnOnAssets") if res.get("returnOnAssets") is not None else res.get("roa"))
+    roa_pct: float | None = None
+    if roa is not None:
+        roa_pct = roa * 100.0 if abs(roa) <= 3.0 else roa
+        if roa_pct >= 10.0:
+            ra_lbl, ra_fg, ra_bg, ra_fill = "우수", "#23533A", "#E6F1EA", "#2C6E49"
+        elif roa_pct >= 4.0:
+            ra_lbl, ra_fg, ra_bg, ra_fill = "양호", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        else:
+            ra_lbl, ra_fg, ra_bg, ra_fill = "보통", "#5F5B53", "#EFE9DE", "#9FA6A1"
+        ra_w = min(100.0, max(4.0, roa_pct / 20.0 * 100.0)) if roa_pct > 0 else 0.0
+        p2_extra_bars.append(
+            f'<div class="sr-hbar-group">'
+            f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">ROA (총자산이익률)</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{roa_pct:.1f}%</span>{_pill(ra_lbl, ra_fg, ra_bg)}</span></div>'
+            f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{ra_w:.1f}%;background:{ra_fill};"></div></div>'
+            f'<div class="sr-hbar-sub">총자산 대비 이익 창출 힘</div>'
+            f'</div>'
+        )
+
+    if fcf_yield is not None:
+        if fcf_yield >= 5.0:
+            fy_lbl, fy_fg, fy_bg, fy_fill = "탄탄", "#23533A", "#E6F1EA", "#2C6E49"
+        elif fcf_yield >= 2.0:
+            fy_lbl, fy_fg, fy_bg, fy_fill = "무난", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        else:
+            fy_lbl, fy_fg, fy_bg, fy_fill = "낮음", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        fy_w = min(100.0, max(4.0, fcf_yield / 10.0 * 100.0)) if fcf_yield > 0 else 0.0
+        p2_extra_bars.append(
+            f'<div class="sr-hbar-group">'
+            f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">FCF 수익률</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{fcf_yield:.1f}%</span>{_pill(fy_lbl, fy_fg, fy_bg)}</span></div>'
+            f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{fy_w:.1f}%;background:{fy_fill};"></div></div>'
+            f'</div>'
+        )
+
+    good_signals = 0
+    if rev_g is not None and rev_g > 0:
+        good_signals += 1
+    if op_m is not None and op_m >= 0.15:
+        good_signals += 1
+    if cr is not None and cr >= 1.2:
+        good_signals += 1
+    if dte is not None and dte <= 100.0:
+        good_signals += 1
+    if fcf_yield is not None and fcf_yield >= 3.0:
+        good_signals += 1
+    if good_signals >= 4:
+        p2_takeaway = "기초 체력 진단: 성장성·수익성·재무 여력이 전반적으로 탄탄한 편입니다."
+    elif good_signals >= 2:
+        p2_takeaway = "기초 체력 진단: 핵심 지표는 무난하나 부채·현금흐름 세부 수치를 함께 점검하세요."
+    else:
+        p2_takeaway = "기초 체력 진단: 수익성 또는 재무 여력이 약한 구간이 있어 보수적 확인이 필요합니다."
+
     p2_chips = [
         f'<span class="sr-pill-chip">FCF {html.escape(_fmt_krw_usd_compact(fcf, currency, usd_krw))} ({_fmt_pct(fcf_yield)})</span>',
         f'<span class="sr-pill-chip">발행주식수 {html.escape(shares_txt)}</span>',
     ]
-    if roe is not None:
-        roe_pct = roe * 100.0 if abs(roe) <= 3.0 else roe
-        p2_chips.append(
-            f'<span class="sr-pill-chip" title="자기자본이익률 — 내 돈으로 낸 수익률 · 높을수록 효율적">ROE {roe_pct:.1f}%</span>'
-        )
     if _has_dividend(res, today_date=today_date):
         div_y = _num(res.get("dividendYield"))
         ex_lbl, ex_kind = _d_day_label(res.get("exDividendDate"), prefix="배당락일", today_date=today_date)
@@ -3604,8 +3673,11 @@ def build_pillar_cards_html(
         f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{de_w:.1f}%;background:{de_fill};"></div></div>'
         f'<div class="sr-hbar-sub">낮을수록 안정적</div>'
         f'</div>'
-        f'<div class="sr-lab-pillar-foot"><div class="sr-chip-row">{"".join(p2_chips)}</div></div>'
-        f'</div>'
+        f'{"".join(p2_extra_bars)}'
+        f'<div class="sr-lab-pillar-foot">'
+        f'<div class="sr-takeaway-box">{html.escape(p2_takeaway)}</div>'
+        f'<div class="sr-chip-row">{"".join(p2_chips)}</div>'
+        f'</div></div>'
     )
 
     # ---- Card 3: 3. 가격 · 시장 기대치 (D12: 90일 제거, 텍스트 전용 밸류에이션) ----
