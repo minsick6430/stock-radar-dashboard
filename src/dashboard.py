@@ -555,26 +555,26 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 .sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; align-items: stretch; }}
 .sr-lab-pillar {{ display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 15px 17px !important; }}
 .sr-lab-pillar-foot {{ margin-top: auto; padding-top: 6px; }}
-.sr-lab-badge {{ display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }}
+.sr-lab-badge {{ display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }}
 .sr-kpi-grid-2x2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }}
 .sr-kpi-tile {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 8px 10px; }}
-.sr-kpi-tile-lbl {{ font-size: 11.5px; color: {TEXT_MUTED}; font-weight: 600; margin-bottom: 3px; }}
+.sr-kpi-tile-lbl {{ font-size: 12.5px; color: #554F46; font-weight: 600; margin-bottom: 3px; }}
 .sr-kpi-tile-val {{ font-size: 15px; font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; line-height: 1.25; }}
 .sr-hbar-group {{ margin: 0 0 8px 0; }}
-.sr-hbar-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }}
+.sr-hbar-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; }}
 .sr-hbar-lbl {{ font-weight: 600; color: {INK_CHARCOAL}; }}
 .sr-hbar-val {{ font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-.sr-hbar-sub {{ font-size: 11px; color: {TEXT_MUTED}; margin-top: 3px; }}
+.sr-hbar-sub {{ font-size: 12.5px; color: #554F46; margin-top: 3px; line-height: 1.35; }}
 .sr-hbar-track {{ height: 9px; border-radius: 999px; background: #EFE9DE; overflow: hidden; position: relative; }}
 .sr-hbar-fill {{ height: 100%; border-radius: 999px; }}
-.sr-vol-scale {{ display: flex; justify-content: space-between; font-size: 10.5px; color: {TEXT_MUTED}; margin-top: 3px; }}
-.sr-takeaway-box {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 7px 10px; font-size: 12px; color: {INK_CHARCOAL}; line-height: 1.4; margin-bottom: 8px; }}
+.sr-vol-scale {{ display: flex; justify-content: space-between; font-size: 11.5px; color: #5A544B; margin-top: 3px; }}
+.sr-takeaway-box {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 8px 11px; font-size: 13px; color: {INK_CHARCOAL}; line-height: 1.42; margin-bottom: 8px; }}
 .sr-chip-row {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
-.sr-pill-chip {{ display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #FAF7F1; border: 1px solid #E2D9C9; color: {INK_CHARCOAL}; white-space: nowrap; }}
+.sr-pill-chip {{ display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #FAF7F1; border: 1px solid #E2D9C9; color: {INK_CHARCOAL}; white-space: nowrap; }}
 .sr-mini-split {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }}
 .sr-mini-stat {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 8px 10px; }}
-.sr-mini-stat-k {{ font-size: 11px; color: {TEXT_MUTED}; font-weight: 600; margin-bottom: 2px; }}
-.sr-mini-stat-v {{ font-size: 12.5px; color: {INK_CHARCOAL}; font-weight: 700; font-variant-numeric: tabular-nums; }}
+.sr-mini-stat-k {{ font-size: 12px; color: #554F46; font-weight: 600; margin-bottom: 2px; }}
+.sr-mini-stat-v {{ font-size: 13.5px; color: {INK_CHARCOAL}; font-weight: 700; font-variant-numeric: tabular-nums; }}
 .sr-rsi-track {{ position: relative; height: 10px; border-radius: 999px; overflow: visible; display: flex; margin: 5px 0 3px 0; }}
 .sr-rsi-seg-lo {{ width: 30%; background: #D7E8DF; border-radius: 999px 0 0 999px; }}
 .sr-rsi-seg-mid {{ width: 40%; background: #E9E2D4; }}
@@ -582,19 +582,19 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 .sr-rsi-dot {{ position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #1F2421; border: 2px solid #FFFDF9; transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0,0,0,0.22); }}
 .sr-ma-chips {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px 0; }}
 .sr-ma-chip {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 4px; text-align: center; }}
-.sr-ma-chip-k {{ font-size: 10.5px; color: {TEXT_MUTED}; font-weight: 600; }}
-.sr-ma-chip-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
+.sr-ma-chip-k {{ font-size: 11.5px; color: #554F46; font-weight: 600; }}
+.sr-ma-chip-v {{ font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
 .sr-surp-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 4px 0 8px 0; }}
 .sr-surp-chip {{ border-radius: 8px; padding: 6px 6px; text-align: center; border: 1px solid #EAE2D5; background: #FAF7F1; }}
-.sr-surp-k {{ font-size: 10px; color: {TEXT_MUTED}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.sr-surp-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
+.sr-surp-k {{ font-size: 11px; color: #554F46; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.sr-surp-v {{ font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
 .sr-mini-news {{ display: flex; flex-direction: column; gap: 5px; margin: 0 0 8px 0; }}
 .sr-mini-news-row {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #FAF7F1; border: 1px solid #EAE2D5; }}
-.sr-mini-news-t {{ font-size: 11.5px; color: {INK_CHARCOAL}; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }}
-.sr-mini-news-a {{ font-size: 11px; font-weight: 700; color: #2C6E49; text-decoration: none; white-space: nowrap; flex-shrink: 0; }}
+.sr-mini-news-t {{ font-size: 12.5px; color: {INK_CHARCOAL}; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }}
+.sr-mini-news-a {{ font-size: 12px; font-weight: 700; color: #2C6E49; text-decoration: none; white-space: nowrap; flex-shrink: 0; }}
 .sr-mini-news-a:hover {{ text-decoration: underline; }}
 .sr-trend-3 {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px 0; }}
-.sr-trend-cell {{ display: flex; align-items: center; justify-content: center; gap: 5px; background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 6px; font-size: 11.5px; font-weight: 600; color: {INK_CHARCOAL}; white-space: nowrap; }}
+.sr-trend-cell {{ display: flex; align-items: center; justify-content: center; gap: 5px; background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 6px; font-size: 12.5px; font-weight: 600; color: {INK_CHARCOAL}; white-space: nowrap; }}
 .sr-trend-dot {{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }}
 .sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
 .sr-lab-kv {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; font-size: 13.5px; }}
@@ -730,6 +730,162 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .
 .sr-sector-dd {{ font-size: 14px; font-weight: 800; color: #1F2421; white-space: nowrap; }}
 .sr-partial-note {{ background: #F8F3E6; border: 1px solid #E6D8B8; border-radius: 10px; padding: 8px 14px; margin: -4px 0 12px 0; font-size: 13.5px; color: #6C5530; line-height: 1.45; }}
 @media (max-width: 860px) {{ .sr-badge-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .sr-mini-grid {{ grid-template-columns: 1fr; }} .sr-preset-grid {{ grid-template-columns: 1fr; }} .sr-sector-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+
+/* v4.9.1 Editorial Masthead Card, Segmented Currency Toggle & Unified Tab Tray */
+.sr-masthead-card-marker, .sr-nav-tray-marker, .sr-cur-seg-marker {{ display: none !important; }}
+div[data-testid="stElementContainer"]:has(.sr-masthead-card-marker),
+div[data-testid="element-container"]:has(.sr-masthead-card-marker),
+div[data-testid="stElementContainer"]:has(.sr-nav-tray-marker),
+div[data-testid="element-container"]:has(.sr-nav-tray-marker),
+div[data-testid="stElementContainer"]:has(.sr-cur-seg-marker),
+div[data-testid="element-container"]:has(.sr-cur-seg-marker) {{
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-masthead-card-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-masthead-card-marker) {{
+  background: #FFFDF9 !important;
+  border: 1px solid #E2D9C9 !important;
+  border-radius: 16px !important;
+  padding: 18px 24px 16px 24px !important;
+  box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05), inset 0 -3px 0 #2C6E49, inset 0 -5px 0 #A67C52 !important;
+  margin: 0 0 12px 0 !important;
+  gap: 0 !important;
+}}
+.sr-masthead-v491 {{
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}}
+.sr-radar-badge-v491 {{
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #327A52 0%, #245B3C 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(44, 110, 73, 0.22);
+}}
+.sr-masthead-text {{ min-width: 0; }}
+.sr-eyebrow-v491 {{
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9A7148;
+  margin-bottom: 2px;
+}}
+.sr-brand-title-v491 {{
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #1F2421;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  margin: 0;
+  font-family: Georgia, "Noto Serif KR", serif;
+}}
+.sr-meta-line-v491 {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 0.84rem;
+  color: #554F46;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}}
+.sr-meta-dot-text {{ color: #554F46; font-weight: 500; }}
+
+/* Segmented KRW | USD Pill Container */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) {{
+  background: #F4EFE6 !important;
+  border: 1px solid #DFD7C8 !important;
+  border-radius: 11px !important;
+  padding: 4px !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker) div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) div[data-testid="stHorizontalBlock"] {{
+  gap: 4px !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker) button,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) button {{
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  padding: 0 10px !important;
+  border: none !important;
+  box-shadow: none !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker) button[kind="secondary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) button[kind="secondary"] {{
+  background: transparent !important;
+  color: #5A544B !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker) button[kind="secondary"]:hover,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) button[kind="secondary"]:hover {{
+  background: rgba(255, 253, 249, 0.7) !important;
+  color: #1F2421 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-cur-seg-marker) button[kind="primary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-cur-seg-marker) button[kind="primary"] {{
+  background: #2C6E49 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 4px rgba(44, 110, 73, 0.28) !important;
+}}
+
+/* Unified Sand-Ivory Navigation Tab Tray */
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) {{
+  background: #F1EBE0 !important;
+  border: 1px solid #DFD7C8 !important;
+  border-radius: 14px !important;
+  padding: 6px 8px !important;
+  box-shadow: inset 0 1px 2px rgba(31, 36, 33, 0.03) !important;
+  margin: 0 0 16px 0 !important;
+  gap: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) div[data-testid="stHorizontalBlock"] {{
+  gap: 6px !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) button,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) button {{
+  min-height: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) button[kind="secondary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) button[kind="secondary"] {{
+  background: transparent !important;
+  color: #3D3831 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) button[kind="secondary"]:hover,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) button[kind="secondary"]:hover {{
+  background: rgba(255, 253, 249, 0.72) !important;
+  color: #1F2421 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) button[kind="primary"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) button[kind="primary"] {{
+  background: #2C6E49 !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(44, 110, 73, 0.28) !important;
+}}
 </style>
 """
 
@@ -1509,7 +1665,7 @@ def build_status_strip(bundle: dict[str, Any]) -> str:
 
 
 
-RADAR_SVG_ICON = '<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#2C6E49" stroke-width="1.8" opacity="0.35"/><circle cx="14" cy="14" r="6.8" stroke="#2C6E49" stroke-width="1.8" opacity="0.62"/><circle cx="14" cy="14" r="2.2" fill="#2C6E49"/><path d="M14 14L21.5 7.5" stroke="#2C6E49" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="9.2" r="1.8" fill="#A67C52"/></svg>'
+RADAR_SVG_ICON = '<svg width="30" height="30" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#FFFFFF" stroke-width="1.7" opacity="0.48"/><circle cx="14" cy="14" r="6.8" stroke="#FFFFFF" stroke-width="1.7" opacity="0.78"/><circle cx="14" cy="14" r="2.1" fill="#FFFFFF"/><path d="M14 14L21.4 7.4" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><circle cx="19.6" cy="9.0" r="1.9" fill="#FFFFFF"/></svg>'
 
 
 def count_collected_swing(bundle: dict[str, Any]) -> int:
@@ -1522,15 +1678,18 @@ def count_collected_swing(bundle: dict[str, Any]) -> int:
 
 
 def build_masthead_html(bundle: dict[str, Any], subtitle: str = "") -> str:
-    """에디토리얼 마스트헤드: 인라인 SVG 레이더 아이콘 + EYEBROW + 상태/신선도 알약 배지."""
-    pills = build_status_pills_html(bundle)
-    eyebrow = html.escape(subtitle or "EDITORIAL RESEARCH")
+    """에디토리얼 마스트헤드: 딥 포레스트 모노그램 + EYEBROW + 상태 알약 1개 + 메타 텍스트."""
+    meta_line = build_status_pills_html(bundle)
+    eyebrow = html.escape(subtitle or "MINSIK 100 · SWING RESEARCH")
     return (
-        f'<div class="sr-masthead-row">'
-        f'<span class="sr-radar-icon">{RADAR_SVG_ICON}</span>'
-        f'<div><div class="sr-eyebrow">{eyebrow}</div><div class="sr-brand-title">Stock Radar</div></div>'
+        f'<div class="sr-masthead-v491">'
+        f'<span class="sr-radar-badge-v491">{RADAR_SVG_ICON}</span>'
+        f'<div class="sr-masthead-text">'
+        f'<div class="sr-eyebrow-v491">{eyebrow}</div>'
+        f'<div class="sr-brand-title-v491">Stock Radar</div>'
+        f'{meta_line}'
         f'</div>'
-        f'{pills}'
+        f'</div>'
     )
 
 
@@ -1542,7 +1701,8 @@ def build_status_pills_html(bundle: dict[str, Any]) -> str:
     status_raw = str(last_run.get("overall_status") or "OK").upper()
     status_ko = STATUS_KO.get(status_raw, "정상")
     s_cls = "sr-meta-pill sr-meta-pill-ok" if status_raw == "OK" else ("sr-meta-pill sr-meta-pill-err" if status_raw == "FAILED" else "sr-meta-pill sr-meta-pill-warn")
-    pills = [f'<span class="{s_cls}"><span class="sr-status-dot"></span>{html.escape(status_ko)}</span>']
+    status_pill = f'<span class="{s_cls}"><span class="sr-status-dot"></span>{html.escape(status_ko)}</span>'
+    meta_parts: list[str] = []
 
     as_of = str(meta.get("as_of_date") or "").strip()
     if not as_of and not ohlcv_df.empty and "date" in ohlcv_df.columns:
@@ -1550,7 +1710,7 @@ def build_status_pills_html(bundle: dict[str, Any]) -> str:
         if pd.notna(max_dt):
             as_of = max_dt.strftime("%Y-%m-%d")
     if as_of:
-        pills.append(f'<span class="sr-meta-pill">기준일 {html.escape(as_of)}</span>')
+        meta_parts.append(f"기준일 {as_of}")
 
     updated = str(meta.get("generated_at_kst") or "").strip()
     if not updated and last_run.get("finished_at_utc"):
@@ -1563,27 +1723,28 @@ def build_status_pills_html(bundle: dict[str, Any]) -> str:
         except ValueError:
             updated = ""
     if updated:
-        # Show compact HH:MM KST when date is already present
         parts = updated.split()
         upd_short = f"{parts[1]} {parts[2]}" if len(parts) >= 3 and "KST" in parts[2] else updated
-        pills.append(f'<span class="sr-meta-pill">갱신 {html.escape(upd_short)}</span>')
+        meta_parts.append(f"갱신 {upd_short}")
 
-    usd_krw = bundle.get("usd_krw")
-    if usd_krw:
-        pills.append(f'<span class="sr-meta-pill">1달러 = {usd_krw:,.0f}원</span>')
+    usd_krw = _num(bundle.get("usd_krw"))
+    if usd_krw is not None and usd_krw > 0:
+        meta_parts.append(f"1달러 = {usd_krw:,.0f}원")
+
+    sw_total = len(bundle.get("swing_symbols") or [])
+    sw_got = count_collected_swing(bundle)
+    sw_txt = f"스윙 {sw_total}종목" if (sw_total > 0 and sw_got >= sw_total) else f"스윙 {sw_got} / {sw_total}종목"
+    meta_parts.append(sw_txt)
 
     src_raw = str(meta.get("source") or "").strip().lower()
-    if bundle["is_cloud"]:
+    if bundle.get("is_cloud"):
         src_ko = "자동 수집" if src_raw == "github-actions" else ("로컬 수집" if src_raw == "local-windows" else "웹 조회")
     else:
         src_ko = "로컬 조회"
-    sw_total = len(bundle.get("swing_symbols") or [])
-    sw_got = count_collected_swing(bundle)
-    sw_badge_txt = f"스윙 {sw_total}종목" if (sw_total > 0 and sw_got >= sw_total) else f"스윙 {sw_got} / {sw_total}종목"
-    pills.append(f'<span class="sr-meta-pill">{html.escape(sw_badge_txt)}</span>')
-    pills.append(f'<span class="sr-meta-pill">{html.escape(src_ko)}</span>')
+    meta_parts.append(src_ko)
 
-    return f'<div class="sr-status-pills">{"".join(pills)}</div>'
+    meta_text = f'<span class="sr-meta-dot-text">{html.escape(" · ".join(meta_parts))}</span>'
+    return f'<div class="sr-meta-line-v491">{status_pill}{meta_text}</div>'
 
 
 def _insight_banner(text_html: str) -> str:
@@ -3898,7 +4059,7 @@ def build_pillar_cards_html(
         f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">베타(β)</span>'
         f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{beta:.2f}" if beta is not None else "집계 없음"}</span>{_pill(b_lbl, b_fg, b_bg)}</span></div>'
         f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{b_w:.1f}%;background:{b_fill};"></div></div>'
-        f'<div class="sr-hbar-sub">베타만 낮아도 시장 전체 하락 시 변동성은 커질 수 있습니다.</div>'
+        f'<div class="sr-hbar-sub">{html.escape("베타 집계 없음 — 1년 MDD·변동성으로 위험을 가늠하세요." if beta is None else ("시장보다 크게 출렁이는 편입니다. 하락장 낙폭을 함께 확인하세요." if beta >= 1.2 else ("시장과 비슷하게 움직입니다. 1년 MDD·변동성과 함께 보세요." if beta >= 0.8 else "베타만 낮아도 시장 전체 하락 시 변동성은 커질 수 있습니다.")))}</div>'
         f'</div>'
         f'<div class="sr-hbar-group" style="margin-bottom:6px;">'
         f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">RSI(14)</span>'
@@ -4386,49 +4547,51 @@ def main() -> None:
 
     bundle = load_all_bundle()
 
-    hdr_l, hdr_r = st.columns([5.2, 1.3], vertical_alignment="center")
-    with hdr_l:
-        st.markdown(build_masthead_html(bundle, subtitle="MINSIK 100 · SWING RESEARCH"), unsafe_allow_html=True)
-    with hdr_r:
-        if "v42_currency" not in st.session_state:
-            st.session_state["v42_currency"] = "KRW"
-        cur_val = st.session_state["v42_currency"]
-        cc1, cc2 = st.columns(2, gap="small")
-        with cc1:
-            if st.button("KRW", key="v42_cur_krw", type="primary" if cur_val == "KRW" else "secondary", use_container_width=True):
+    with st.container():
+        st.markdown('<span class="sr-masthead-card-marker"></span>', unsafe_allow_html=True)
+        hdr_l, hdr_r = st.columns([5.3, 1.3], vertical_alignment="center")
+        with hdr_l:
+            st.markdown(build_masthead_html(bundle, subtitle="MINSIK 100 · SWING RESEARCH"), unsafe_allow_html=True)
+        with hdr_r:
+            if "v42_currency" not in st.session_state:
                 st.session_state["v42_currency"] = "KRW"
-                st.rerun()
-        with cc2:
-            if st.button("USD", key="v42_cur_usd", type="primary" if cur_val == "USD" else "secondary", use_container_width=True):
-                st.session_state["v42_currency"] = "USD"
-                st.rerun()
-        currency = st.session_state["v42_currency"]
+            cur_val = st.session_state["v42_currency"]
+            with st.container():
+                st.markdown('<span class="sr-cur-seg-marker"></span>', unsafe_allow_html=True)
+                cc1, cc2 = st.columns(2, gap="small")
+                with cc1:
+                    if st.button("KRW", key="v42_cur_krw", type="primary" if cur_val == "KRW" else "secondary", use_container_width=True):
+                        st.session_state["v42_currency"] = "KRW"
+                        st.rerun()
+                with cc2:
+                    if st.button("USD", key="v42_cur_usd", type="primary" if cur_val == "USD" else "secondary", use_container_width=True):
+                        st.session_state["v42_currency"] = "USD"
+                        st.rerun()
+            currency = st.session_state["v42_currency"]
 
     if currency == "KRW" and not bundle.get("usd_krw"):
         currency = "USD"
         st.caption("실시간 환율을 불러오지 못해 USD로 표시합니다.")
 
-    st.markdown('<div class="sr-masthead-spacer"></div>', unsafe_allow_html=True)
-
-    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 5개 필 버튼 (DOM 독립)
+    # 메인 내비게이션: 통합 샌드-아이보리 탭 트레이 (5개 필 버튼, DOM 독립)
     nav_tabs = ["홈", "스윙 점검", "종목 연구소", "차트 분석", "공시·전체표"]
     if "v42_active_tab" not in st.session_state or st.session_state["v42_active_tab"] not in nav_tabs:
         st.session_state["v42_active_tab"] = nav_tabs[0]
     active_tab = st.session_state["v42_active_tab"]
 
-    nav_cols = st.columns(5, gap="small")
-    for idx, label in enumerate(nav_tabs):
-        with nav_cols[idx]:
-            if st.button(
-                label,
-                key=f"v46_nav_{idx}",
-                type="primary" if active_tab == label else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["v42_active_tab"] = label
-                st.rerun()
-
-    st.markdown('<div class="sr-nav-divider"></div>', unsafe_allow_html=True)
+    with st.container():
+        st.markdown('<span class="sr-nav-tray-marker"></span>', unsafe_allow_html=True)
+        nav_cols = st.columns(5, gap="small")
+        for idx, label in enumerate(nav_tabs):
+            with nav_cols[idx]:
+                if st.button(
+                    label,
+                    key=f"v46_nav_{idx}",
+                    type="primary" if active_tab == label else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["v42_active_tab"] = label
+                    st.rerun()
 
     if active_tab == "홈":
         render_home_tab(bundle, currency)
