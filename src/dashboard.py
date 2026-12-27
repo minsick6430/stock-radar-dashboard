@@ -475,6 +475,25 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
   font-size: 14px !important;
 }}
 .sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 12px 0 16px 0; }}
+.sr-filter-bar-marker {{ display: none; }}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) {{
+  background: #FFFDF9 !important;
+  border: 1px solid #E5DDD0 !important;
+  border-radius: 14px !important;
+  padding: 12px 16px 10px 16px !important;
+  box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important;
+  margin: 6px 0 10px 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] {{
+  background: #FAF7F1 !important;
+  border: 1px solid #E2DBD0 !important;
+  border-radius: 10px !important;
+  padding: 7px 11px !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+}}
 .sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }}
 .sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
 .sr-lab-kv {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; font-size: 13.5px; }}
@@ -2779,16 +2798,18 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
                 args=(k,),
             )
 
-    # 3) Compact Filter Strip
-    fc1, fc2, fc3, fc4 = st.columns([2.0, 1.8, 1.7, 1.1], vertical_alignment="bottom")
-    with fc1:
-        sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_sw_sec")
-    with fc2:
-        q = st.text_input("종목 검색 (한글명 또는 티커)", value="", placeholder="예: 애플, 마이크로, MSFT", key="v41_sw_q").strip().lower()
-    with fc3:
-        only_div = st.checkbox("판정이 갈리는 종목만 보기", value=False, key="v461_sw_div")
-    with fc4:
-        show_all = st.checkbox("전체 행 표시", value=False, key="v41_sw_all")
+    # 3) Compact Filter Strip inside Warm Ivory Bento card bar
+    with st.container():
+        st.markdown('<span class="sr-filter-bar-marker"></span>', unsafe_allow_html=True)
+        fc1, fc2, fc3, fc4 = st.columns([2.0, 1.8, 1.75, 1.15], vertical_alignment="bottom")
+        with fc1:
+            sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_sw_sec")
+        with fc2:
+            q = st.text_input("종목 검색 (한글명 또는 티커)", value="", placeholder="예: 애플, 마이크로, MSFT", key="v41_sw_q").strip().lower()
+        with fc3:
+            only_div = st.checkbox("판정이 갈리는 종목만 보기", value=False, key="v461_sw_div")
+        with fc4:
+            show_all = st.checkbox("전체 행 표시", value=False, key="v41_sw_all")
 
     table_rows = [r for r in all_rows if _keep_vals(r["symbol"], sec_opt, q)]
     if active_verdict:
@@ -3260,6 +3281,55 @@ def build_research_valuation_card_html(res: dict[str, Any], today_date: Any = No
     return card_html, raw_items
 
 
+def build_lab_quick_candidates(
+    mode_evals: list[dict[str, Any]],
+    swing_syms: list[str],
+    active_mode: str,
+    max_chips: int = 8,
+) -> tuple[list[dict[str, str]], str]:
+    """종목 연구소 빠른 선택 후보(최대 8개: 매수 검토 우선 + 한도 보류 상위)와 안내 라벨을 반환합니다."""
+    buy_list = [r["symbol"] for r in mode_evals if isinstance(r, dict) and r.get("decision") == "PLAN_BUY" and r.get("symbol")]
+    cap_list = [r["symbol"] for r in mode_evals if isinstance(r, dict) and r.get("decision") == "CAPPED" and r.get("symbol")]
+    total_pool = len(buy_list) + len(cap_list)
+
+    picked: list[dict[str, str]] = []
+    for sym in buy_list[:max_chips]:
+        picked.append({"symbol": sym, "label": f"● {ko_name(sym)[:7]}", "kind": "PLAN_BUY"})
+    rem_slots = max(0, max_chips - len(picked))
+    cap_shown = cap_list[:rem_slots]
+    for sym in cap_shown:
+        picked.append({"symbol": sym, "label": f"○ {ko_name(sym)[:7]}", "kind": "CAPPED"})
+
+    if not picked:
+        for sym in swing_syms[:min(6, max_chips)]:
+            picked.append({"symbol": sym, "label": ko_name(sym)[:8], "kind": "OTHER"})
+        hdr = f'<div style="font-size:12.5px;color:{TEXT_MUTED};margin-bottom:6px;">{html.escape(active_mode)} 빠른 선택</div>'
+        return picked, hdr
+
+    buy_shown_cnt = sum(1 for x in picked if x["kind"] == "PLAN_BUY")
+    cap_shown_cnt = sum(1 for x in picked if x["kind"] == "CAPPED")
+    parts = []
+    if buy_shown_cnt:
+        parts.append(f"매수 검토 {buy_shown_cnt}")
+    if cap_shown_cnt:
+        cap_lbl = f"한도 보류 상위 {cap_shown_cnt}" if len(cap_list) > cap_shown_cnt else f"한도 보류 {cap_shown_cnt}"
+        parts.append(cap_lbl)
+    overflow = max(0, total_pool - len(picked))
+    note_html = (
+        f' <span style="color:#8A8479;">· 나머지 {overflow}건은 아래 전체 종목 드롭다운에서 선택</span>'
+        if overflow > 0
+        else ""
+    )
+    hdr = (
+        f'<div style="font-size:12.5px;color:{TEXT_MUTED};margin-bottom:6px;">'
+        f'<b style="color:{INK_CHARCOAL};">{html.escape(active_mode)} 후보 빠른 선택</b> '
+        f'({" · ".join(parts)})'
+        f'{note_html}'
+        f'</div>'
+    )
+    return picked, hdr
+
+
 def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
     usd_krw = bundle.get("usd_krw")
     swing_syms = bundle["swing_symbols"]
@@ -3278,27 +3348,28 @@ def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
     presets = resolve_strategy_presets(ind_df, swing_syms, rule_comp)
     active_preset = next((p for p in presets if p["mode"] == active_mode), presets[2] if len(presets) > 2 else presets[0])
     mode_evals = active_preset.get("evals") or []
-    quick_syms = [r["symbol"] for r in mode_evals if r.get("decision") in {"PLAN_BUY", "CAPPED"}][:8]
-    if not quick_syms:
-        quick_syms = swing_syms[:6]
+    quick_items, quick_hdr_html = build_lab_quick_candidates(mode_evals, swing_syms, active_mode, max_chips=8)
 
     if "v46_lab_sel" not in st.session_state or st.session_state["v46_lab_sel"] not in swing_syms:
-        st.session_state["v46_lab_sel"] = quick_syms[0]
+        st.session_state["v46_lab_sel"] = quick_items[0]["symbol"]
 
     # 상단 선택 바: 단일 세션 키("v46_lab_sel")로 빠른 후보 알약과 드롭다운 완전 동기화
     def _cb_pick_sym(s: str) -> None:
         st.session_state["v46_lab_sel"] = s
 
-    st.markdown(f'<div style="font-size:12.5px;color:{TEXT_MUTED};margin-bottom:6px;">활성 전략({html.escape(active_mode)}) 후보 빠른 선택</div>', unsafe_allow_html=True)
-    chip_cols = st.columns(min(len(quick_syms), 8), gap="small")
-    for ci, qsym in enumerate(quick_syms[:8]):
+    st.markdown(quick_hdr_html, unsafe_allow_html=True)
+    chip_cols = st.columns(len(quick_items), gap="small")
+    for ci, qitem in enumerate(quick_items):
+        qsym = qitem["symbol"]
+        qhelp = "매수 검토" if qitem["kind"] == "PLAN_BUY" else ("한도 보류" if qitem["kind"] == "CAPPED" else None)
         with chip_cols[ci]:
             st.button(
-                ko_name(qsym)[:8],
-                key=f"v461_lab_q_{ci}",
+                qitem["label"],
+                key=f"v462_lab_q_{ci}",
                 type="primary" if st.session_state["v46_lab_sel"] == qsym else "secondary",
                 on_click=_cb_pick_sym,
                 args=(qsym,),
+                help=f"{ko_name(qsym)} ({qsym}) · {qhelp}" if qhelp else None,
                 use_container_width=True,
             )
 
