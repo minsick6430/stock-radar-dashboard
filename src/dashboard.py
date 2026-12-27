@@ -584,6 +584,18 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 .sr-ma-chip {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 4px; text-align: center; }}
 .sr-ma-chip-k {{ font-size: 10.5px; color: {TEXT_MUTED}; font-weight: 600; }}
 .sr-ma-chip-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
+.sr-surp-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px 0; }}
+.sr-surp-chip {{ border-radius: 8px; padding: 6px 6px; text-align: center; border: 1px solid #EAE2D5; background: #FAF7F1; }}
+.sr-surp-k {{ font-size: 10px; color: {TEXT_MUTED}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.sr-surp-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
+.sr-mini-news {{ display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px 0; }}
+.sr-mini-news-row {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #FAF7F1; border: 1px solid #EAE2D5; }}
+.sr-mini-news-t {{ font-size: 11.5px; color: {INK_CHARCOAL}; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }}
+.sr-mini-news-a {{ font-size: 11px; font-weight: 700; color: #2C6E49; text-decoration: none; white-space: nowrap; flex-shrink: 0; }}
+.sr-mini-news-a:hover {{ text-decoration: underline; }}
+.sr-trend-3 {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px 0; }}
+.sr-trend-cell {{ display: flex; align-items: center; justify-content: center; gap: 5px; background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 6px; font-size: 11.5px; font-weight: 600; color: {INK_CHARCOAL}; white-space: nowrap; }}
+.sr-trend-dot {{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }}
 .sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
 .sr-lab-kv {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; font-size: 13.5px; }}
 .sr-lab-kv:last-child {{ border-bottom: none; }}
@@ -3119,22 +3131,27 @@ def _compute_trend_metrics(ohlcv_df: pd.DataFrame, symbol: str) -> dict[str, Any
     return out
 
 
-def _compute_peer_correlation(ohlcv_df: pd.DataFrame, symbol: str, candidates: list[str]) -> tuple[str | None, float | None]:
-    """Q18: 활성 전략 후보군 중 최근 60거래일 수익률 상관계수가 가장 높은 종목 반환."""
+def _compute_top_peer_correlations(
+    ohlcv_df: pd.DataFrame,
+    symbol: str,
+    candidates: list[str],
+    top_n: int = 3,
+) -> list[tuple[str, float]]:
+    """활성 전략 후보군 중 최근 60거래일 수익률 상관계수 상위 N개 반환."""
     peers = [c for c in candidates if c != symbol]
     if not peers or ohlcv_df is None or ohlcv_df.empty or not {"symbol", "date", "close"}.issubset(ohlcv_df.columns):
-        return None, None
+        return []
     sub = ohlcv_df[ohlcv_df["symbol"].astype(str).str.strip().str.upper().isin(set([symbol] + peers))].copy()
     if sub.empty:
-        return None, None
+        return []
     sub["symbol"] = sub["symbol"].astype(str).str.strip().str.upper()
     piv = sub.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index().tail(65)
     if symbol not in piv.columns:
-        return None, None
+        return []
     rets = piv.pct_change().dropna(how="all")
     if len(rets) < 15 or symbol not in rets.columns:
-        return None, None
-    best_sym, best_corr = None, None
+        return []
+    scored: list[tuple[str, float]] = []
     s_ret = rets[symbol]
     for p_sym in peers:
         if p_sym not in rets.columns:
@@ -3143,9 +3160,16 @@ def _compute_peer_correlation(ohlcv_df: pd.DataFrame, symbol: str, candidates: l
         if len(pair) < 15:
             continue
         c_val = float(pair.iloc[:, 0].corr(pair.iloc[:, 1]))
-        if pd.notna(c_val) and (best_corr is None or abs(c_val) > abs(best_corr)):
-            best_sym, best_corr = p_sym, c_val
-    return best_sym, best_corr
+        if pd.notna(c_val):
+            scored.append((p_sym, c_val))
+    scored.sort(key=lambda x: abs(x[1]), reverse=True)
+    return scored[:max(1, top_n)]
+
+
+def _compute_peer_correlation(ohlcv_df: pd.DataFrame, symbol: str, candidates: list[str]) -> tuple[str | None, float | None]:
+    """활성 전략 후보군 중 최근 60거래일 수익률 상관계수가 가장 높은 종목 반환."""
+    top = _compute_top_peer_correlations(ohlcv_df, symbol, candidates, top_n=1)
+    return top[0] if top else (None, None)
 
 
 def build_research_summary_header_html(
@@ -3354,6 +3378,9 @@ def build_pillar_cards_html(
     corr_sym: str | None = None,
     corr_val: float | None = None,
     today_date: Any = None,
+    mkt_dd: float | None = None,
+    mkt_label: str = "시장 평균",
+    corr_peers: list[tuple[str, float]] | None = None,
 ) -> tuple[str, str, list[tuple[str, str]]]:
     """2x2 시각형 Bento 필러 카드 HTML과 원본 수치 목록을 반환합니다."""
     price = _num(ind_row.get("close"))
@@ -3386,9 +3413,11 @@ def build_pillar_cards_html(
 
     dd_abs = abs(dd) if dd is not None else 0.0
     sec_abs = abs(sec_avg_dd) if sec_avg_dd is not None else 0.0
-    dd_scale = max(dd_abs, sec_abs, 20.0)
+    mkt_abs = abs(mkt_dd) if mkt_dd is not None else 0.0
+    dd_scale = max(dd_abs, sec_abs, mkt_abs, 20.0)
     dd_bar_w = min(100.0, dd_abs / dd_scale * 100.0) if dd is not None else 0.0
     sec_bar_w = min(100.0, sec_abs / dd_scale * 100.0) if sec_avg_dd is not None else 0.0
+    mkt_bar_w = min(100.0, mkt_abs / dd_scale * 100.0) if mkt_dd is not None else 0.0
 
     if vr is None:
         vr_lbl, vr_fg, vr_bg, vr_fill, vr_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
@@ -3402,9 +3431,63 @@ def build_pillar_cards_html(
         vr_lbl, vr_fg, vr_bg, vr_fill = "거래 활발", "#8C3B32", "#F8ECE9", "#9E3E2E"
         vr_w = max(4.0, min(100.0, vr / 2.0 * 100.0))
 
-    news_cnt = len(res.get("news") or [])
+    raw_surp = res.get("earnings_surprises") or res.get("earningsSurprises") or []
+    surp_chips: list[str] = []
+    for idx, sitem in enumerate(raw_surp[:4]):
+        if not isinstance(sitem, dict):
+            continue
+        spct = _num(sitem.get("surprisePct") if sitem.get("surprisePct") is not None else sitem.get("surprise_pct"))
+        slbl = str(sitem.get("quarter") or sitem.get("period") or sitem.get("date") or f"직전 {idx + 1}분기").strip()
+        if len(slbl) > 10:
+            slbl = slbl[:10]
+        if spct is None:
+            continue
+        s_fg, s_bg, s_bd = ("#23533A", "#E6F1EA", "#C7E0D1") if spct >= 0 else ("#8C3B32", "#F8ECE9", "#E8CBC5")
+        surp_chips.append(
+            f'<div class="sr-surp-chip" style="background:{s_bg};border-color:{s_bd};">'
+            f'<div class="sr-surp-k">{html.escape(slbl)}</div>'
+            f'<div class="sr-surp-v" style="color:{s_fg};">{spct:+.1f}%</div></div>'
+        )
+    if surp_chips:
+        surp_html = (
+            f'<div style="font-size:11.5px;font-weight:600;color:{INK_CHARCOAL};margin:6px 0 3px 0;">최근 4분기 실적 서프라이즈</div>'
+            f'<div class="sr-surp-grid">{"".join(surp_chips)}</div>'
+        )
+    else:
+        surp_html = (
+            f'<div style="font-size:11.5px;font-weight:600;color:{INK_CHARCOAL};margin:6px 0 3px 0;">최근 4분기 실적 서프라이즈</div>'
+            f'<div class="sr-takeaway-box" style="padding:6px 10px;font-size:11.5px;color:{TEXT_MUTED};margin-bottom:8px;">집계 없음</div>'
+        )
+
+    news_items = res.get("news") or []
+    news_cnt = len(news_items)
+    mini_news_rows: list[str] = []
+    for nitem in news_items[:2]:
+        if not isinstance(nitem, dict):
+            continue
+        ntitle = str(nitem.get("title") or "").strip()
+        nlink = str(nitem.get("link") or nitem.get("url") or "").strip()
+        if not ntitle:
+            continue
+        short_title = ntitle if len(ntitle) <= 44 else (ntitle[:43] + "…")
+        link_html = (
+            f'<a class="sr-mini-news-a" href="{html.escape(nlink)}" target="_blank" rel="noopener">열기</a>'
+            if nlink.startswith(("http://", "https://"))
+            else ""
+        )
+        mini_news_rows.append(
+            f'<div class="sr-mini-news-row"><span class="sr-mini-news-t" title="{html.escape(ntitle)}">{html.escape(short_title)}</span>{link_html}</div>'
+        )
+    mini_news_html = f'<div class="sr-mini-news">{"".join(mini_news_rows)}</div>' if mini_news_rows else ""
+
     news_chip = f"공시·뉴스 {news_cnt}건 확인" if news_cnt > 0 else "하단 SEC 공시·뉴스 확인"
     dd_diff_txt = f"섹터 대비 {diff_dd:+.1f}%p" if diff_dd is not None else "섹터 비교 없음"
+    mkt_bar_html = (
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">{html.escape(mkt_label)}</span><span class="sr-hbar-val" style="color:#5B6770;">{_fmt_pct(mkt_dd)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{mkt_bar_w:.1f}%;background:#8D99A6;"></div></div>'
+        f'</div>'
+    ) if mkt_dd is not None else ""
 
     p1 = (
         f'<div class="sr-bento sr-lab-pillar">'
@@ -3418,13 +3501,16 @@ def build_pillar_cards_html(
         f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{sec_bar_w:.1f}%;background:#C7BFB0;"></div></div>'
         f'<div class="sr-hbar-sub">{html.escape(dd_diff_txt)}</div>'
         f'</div>'
+        f'{mkt_bar_html}'
         f'<div class="sr-hbar-group" style="margin-top:4px;">'
         f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">20일 거래량</span>'
         f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{vr:.2f}배" if vr is not None else "집계 없음"}</span>{_pill(vr_lbl, vr_fg, vr_bg)}</span></div>'
         f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{vr_w:.1f}%;background:{vr_fill};"></div></div>'
         f'<div class="sr-vol-scale"><span>0배</span><span>0.7 한산</span><span>1.3 활발</span><span>2.0배+</span></div>'
         f'</div>'
+        f'{surp_html}'
         f'<div class="sr-lab-pillar-foot">'
+        f'{mini_news_html}'
         f'<div class="sr-takeaway-box">{html.escape(takeaway)}</div>'
         f'<div class="sr-chip-row"><span class="sr-pill-chip">{html.escape(news_chip)}</span></div>'
         f'</div></div>'
@@ -3476,10 +3562,16 @@ def build_pillar_cards_html(
     shares = _num(res.get("sharesOutstanding"))
     shares_txt = f"{shares / 1e9:.2f}B주" if (shares is not None and shares >= 1e9) else (f"{shares / 1e6:.1f}M주" if shares is not None else "집계 없음")
 
+    roe = _num(res.get("returnOnEquity") if res.get("returnOnEquity") is not None else res.get("roe"))
     p2_chips = [
         f'<span class="sr-pill-chip">FCF {html.escape(_fmt_krw_usd_compact(fcf, currency, usd_krw))} ({_fmt_pct(fcf_yield)})</span>',
         f'<span class="sr-pill-chip">발행주식수 {html.escape(shares_txt)}</span>',
     ]
+    if roe is not None:
+        roe_pct = roe * 100.0 if abs(roe) <= 3.0 else roe
+        p2_chips.append(
+            f'<span class="sr-pill-chip" title="자기자본이익률 — 내 돈으로 낸 수익률 · 높을수록 효율적">ROE {roe_pct:.1f}%</span>'
+        )
     if _has_dividend(res, today_date=today_date):
         div_y = _num(res.get("dividendYield"))
         ex_lbl, ex_kind = _d_day_label(res.get("exDividendDate"), prefix="배당락일", today_date=today_date)
@@ -3654,18 +3746,57 @@ def build_pillar_cards_html(
         short_chip = "공매도 집계 없음"
     p4_chips.append(f'<span class="sr-pill-chip">{html.escape(short_chip)}</span>')
 
-    if corr_sym and corr_val is not None:
-        if corr_val >= 0.7:
+    def _trend_cell(label: str, g_fast: float | None, g_slow: float | None) -> str:
+        if g_fast is None and g_slow is None:
+            return f'<div class="sr-trend-cell"><span class="sr-trend-dot" style="background:#BDB6A8;"></span><span>{label}: 집계 없음</span></div>'
+        vals = [v for v in (g_fast, g_slow) if v is not None]
+        if all(v >= 0 for v in vals):
+            dot, st_txt = "#2C6E49", "상승" if label == "장기" else "반등"
+        elif all(v < 0 for v in vals):
+            dot, st_txt = "#9E3E2E", "하락 압력" if label == "장기" else "약세"
+        else:
+            dot, st_txt = "#B38A2E", "혼조"
+        return f'<div class="sr-trend-cell"><span class="sr-trend-dot" style="background:{dot};"></span><span>{label}: {st_txt}</span></div>'
+
+    ma_g = trend.get("ma_gaps", {})
+    trend_3_html = (
+        f'<div class="sr-trend-3">'
+        f'{_trend_cell("단기", _num(ma_g.get(20)), _num(ma_g.get(60)))}'
+        f'{_trend_cell("중기", _num(ma_g.get(60)), _num(ma_g.get(120)))}'
+        f'{_trend_cell("장기", _num(ma_g.get(120)), _num(ma_g.get(200)))}'
+        f'</div>'
+    )
+
+    peer_list: list[tuple[str, float]] = list(corr_peers) if corr_peers else (
+        [(corr_sym, corr_val)] if (corr_sym and corr_val is not None) else []
+    )
+    corr_bars_html: list[str] = []
+    for p_s, p_v in peer_list[:3]:
+        if p_v >= 0.7:
             c_lbl, c_fg, c_bg, c_fill = "높은 겹침", "#8C3B32", "#F8ECE9", "#9E3E2E"
-        elif corr_val >= 0.4:
+        elif p_v >= 0.4:
             c_lbl, c_fg, c_bg, c_fill = "보통 겹침", "#7A5B1F", "#FBF3E0", "#B38A2E"
         else:
             c_lbl, c_fg, c_bg, c_fill = "낮음", "#23533A", "#E6F1EA", "#2C6E49"
-        corr_w = min(100.0, max(4.0, abs(corr_val) * 100.0))
-        corr_title = f"{ko_name(corr_sym)} 상관계수 {corr_val:.2f}"
+        cw = min(100.0, max(4.0, abs(p_v) * 100.0))
+        corr_bars_html.append(
+            f'<div class="sr-hbar-group" style="margin-bottom:6px;">'
+            f'<div class="sr-hbar-head"><span class="sr-hbar-lbl" style="font-size:11.5px;">{html.escape(ko_name(p_s))} {p_v:.2f}</span>{_pill(c_lbl, c_fg, c_bg)}</div>'
+            f'<div class="sr-hbar-track" style="height:7px;"><div class="sr-hbar-fill" style="width:{cw:.1f}%;background:{c_fill};"></div></div>'
+            f'</div>'
+        )
+    if corr_bars_html:
+        corr_section_html = (
+            f'<div style="font-size:11px;font-weight:600;color:{TEXT_MUTED};margin-bottom:4px;">유사 움직임 스윙 후보 (상관계수 Top {len(corr_bars_html)})</div>'
+            + "".join(corr_bars_html)
+        )
     else:
-        c_lbl, c_fg, c_bg, c_fill, corr_w = "비교 부족", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
-        corr_title = "비교 이력 부족"
+        corr_section_html = (
+            f'<div class="sr-hbar-group" style="margin-bottom:0;">'
+            f'<div class="sr-hbar-head"><span class="sr-hbar-lbl" style="font-size:11.5px;">비교 이력 부족</span>{_pill("비교 부족", "#5F5B53", "#EFE9DE")}</div>'
+            f'<div class="sr-hbar-track" style="height:7px;"><div class="sr-hbar-fill" style="width:0%;background:#BDB6A8;"></div></div>'
+            f'</div>'
+        )
 
     p4 = (
         f'<div class="sr-bento sr-lab-pillar">'
@@ -3693,12 +3824,11 @@ def build_pillar_cards_html(
         f'<div class="sr-vol-scale"><span>0 과매도</span><span>30</span><span>70</span><span>100 과매수</span></div>'
         f'</div>'
         f'<div class="sr-ma-chips">{"".join(ma_chip_html)}</div>'
+        f'{trend_3_html}'
         f'<div class="sr-lab-pillar-foot">'
         f'<div class="sr-chip-row" style="margin-bottom:9px;">{"".join(p4_chips)}</div>'
-        f'<div class="sr-hbar-group" style="margin-bottom:0;">'
-        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl" style="font-size:11.5px;">{html.escape(corr_title)}</span>{_pill(c_lbl, c_fg, c_bg)}</div>'
-        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{corr_w:.1f}%;background:{c_fill};"></div></div>'
-        f'</div></div></div>'
+        f'{corr_section_html}'
+        f'</div></div>'
     )
 
     row1 = f'<div class="sr-lab-grid-2">{p1}{p2}</div>'
@@ -3830,9 +3960,20 @@ def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
     # 지표 행 & 섹터 평균 낙폭
     ind_row: dict[str, Any] = {}
     sec_avg_dd: float | None = None
+    mkt_dd: float | None = None
+    mkt_label = "시장(스윙 100 중앙값)"
     if not ind_df.empty and "symbol" in ind_df.columns:
-        sw_df = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(set(swing_syms))].copy()
-        sw_df["symbol"] = sw_df["symbol"].astype(str).str.strip().str.upper()
+        all_ind = ind_df.copy()
+        all_ind["_sym_u"] = all_ind["symbol"].astype(str).str.strip().str.upper()
+        if "drawdown_52w_pct" in all_ind.columns:
+            iwm_m = all_ind[all_ind["_sym_u"] == "IWM"]
+            if not iwm_m.empty:
+                iwm_val = pd.to_numeric(iwm_m["drawdown_52w_pct"], errors="coerce").dropna()
+                if not iwm_val.empty:
+                    mkt_dd = float(iwm_val.iloc[0])
+                    mkt_label = "시장(IWM)"
+        sw_df = all_ind[all_ind["_sym_u"].isin(set(swing_syms))].copy()
+        sw_df["symbol"] = sw_df["_sym_u"]
         match = sw_df[sw_df["symbol"] == sym]
         if not match.empty:
             ind_row = match.iloc[0].to_dict()
@@ -3841,10 +3982,16 @@ def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
             vdd = pd.to_numeric(sec_df["drawdown_52w_pct"], errors="coerce").dropna()
             if not vdd.empty:
                 sec_avg_dd = float(vdd.mean())
+        if mkt_dd is None and not sw_df.empty and "drawdown_52w_pct" in sw_df.columns:
+            mdd_all = pd.to_numeric(sw_df["drawdown_52w_pct"], errors="coerce").dropna()
+            if not mdd_all.empty:
+                mkt_dd = float(mdd_all.median())
+                mkt_label = "시장(스윙 100 중앙값)"
 
     trend = _compute_trend_metrics(ohlcv_df, sym)
-    top_candidates = [r["symbol"] for r in mode_evals if r.get("decision") in {"PLAN_BUY", "CAPPED"}][:12]
-    corr_sym, corr_val = _compute_peer_correlation(ohlcv_df, sym, top_candidates)
+    top_candidates = [r["symbol"] for r in mode_evals if r.get("decision") in {"PLAN_BUY", "CAPPED"}][:15]
+    corr_peers = _compute_top_peer_correlations(ohlcv_df, sym, top_candidates, top_n=3)
+    corr_sym, corr_val = corr_peers[0] if corr_peers else (None, None)
 
     # 1) 요약 헤더 카드
     st.markdown(build_research_summary_header_html(sym, ind_row, res, trend, currency, usd_krw), unsafe_allow_html=True)
@@ -3852,8 +3999,12 @@ def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
     # 2) 핵심 강점 · 주의점 요약 (50/50)
     st.markdown(build_strengths_cautions_html(sym, ind_row, res, trend, sec_avg_dd, corr_sym, corr_val), unsafe_allow_html=True)
 
-    # 3) 4대 통합 질문형 필러 카드 (2x2 Bento Grid, Q1~Q18)
-    row1_html, row2_html, raw_val_items = build_pillar_cards_html(sym, ind_row, res, trend, sec_avg_dd, currency, usd_krw, corr_sym, corr_val)
+    # 3) 4대 시각형 Bento 필러 카드 (2x2 Grid)
+    row1_html, row2_html, raw_val_items = build_pillar_cards_html(
+        sym, ind_row, res, trend, sec_avg_dd, currency, usd_krw,
+        corr_sym=corr_sym, corr_val=corr_val,
+        mkt_dd=mkt_dd, mkt_label=mkt_label, corr_peers=corr_peers,
+    )
     st.markdown(row1_html, unsafe_allow_html=True)
     st.markdown(row2_html, unsafe_allow_html=True)
 
