@@ -306,7 +306,7 @@ def main() -> int:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size_kb = OUT_PATH.stat().st_size / 1024.0
-    print(f"[SUMMARY] Wrote {OUT_PATH} ({size_kb:.1f} KB) -> ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)}")
+    print(f"[RESEARCH] Saved {ok_cnt} / {len(swing_syms)} swing symbols -> {OUT_PATH} ({size_kb:.1f} KB, failed={len(failed)})")
     if failed:
         print(f"[WARN] Failed research symbols ({len(failed)}): {', '.join(failed[:30])}")
     return 0

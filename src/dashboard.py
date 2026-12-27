@@ -481,18 +481,39 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   background: #FFFDF9 !important;
   border: 1px solid #E5DDD0 !important;
   border-radius: 14px !important;
-  padding: 12px 16px 10px 16px !important;
+  padding: 14px 18px !important;
   box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important;
-  margin: 6px 0 10px 0 !important;
+  margin: 6px 0 12px 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stHorizontalBlock"] {{
+  align-items: flex-end !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] {{
   background: #FAF7F1 !important;
   border: 1px solid #E2DBD0 !important;
   border-radius: 10px !important;
-  padding: 7px 11px !important;
-  min-height: 40px !important;
+  padding: 0 12px !important;
+  height: 42px !important;
+  min-height: 42px !important;
   display: flex !important;
   align-items: center !important;
+  box-sizing: border-box !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label > div,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] p {{
+  background: transparent !important;
+  margin: 0 !important;
+}}
+.sr-lab-selector-marker {{ display: none; }}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-lab-selector-marker),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-lab-selector-marker) {{
+  background: #FFFDF9 !important;
+  border: 1px solid #E5DDD0 !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important;
+  margin-bottom: 14px !important;
 }}
 .sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }}
 .sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
@@ -3281,6 +3302,59 @@ def build_research_valuation_card_html(res: dict[str, Any], today_date: Any = No
     return card_html, raw_items
 
 
+def build_lab_grid_items(
+    mode_evals: list[dict[str, Any]],
+    swing_syms: list[str],
+    scope: str,
+    expanded: bool = False,
+    default_limit: int = 10,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """종목 연구소 옵션 B 격자 선택기용 항목(낙폭 깊은 순)과 스코프별 개수를 반환합니다."""
+    by_sym: dict[str, dict[str, Any]] = {}
+    for ev in mode_evals:
+        if isinstance(ev, dict) and ev.get("symbol"):
+            s = str(ev["symbol"]).strip().upper()
+            by_sym[s] = ev
+
+    all_items: list[dict[str, Any]] = []
+    for sym in swing_syms:
+        ev = by_sym.get(sym, {})
+        code = str(ev.get("decision") or "SKIP").upper()
+        dd = _num(ev.get("drawdown_52w_pct"))
+        dot = "●" if code == "PLAN_BUY" else ("○" if code == "CAPPED" else "·")
+        dd_txt = f" {dd:.1f}%" if dd is not None else ""
+        short_ko = ko_name(sym)[:6]
+        all_items.append({
+            "symbol": sym,
+            "code": code,
+            "dd": dd,
+            "label": f"{dot} {short_ko}{dd_txt}",
+            "tooltip": f"{ko_name(sym)} ({sym}) · {DECISION_KO.get(code, '관망')}{dd_txt}",
+        })
+
+    all_items.sort(key=lambda x: (x["dd"] is None, x["dd"] if x["dd"] is not None else 999.0))
+    buy_items = [x for x in all_items if x["code"] == "PLAN_BUY"]
+    cap_items = [x for x in all_items if x["code"] == "CAPPED"]
+    counts = {"매수 검토": len(buy_items), "한도 보류": len(cap_items), "전체": len(all_items)}
+
+    pool = buy_items if scope == "매수 검토" else (cap_items if scope == "한도 보류" else all_items)
+    shown = pool if expanded else pool[:default_limit]
+    return shown, counts
+
+
+def _cb_set_lab_scope(new_scope: str) -> None:
+    st.session_state["lab_scope"] = new_scope
+    st.session_state["lab_grid_expanded"] = False
+
+
+def _cb_toggle_lab_expand() -> None:
+    st.session_state["lab_grid_expanded"] = not bool(st.session_state.get("lab_grid_expanded", False))
+
+
+def _cb_pick_sym(s: str) -> None:
+    st.session_state["v46_lab_sel"] = s
+
+
 def build_lab_quick_candidates(
     mode_evals: list[dict[str, Any]],
     swing_syms: list[str],
@@ -3348,37 +3422,79 @@ def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
     presets = resolve_strategy_presets(ind_df, swing_syms, rule_comp)
     active_preset = next((p for p in presets if p["mode"] == active_mode), presets[2] if len(presets) > 2 else presets[0])
     mode_evals = active_preset.get("evals") or []
-    quick_items, quick_hdr_html = build_lab_quick_candidates(mode_evals, swing_syms, active_mode, max_chips=8)
+    # 옵션 B 통합 시각 격자 선택기 (중복 드롭다운 제거)
+    _, scope_counts = build_lab_grid_items(mode_evals, swing_syms, "전체", expanded=True)
+    if "lab_scope" not in st.session_state or st.session_state["lab_scope"] not in ("매수 검토", "한도 보류", "전체"):
+        st.session_state["lab_scope"] = "매수 검토" if scope_counts["매수 검토"] > 0 else "전체"
+    if "lab_grid_expanded" not in st.session_state:
+        st.session_state["lab_grid_expanded"] = False
+
+    cur_scope = st.session_state["lab_scope"]
+    is_exp = bool(st.session_state["lab_grid_expanded"])
+    shown_items, scope_counts = build_lab_grid_items(mode_evals, swing_syms, cur_scope, expanded=is_exp, default_limit=10)
+    scope_total = scope_counts[cur_scope]
 
     if "v46_lab_sel" not in st.session_state or st.session_state["v46_lab_sel"] not in swing_syms:
-        st.session_state["v46_lab_sel"] = quick_items[0]["symbol"]
+        st.session_state["v46_lab_sel"] = shown_items[0]["symbol"] if shown_items else swing_syms[0]
 
-    # 상단 선택 바: 단일 세션 키("v46_lab_sel")로 빠른 후보 알약과 드롭다운 완전 동기화
-    def _cb_pick_sym(s: str) -> None:
-        st.session_state["v46_lab_sel"] = s
-
-    st.markdown(quick_hdr_html, unsafe_allow_html=True)
-    chip_cols = st.columns(len(quick_items), gap="small")
-    for ci, qitem in enumerate(quick_items):
-        qsym = qitem["symbol"]
-        qhelp = "매수 검토" if qitem["kind"] == "PLAN_BUY" else ("한도 보류" if qitem["kind"] == "CAPPED" else None)
-        with chip_cols[ci]:
+    with st.container():
+        st.markdown('<span class="sr-lab-selector-marker"></span>', unsafe_allow_html=True)
+        top_c1, top_c2, top_c3, top_sp, top_tog = st.columns([1.25, 1.25, 1.15, 1.6, 1.45], vertical_alignment="center")
+        with top_c1:
             st.button(
-                qitem["label"],
-                key=f"v462_lab_q_{ci}",
-                type="primary" if st.session_state["v46_lab_sel"] == qsym else "secondary",
-                on_click=_cb_pick_sym,
-                args=(qsym,),
-                help=f"{ko_name(qsym)} ({qsym}) · {qhelp}" if qhelp else None,
+                f"매수 검토 ({scope_counts['매수 검토']})",
+                key="v463_sc_buy",
+                type="primary" if cur_scope == "매수 검토" else "secondary",
+                on_click=_cb_set_lab_scope,
+                args=("매수 검토",),
                 use_container_width=True,
             )
+        with top_c2:
+            st.button(
+                f"한도 보류 ({scope_counts['한도 보류']})",
+                key="v463_sc_cap",
+                type="primary" if cur_scope == "한도 보류" else "secondary",
+                on_click=_cb_set_lab_scope,
+                args=("한도 보류",),
+                use_container_width=True,
+            )
+        with top_c3:
+            st.button(
+                f"전체 ({scope_counts['전체']})",
+                key="v463_sc_all",
+                type="primary" if cur_scope == "전체" else "secondary",
+                on_click=_cb_set_lab_scope,
+                args=("전체",),
+                use_container_width=True,
+            )
+        with top_tog:
+            if scope_total > 10:
+                tog_lbl = "2줄만 보기 ▲" if is_exp else f"전체 펼치기 ({scope_total}개) ▼"
+                st.button(
+                    tog_lbl,
+                    key="v463_sc_tog",
+                    type="secondary",
+                    on_click=_cb_toggle_lab_expand,
+                    use_container_width=True,
+                )
 
-    st.selectbox(
-        "종목 검색 및 선택 (민식이의 100)",
-        options=swing_syms,
-        format_func=lambda s: f"{ko_name(s)} · {sector_of(s)} ({s})",
-        key="v46_lab_sel",
-    )
+        if not shown_items:
+            st.caption(f"현재 '{cur_scope}' 범위에 해당하는 종목이 없습니다.")
+        else:
+            for r_start in range(0, len(shown_items), 5):
+                row_items = shown_items[r_start:r_start + 5]
+                g_cols = st.columns(5, gap="small")
+                for ci, item in enumerate(row_items):
+                    with g_cols[ci]:
+                        st.button(
+                            item["label"],
+                            key=f"v463_grid_{r_start + ci}",
+                            type="primary" if st.session_state["v46_lab_sel"] == item["symbol"] else "secondary",
+                            on_click=_cb_pick_sym,
+                            args=(item["symbol"],),
+                            help=item["tooltip"],
+                            use_container_width=True,
+                        )
 
     sym = st.session_state["v46_lab_sel"]
     res = _get_symbol_research(bundle, sym)
