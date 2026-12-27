@@ -552,7 +552,38 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important;
   margin-bottom: 14px !important;
 }}
-.sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }}
+.sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; align-items: stretch; }}
+.sr-lab-pillar {{ display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }}
+.sr-lab-pillar-foot {{ margin-top: auto; padding-top: 10px; }}
+.sr-lab-badge {{ display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }}
+.sr-kpi-grid-2x2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }}
+.sr-kpi-tile {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 10px 12px; }}
+.sr-kpi-tile-lbl {{ font-size: 11.5px; color: {TEXT_MUTED}; font-weight: 600; margin-bottom: 3px; }}
+.sr-kpi-tile-val {{ font-size: 15px; font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; line-height: 1.25; }}
+.sr-hbar-group {{ margin: 0 0 11px 0; }}
+.sr-hbar-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }}
+.sr-hbar-lbl {{ font-weight: 600; color: {INK_CHARCOAL}; }}
+.sr-hbar-val {{ font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.sr-hbar-sub {{ font-size: 11px; color: {TEXT_MUTED}; margin-top: 3px; }}
+.sr-hbar-track {{ height: 9px; border-radius: 999px; background: #EFE9DE; overflow: hidden; position: relative; }}
+.sr-hbar-fill {{ height: 100%; border-radius: 999px; }}
+.sr-vol-scale {{ display: flex; justify-content: space-between; font-size: 10.5px; color: {TEXT_MUTED}; margin-top: 3px; }}
+.sr-takeaway-box {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: {INK_CHARCOAL}; line-height: 1.45; margin-bottom: 10px; }}
+.sr-chip-row {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+.sr-pill-chip {{ display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #FAF7F1; border: 1px solid #E2D9C9; color: {INK_CHARCOAL}; white-space: nowrap; }}
+.sr-mini-split {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }}
+.sr-mini-stat {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 8px 10px; }}
+.sr-mini-stat-k {{ font-size: 11px; color: {TEXT_MUTED}; font-weight: 600; margin-bottom: 2px; }}
+.sr-mini-stat-v {{ font-size: 12.5px; color: {INK_CHARCOAL}; font-weight: 700; font-variant-numeric: tabular-nums; }}
+.sr-rsi-track {{ position: relative; height: 10px; border-radius: 999px; overflow: visible; display: flex; margin: 5px 0 3px 0; }}
+.sr-rsi-seg-lo {{ width: 30%; background: #D7E8DF; border-radius: 999px 0 0 999px; }}
+.sr-rsi-seg-mid {{ width: 40%; background: #E9E2D4; }}
+.sr-rsi-seg-hi {{ width: 30%; background: #F1D7D2; border-radius: 0 999px 999px 0; }}
+.sr-rsi-dot {{ position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #1F2421; border: 2px solid #FFFDF9; transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0,0,0,0.22); }}
+.sr-ma-chips {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px 0; }}
+.sr-ma-chip {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 4px; text-align: center; }}
+.sr-ma-chip-k {{ font-size: 10.5px; color: {TEXT_MUTED}; font-weight: 600; }}
+.sr-ma-chip-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
 .sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
 .sr-lab-kv {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; font-size: 13.5px; }}
 .sr-lab-kv:last-child {{ border-bottom: none; }}
@@ -3324,81 +3355,168 @@ def build_pillar_cards_html(
     corr_val: float | None = None,
     today_date: Any = None,
 ) -> tuple[str, str, list[tuple[str, str]]]:
-    """2x2 통합 질문형 필러 카드(Q1~Q18) HTML과 원본 수치 목록을 반환합니다."""
+    """2x2 시각형 Bento 필러 카드 HTML과 원본 수치 목록을 반환합니다."""
     price = _num(ind_row.get("close"))
     dd = _num(ind_row.get("drawdown_52w_pct"))
     vr = _num(ind_row.get("vol_ratio_20d"))
     vol20 = _num(ind_row.get("vol_20d_ann_pct"))
     surprises = res.get("earningsSurprises") or []
 
-    # ---- Pillar 1: 하락 원인 · 맥락 (Q1~Q4) ----
-    last_surp = _num(surprises[0].get("surprisePct")) if (surprises and isinstance(surprises[0], dict)) else None
-    if last_surp is not None and last_surp < -2.0:
-        q1_txt = f"최근 실적 서프라이즈 {last_surp:+.1f}% 부진으로 실적 훼손 영향이 섞여 있습니다."
-    elif dd is not None and sec_avg_dd is not None and abs(dd - sec_avg_dd) <= 4.5:
-        q1_txt = "섹터 동반 조정 성격이 짙어 기업 자체 훼손 가능성은 상대적으로 낮습니다."
-    else:
-        q1_txt = "실적 발표 내용과 최근 뉴스 촉매를 함께 대조해 하락 원인을 구분하세요."
+    def _pill(text: str, fg: str, bg: str) -> str:
+        return f'<span class="sr-lab-badge" style="color:{fg};background:{bg};">{html.escape(text)}</span>'
 
-    q2_txt = (
-        f"종목 {dd:.1f}% vs {sector_of(sym)} 평균 {sec_avg_dd:.1f}% ({dd - sec_avg_dd:+.1f}%p)"
-        if (dd is not None and sec_avg_dd is not None)
-        else "집계 없음"
-    )
+    # ---- Card 1: 1. 하락 원인 · 맥락 ----
+    last_surp = _num(surprises[0].get("surprisePct")) if (surprises and isinstance(surprises[0], dict)) else None
+    diff_dd = (dd - sec_avg_dd) if (dd is not None and sec_avg_dd is not None) else None
+    if last_surp is not None and last_surp < -2.0:
+        diag_lbl, diag_fg, diag_bg = "실적·뉴스 확인", "#8C3B32", "#F8ECE9"
+        takeaway = f"최근 실적 서프라이즈({last_surp:+.1f}%) 부진이 섞여 있어 실적 회복 여부를 함께 보세요."
+    elif dd is not None and dd > -8.0:
+        diag_lbl, diag_fg, diag_bg = "낙폭 양호", "#23533A", "#E6F1EA"
+        takeaway = "고점 대비 낙폭이 크지 않아 추격보다는 추세 유지 여부를 점검할 자리입니다."
+    elif diff_dd is not None and diff_dd <= -6.0:
+        diag_lbl, diag_fg, diag_bg = "섹터 대비 과대 낙폭", "#8C3B32", "#F8ECE9"
+        takeaway = f"{sector_of(sym)} 평균보다 {abs(diff_dd):.1f}%p 더 빠져 개별 악재 여부를 먼저 확인하세요."
+    elif diff_dd is not None and abs(diff_dd) <= 5.0:
+        diag_lbl, diag_fg, diag_bg = "시장 동반 하락", "#7A5B1F", "#FBF3E0"
+        takeaway = "섹터 평균과 비슷한 폭으로 조정받아 업종 심리 영향이 큰 흐름입니다."
+    else:
+        diag_lbl, diag_fg, diag_bg = "실적·뉴스 확인", "#7A5B1F", "#FBF3E0"
+        takeaway = "실적 발표 내용과 최근 뉴스 촉매를 대조해 하락 원인을 구분하세요."
+
+    dd_abs = abs(dd) if dd is not None else 0.0
+    sec_abs = abs(sec_avg_dd) if sec_avg_dd is not None else 0.0
+    dd_scale = max(dd_abs, sec_abs, 20.0)
+    dd_bar_w = min(100.0, dd_abs / dd_scale * 100.0) if dd is not None else 0.0
+    sec_bar_w = min(100.0, sec_abs / dd_scale * 100.0) if sec_avg_dd is not None else 0.0
+
+    if vr is None:
+        vr_lbl, vr_fg, vr_bg, vr_fill, vr_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    elif vr < 0.7:
+        vr_lbl, vr_fg, vr_bg, vr_fill = "거래 한산", "#5F5B53", "#EFE9DE", "#9FA6A1"
+        vr_w = max(4.0, min(100.0, vr / 2.0 * 100.0))
+    elif vr <= 1.3:
+        vr_lbl, vr_fg, vr_bg, vr_fill = "보통 수준", "#23533A", "#E6F1EA", "#2C6E49"
+        vr_w = max(4.0, min(100.0, vr / 2.0 * 100.0))
+    else:
+        vr_lbl, vr_fg, vr_bg, vr_fill = "거래 활발", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        vr_w = max(4.0, min(100.0, vr / 2.0 * 100.0))
+
     news_cnt = len(res.get("news") or [])
-    q3_txt = f"최근 뉴스 {news_cnt}건 확보 (하단 '공시 · 뉴스 원문' 확인)" if news_cnt > 0 else "하단 '공시 · 뉴스 원문'에서 SEC 공시를 확인하세요."
-    q4_txt = f"{vr:.2f}배 ({'거래량 실린 움직임' if vr >= 1.2 else '평소 수준의 거래량'})" if vr is not None else "집계 없음"
+    news_chip = f"공시·뉴스 {news_cnt}건 확인" if news_cnt > 0 else "하단 SEC 공시·뉴스 확인"
+    dd_diff_txt = f"섹터 대비 {diff_dd:+.1f}%p" if diff_dd is not None else "섹터 비교 없음"
 
     p1 = (
-        f'<div class="sr-bento">'
-        f'<div class="sr-bento-title"><span>1. 하락 원인 · 맥락</span><span class="sr-bento-sub">Q1~Q4</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q1. 실적 훼손 vs 공포</span><span class="sr-lab-v" style="max-width:60%;font-weight:600;font-size:12.5px;">{html.escape(q1_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q2. 섹터 대비 낙폭</span><span class="sr-lab-v">{html.escape(q2_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q3. 최근 촉매 · 뉴스</span><span class="sr-lab-v" style="font-weight:600;font-size:12.5px;">{html.escape(q3_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q4. 20일 거래량 비율</span><span class="sr-lab-v">{html.escape(q4_txt)}</span></div>'
+        f'<div class="sr-bento sr-lab-pillar">'
+        f'<div class="sr-bento-title"><span>1. 하락 원인 · 맥락</span>{_pill(diag_lbl, diag_fg, diag_bg)}</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">종목 52주 낙폭</span><span class="sr-hbar-val" style="color:#9E3E2E;">{_fmt_pct(dd)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{dd_bar_w:.1f}%;background:#9E3E2E;"></div></div>'
         f'</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">{html.escape(sector_of(sym))} 섹터 평균</span><span class="sr-hbar-val" style="color:#6E685E;">{_fmt_pct(sec_avg_dd)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{sec_bar_w:.1f}%;background:#C7BFB0;"></div></div>'
+        f'<div class="sr-hbar-sub">{html.escape(dd_diff_txt)}</div>'
+        f'</div>'
+        f'<div class="sr-hbar-group" style="margin-top:4px;">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">20일 거래량</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{vr:.2f}배" if vr is not None else "집계 없음"}</span>{_pill(vr_lbl, vr_fg, vr_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{vr_w:.1f}%;background:{vr_fill};"></div></div>'
+        f'<div class="sr-vol-scale"><span>0배</span><span>0.7 한산</span><span>1.3 활발</span><span>2.0배+</span></div>'
+        f'</div>'
+        f'<div class="sr-lab-pillar-foot">'
+        f'<div class="sr-takeaway-box">{html.escape(takeaway)}</div>'
+        f'<div class="sr-chip-row"><span class="sr-pill-chip">{html.escape(news_chip)}</span></div>'
+        f'</div></div>'
     )
 
-    # ---- Pillar 2: 기업 기초 체력 (Q5~Q9, D13 적용) ----
+    # ---- Card 2: 2. 기업 기초 체력 (D13 적용) ----
     rev_g = _num(res.get("revenueGrowth"))
     op_m = _num(res.get("operatingMargins"))
     pf_m = _num(res.get("profitMargins"))
     t_eps, f_eps = _num(res.get("trailingEps")), _num(res.get("forwardEps"))
     eps_txt = (
-        f"${t_eps:.2f} → 예상 ${f_eps:.2f}"
+        f"${t_eps:.2f} → ${f_eps:.2f}"
         if (t_eps is not None and f_eps is not None)
         else (f"${t_eps:.2f}" if t_eps is not None else "집계 없음")
     )
+    rev_color = "#23533A" if (rev_g is not None and rev_g > 0) else ("#9E3E2E" if (rev_g is not None and rev_g < 0) else INK_CHARCOAL)
+    op_color = "#23533A" if (op_m is not None and op_m >= 0.15) else ("#9E3E2E" if (op_m is not None and op_m < 0) else INK_CHARCOAL)
+    pf_color = "#23533A" if (pf_m is not None and pf_m >= 0.10) else ("#9E3E2E" if (pf_m is not None and pf_m < 0) else INK_CHARCOAL)
+
+    cr = _num(res.get("currentRatio"))
+    if cr is None:
+        cr_lbl, cr_fg, cr_bg, cr_fill, cr_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    elif cr >= 1.5:
+        cr_lbl, cr_fg, cr_bg, cr_fill = "양호", "#23533A", "#E6F1EA", "#2C6E49"
+        cr_w = min(100.0, cr / 3.0 * 100.0)
+    elif cr >= 1.0:
+        cr_lbl, cr_fg, cr_bg, cr_fill = "보통", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        cr_w = min(100.0, cr / 3.0 * 100.0)
+    else:
+        cr_lbl, cr_fg, cr_bg, cr_fill = "주의", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        cr_w = min(100.0, cr / 3.0 * 100.0)
+
+    dte = _num(res.get("debtToEquity"))
+    if dte is None:
+        de_lbl, de_fg, de_bg, de_fill, de_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    elif dte <= 80.0:
+        de_lbl, de_fg, de_bg, de_fill = "안정", "#23533A", "#E6F1EA", "#2C6E49"
+        de_w = min(100.0, dte / 250.0 * 100.0)
+    elif dte <= 150.0:
+        de_lbl, de_fg, de_bg, de_fill = "보통", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        de_w = min(100.0, dte / 250.0 * 100.0)
+    else:
+        de_lbl, de_fg, de_bg, de_fill = "높음", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        de_w = min(100.0, dte / 250.0 * 100.0)
+
     fcf = _num(res.get("freeCashflow"))
     mcap = _num(res.get("marketCap"))
     fcf_yield = (fcf / mcap * 100.0) if (fcf is not None and mcap and mcap > 0) else None
-    cr = _num(res.get("currentRatio"))
-    dte = _num(res.get("debtToEquity"))
     shares = _num(res.get("sharesOutstanding"))
     shares_txt = f"{shares / 1e9:.2f}B주" if (shares is not None and shares >= 1e9) else (f"{shares / 1e6:.1f}M주" if shares is not None else "집계 없음")
 
-    q9_parts = [f"발행주식수 {shares_txt}"]
+    p2_chips = [
+        f'<span class="sr-pill-chip">FCF {html.escape(_fmt_krw_usd_compact(fcf, currency, usd_krw))} ({_fmt_pct(fcf_yield)})</span>',
+        f'<span class="sr-pill-chip">발행주식수 {html.escape(shares_txt)}</span>',
+    ]
     if _has_dividend(res, today_date=today_date):
         div_y = _num(res.get("dividendYield"))
         ex_lbl, ex_kind = _d_day_label(res.get("exDividendDate"), prefix="배당락일", today_date=today_date)
+        div_parts = []
         if div_y is not None and div_y > 0:
-            q9_parts.append(f"배당 {div_y * 100:.2f}%")
+            div_parts.append(f"배당 {div_y * 100:.2f}%")
         if ex_kind != "none" and ex_lbl:
-            q9_parts.append(ex_lbl)
+            div_parts.append(ex_lbl)
+        if div_parts:
+            p2_chips.append(f'<span class="sr-pill-chip" style="background:#E6F1EA;border-color:#C7E0D1;color:#23533A;">{html.escape(" · ".join(div_parts))}</span>')
 
     p2 = (
-        f'<div class="sr-bento">'
-        f'<div class="sr-bento-title"><span>2. 기업 기초 체력</span><span class="sr-bento-sub">Q5~Q9</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q5. 매출 성장 · 영업/순이익률</span><span class="sr-lab-v">{_fmt_pct(rev_g * 100 if rev_g is not None else None, signed=True)} · {_fmt_pct(op_m * 100 if op_m is not None else None)} / {_fmt_pct(pf_m * 100 if pf_m is not None else None)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q5. 주당순이익 (EPS) 흐름</span><span class="sr-lab-v">{html.escape(eps_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q6. 잉여현금흐름 (FCF) · 수익률</span><span class="sr-lab-v">{html.escape(_fmt_krw_usd_compact(fcf, currency, usd_krw))} ({_fmt_pct(fcf_yield)})</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q7. 유동비율<br><span style="font-size:11px;font-weight:400;">1년 내 갚을 빚 대비 현금 여력 · 높을수록 안전</span></span><span class="sr-lab-v">{f"{cr:.2f}배" if cr is not None else "집계 없음"}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q8. 부채비율 (D/E)<br><span style="font-size:11px;font-weight:400;">금리 민감도 · 낮을수록 안정적</span></span><span class="sr-lab-v">{f"{dte:.1f}%" if dte is not None else "집계 없음"}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q9. 주주환원</span><span class="sr-lab-v">{html.escape(" · ".join(q9_parts))}</span></div>'
+        f'<div class="sr-bento sr-lab-pillar">'
+        f'<div class="sr-bento-title"><span>2. 기업 기초 체력</span><span class="sr-bento-sub">성장 · 수익성 · 재무 안정성</span></div>'
+        f'<div class="sr-kpi-grid-2x2">'
+        f'<div class="sr-kpi-tile"><div class="sr-kpi-tile-lbl">매출 성장</div><div class="sr-kpi-tile-val" style="color:{rev_color};">{_fmt_pct(rev_g * 100 if rev_g is not None else None, signed=True)}</div></div>'
+        f'<div class="sr-kpi-tile"><div class="sr-kpi-tile-lbl">영업이익률</div><div class="sr-kpi-tile-val" style="color:{op_color};">{_fmt_pct(op_m * 100 if op_m is not None else None)}</div></div>'
+        f'<div class="sr-kpi-tile"><div class="sr-kpi-tile-lbl">순이익률</div><div class="sr-kpi-tile-val" style="color:{pf_color};">{_fmt_pct(pf_m * 100 if pf_m is not None else None)}</div></div>'
+        f'<div class="sr-kpi-tile"><div class="sr-kpi-tile-lbl">EPS 흐름</div><div class="sr-kpi-tile-val" style="font-size:13.5px;">{html.escape(eps_txt)}</div></div>'
+        f'</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">유동비율</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{cr:.2f}배" if cr is not None else "집계 없음"}</span>{_pill(cr_lbl, cr_fg, cr_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{cr_w:.1f}%;background:{cr_fill};"></div></div>'
+        f'<div class="sr-hbar-sub">1년 내 갚을 빚 대비 현금 여력</div>'
+        f'</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">부채비율 (D/E)</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{dte:.1f}%" if dte is not None else "집계 없음"}</span>{_pill(de_lbl, de_fg, de_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{de_w:.1f}%;background:{de_fill};"></div></div>'
+        f'<div class="sr-hbar-sub">낮을수록 안정적</div>'
+        f'</div>'
+        f'<div class="sr-lab-pillar-foot"><div class="sr-chip-row">{"".join(p2_chips)}</div></div>'
         f'</div>'
     )
 
-    # ---- Pillar 3: 가격 · 시장 기대치 (Q10~Q13, D12: 90일 제거!) ----
+    # ---- Card 3: 3. 가격 · 시장 기대치 (D12: 90일 제거, 텍스트 전용 밸류에이션) ----
     val_rows_html, raw_val_items = build_research_valuation_card_html(res, today_date=today_date)
     buy, hold, sell = res.get("analystBuy"), res.get("analystHold"), res.get("analystSell")
     total = res.get("analystTotal") or res.get("analystCount")
@@ -3410,13 +3528,13 @@ def build_pillar_cards_html(
             f'<div style="width:{bp:.1f}%;background:#2C6E49;"></div>'
             f'<div style="width:{hp:.1f}%;background:#BDB6A8;"></div>'
             f'<div style="width:{sp:.1f}%;background:#9E3E2E;"></div></div>'
-            f'<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px;">'
+            f'<div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;margin-bottom:8px;">'
             f'<span style="color:#23533A;">매수 {buy}명 ({bp:.0f}%)</span>'
             f'<span style="color:#5F5B53;">보유 {hold}명 ({hp:.0f}%)</span>'
             f'<span style="color:#8C3B32;">매도 {sell}명 ({sp:.0f}%)</span></div>'
         )
     else:
-        cons_html = '<div class="sr-muted" style="font-size:12.5px;margin:4px 0 8px 0;">애널리스트 의견: 집계 없음</div>'
+        cons_html = '<div class="sr-muted" style="font-size:12px;margin:4px 0 8px 0;">애널리스트 의견: 집계 없음</div>'
 
     t_low, t_mean, t_high = _num(res.get("targetLow")), _num(res.get("targetMean")), _num(res.get("targetHigh"))
     if price is not None and t_low is not None and t_high is not None and t_high > t_low:
@@ -3428,8 +3546,8 @@ def build_pillar_cards_html(
         mean_el = f'<div class="sr-range-mean" style="left:{m_pos:.1f}%;"></div>' if m_pos is not None else ""
         upside = ((t_mean / price - 1.0) * 100.0) if (t_mean is not None and price > 0) else None
         target_html = (
-            f'<div style="margin:6px 0 10px 0;">'
-            f'<div style="display:flex;justify-content:space-between;font-size:12px;color:{TEXT_MUTED};">'
+            f'<div style="margin:6px 0 8px 0;">'
+            f'<div style="display:flex;justify-content:space-between;font-size:11.5px;color:{TEXT_MUTED};">'
             f'<span>시장 눈높이 막대 ({html.escape(format_price(t_low, currency, usd_krw))} ~ {html.escape(format_price(t_high, currency, usd_krw))})</span>'
             f'<span>{f"평균 대비 <b>{upside:+.1f}%</b>" if upside is not None else ""}</span></div>'
             f'<div class="sr-range-track"><div class="sr-range-fill" style="left:{l_pos:.1f}%;width:{max(2.0, h_pos - l_pos):.1f}%;"></div>'
@@ -3440,65 +3558,152 @@ def build_pillar_cards_html(
 
     u30, d30 = int(res.get("upgrades30d") or 0), int(res.get("downgrades30d") or 0)
     rec_est = trend.get("recovery_days_est")
-    q13_txt = f"평균 약 {rec_est}거래일 (전고점 95% 회복)" if rec_est is not None else "이력 부족"
+    rec_txt = f"평균 약 {rec_est}거래일" if rec_est is not None else "이력 부족"
 
     p3 = (
-        f'<div class="sr-bento">'
-        f'<div class="sr-bento-title"><span>3. 가격 · 시장 기대치</span><span class="sr-bento-sub">Q10~Q13 · 마우스 올리면 원본 수치</span></div>'
+        f'<div class="sr-bento sr-lab-pillar">'
+        f'<div class="sr-bento-title"><span>3. 가격 · 시장 기대치</span><span class="sr-bento-sub">마우스 올리면 원본 수치</span></div>'
         f'{val_rows_html}'
-        f'<div style="margin-top:10px;padding-top:10px;border-top:1px solid #EFE9DE;">'
-        f'<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:{INK_CHARCOAL};">'
-        f'<span>Q11. 애널리스트 의견</span><span style="color:{TEXT_MUTED};font-weight:500;">{f"총 {total}명" if total else "집계 없음"}</span></div>'
+        f'<div class="sr-lab-pillar-foot" style="border-top:1px solid #EFE9DE;margin-top:10px;padding-top:10px;">'
+        f'<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:{INK_CHARCOAL};margin-bottom:4px;">'
+        f'<span>애널리스트 의견</span><span style="color:{TEXT_MUTED};font-weight:500;">{f"총 {total}명" if total else "집계 없음"}</span></div>'
         f'{cons_html}{target_html}'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q12. 최근 30일 의견 변화 (상향 / 하향)</span><span class="sr-lab-v">{u30}건 / {d30}건</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q13. 과거 유사 낙폭 회복 기간</span><span class="sr-lab-v">{html.escape(q13_txt)}</span></div>'
-        f'</div></div>'
+        f'<div class="sr-mini-split">'
+        f'<div class="sr-mini-stat"><div class="sr-mini-stat-k">최근 30일 상향 / 하향</div><div class="sr-mini-stat-v">{u30}건 / {d30}건</div></div>'
+        f'<div class="sr-mini-stat"><div class="sr-mini-stat-k">회복 기간 (유사 낙폭)</div><div class="sr-mini-stat-v">{html.escape(rec_txt)}</div></div>'
+        f'</div></div></div>'
     )
 
-    # ---- Pillar 4: 리스크 · 타이밍 (Q14~Q18, Q14: 절대 변동성+MDD+베타 페어링, D13 적용) ----
-    beta = _num(res.get("beta"))
-    beta_str = f"베타 {beta:.2f}" if beta is not None else "베타 집계 없음"
-    q14_txt = f"MDD {_fmt_pct(trend['mdd_1y'])} · 변동성 {_fmt_pct(vol20)} · {beta_str}"
+    # ---- Card 4: 4. 리스크 · 타이밍 (절대 변동성+MDD+베타 페어링, D13 적용) ----
+    mdd = _num(trend.get("mdd_1y"))
+    if mdd is None:
+        mdd_lbl, mdd_fg, mdd_bg, mdd_fill, mdd_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    elif mdd <= -30.0:
+        mdd_lbl, mdd_fg, mdd_bg, mdd_fill = "높음", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        mdd_w = min(100.0, abs(mdd) / 60.0 * 100.0)
+    elif mdd <= -18.0:
+        mdd_lbl, mdd_fg, mdd_bg, mdd_fill = "보통", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        mdd_w = min(100.0, abs(mdd) / 60.0 * 100.0)
+    else:
+        mdd_lbl, mdd_fg, mdd_bg, mdd_fill = "양호", "#23533A", "#E6F1EA", "#2C6E49"
+        mdd_w = min(100.0, abs(mdd) / 60.0 * 100.0)
 
-    ma_txts = [f"{w}일 {_fmt_pct(trend['ma_gaps'].get(w), signed=True)}" for w in (20, 60, 120, 200) if w in trend["ma_gaps"]]
-    rsi = trend.get("rsi14")
-    rsi_txt = f"RSI {rsi:.1f}" if rsi is not None else "RSI 집계 없음"
+    if vol20 is None:
+        vl_lbl, vl_fg, vl_bg, vl_fill, vl_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    elif vol20 >= 40.0:
+        vl_lbl, vl_fg, vl_bg, vl_fill = "높음", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        vl_w = min(100.0, vol20 / 80.0 * 100.0)
+    elif vol20 >= 25.0:
+        vl_lbl, vl_fg, vl_bg, vl_fill = "보통", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        vl_w = min(100.0, vol20 / 80.0 * 100.0)
+    else:
+        vl_lbl, vl_fg, vl_bg, vl_fill = "안정", "#23533A", "#E6F1EA", "#2C6E49"
+        vl_w = min(100.0, vol20 / 80.0 * 100.0)
+
+    beta = _num(res.get("beta"))
+    if beta is None:
+        b_lbl, b_fg, b_bg, b_fill, b_w = "집계 없음", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+    else:
+        b_lbl = "시장 민감도"
+        b_fg, b_bg, b_fill = ("#8C3B32", "#F8ECE9", "#9E3E2E") if beta >= 1.3 else ("#23533A", "#E6F1EA", "#2C6E49") if beta < 0.9 else ("#7A5B1F", "#FBF3E0", "#B38A2E")
+        b_w = min(100.0, max(5.0, beta / 2.2 * 100.0))
+
+    rsi = _num(trend.get("rsi14"))
+    rsi_pos = min(100.0, max(0.0, rsi)) if rsi is not None else 50.0
+    rsi_dot = f'<div class="sr-rsi-dot" style="left:{rsi_pos:.1f}%;"></div>' if rsi is not None else ""
+    if rsi is None:
+        rsi_zone, rsi_fg, rsi_bg = "집계 없음", "#5F5B53", "#EFE9DE"
+    elif rsi <= 30.0:
+        rsi_zone, rsi_fg, rsi_bg = "과매도", "#23533A", "#E6F1EA"
+    elif rsi >= 70.0:
+        rsi_zone, rsi_fg, rsi_bg = "과매수", "#8C3B32", "#F8ECE9"
+    else:
+        rsi_zone, rsi_fg, rsi_bg = "중립", "#7A5B1F", "#FBF3E0"
+
+    knife = str(trend.get("knife_state") or "중립")
+    if "칼날" in knife:
+        k_fg, k_bg = "#8C3B32", "#F8ECE9"
+    elif "안착" in knife or "상승" in knife:
+        k_fg, k_bg = "#1F6F78", "#E3F2F3"
+    else:
+        k_fg, k_bg = "#7A5B1F", "#FBF3E0"
+
+    ma_chip_html = []
+    for w in (20, 60, 120, 200):
+        gv = _num(trend.get("ma_gaps", {}).get(w))
+        gc = "#23533A" if (gv is not None and gv >= 0) else ("#9E3E2E" if (gv is not None and gv < 0) else TEXT_MUTED)
+        ma_chip_html.append(
+            f'<div class="sr-ma-chip"><div class="sr-ma-chip-k">{w}일</div>'
+            f'<div class="sr-ma-chip-v" style="color:{gc};">{_fmt_pct(gv, signed=True)}</div></div>'
+        )
 
     earn_txt, _ = _d_day_label(res.get("nextEarningsDate"), prefix="실적", today_date=today_date)
-    q16_parts = [earn_txt]
+    p4_chips = [f'<span class="sr-pill-chip">{html.escape(earn_txt)}</span>']
     if _has_dividend(res, today_date=today_date):
         ex_lbl, ex_kind = _d_day_label(res.get("exDividendDate"), prefix="배당락일", today_date=today_date)
         if ex_kind == "future" and ex_lbl:
-            q16_parts.append(ex_lbl)
+            p4_chips.append(f'<span class="sr-pill-chip" style="background:#E6F1EA;border-color:#C7E0D1;color:#23533A;">{html.escape(ex_lbl)}</span>')
 
     short_pct = _num(res.get("shortPercentOfFloat"))
     short_ratio = _num(res.get("shortRatio"))
-    q17_txt = (
-        f"{short_pct * 100:.1f}% · 숏커버 {short_ratio:.1f}일"
-        if (short_pct is not None and short_ratio is not None)
-        else (_fmt_pct(short_pct * 100 if short_pct is not None else None))
-    )
-    q18_txt = (
-        f"{ko_name(corr_sym)}와 상관계수 {corr_val:.2f}"
-        if (corr_sym and corr_val is not None)
-        else "비교 이력 부족"
-    )
+    if short_pct is not None and short_ratio is not None:
+        short_chip = f"공매도 {short_pct * 100:.1f}% ({short_ratio:.1f}일)"
+    elif short_pct is not None:
+        short_chip = f"공매도 {short_pct * 100:.1f}%"
+    else:
+        short_chip = "공매도 집계 없음"
+    p4_chips.append(f'<span class="sr-pill-chip">{html.escape(short_chip)}</span>')
+
+    if corr_sym and corr_val is not None:
+        if corr_val >= 0.7:
+            c_lbl, c_fg, c_bg, c_fill = "높은 겹침", "#8C3B32", "#F8ECE9", "#9E3E2E"
+        elif corr_val >= 0.4:
+            c_lbl, c_fg, c_bg, c_fill = "보통 겹침", "#7A5B1F", "#FBF3E0", "#B38A2E"
+        else:
+            c_lbl, c_fg, c_bg, c_fill = "낮음", "#23533A", "#E6F1EA", "#2C6E49"
+        corr_w = min(100.0, max(4.0, abs(corr_val) * 100.0))
+        corr_title = f"{ko_name(corr_sym)} 상관계수 {corr_val:.2f}"
+    else:
+        c_lbl, c_fg, c_bg, c_fill, corr_w = "비교 부족", "#5F5B53", "#EFE9DE", "#BDB6A8", 0.0
+        corr_title = "비교 이력 부족"
 
     p4 = (
-        f'<div class="sr-bento">'
-        f'<div class="sr-bento-title"><span>4. 리스크 · 타이밍</span><span class="sr-bento-sub">Q14~Q18</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q14. 절대 변동성 · 베타<br><span style="font-size:11px;font-weight:400;">베타만 낮아도 시장 전체 하락 시 동반 하락 가능</span></span><span class="sr-lab-v" style="font-size:12.5px;">{html.escape(q14_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q15. 추세 · 타이밍<br><span style="font-size:11px;font-weight:400;">{html.escape(" · ".join(ma_txts) if ma_txts else trend["alignment"])}</span></span><span class="sr-lab-v" style="font-size:12.5px;">{html.escape(trend["knife_state"])} · {html.escape(rsi_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q16. 예정 이벤트 D-Day</span><span class="sr-lab-v">{html.escape(" · ".join(q16_parts))}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q17. 공매도 · 숏커버</span><span class="sr-lab-v">{html.escape(q17_txt)}</span></div>'
-        f'<div class="sr-lab-kv"><span class="sr-lab-k">Q18. 스윙 후보군 상관관계</span><span class="sr-lab-v">{html.escape(q18_txt)}</span></div>'
+        f'<div class="sr-bento sr-lab-pillar">'
+        f'<div class="sr-bento-title"><span>4. 리스크 · 타이밍</span>{_pill(knife, k_fg, k_bg)}</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">1년 MDD</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{_fmt_pct(mdd)}</span>{_pill(mdd_lbl, mdd_fg, mdd_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{mdd_w:.1f}%;background:{mdd_fill};"></div></div>'
         f'</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">20일 변동성</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{_fmt_pct(vol20)}</span>{_pill(vl_lbl, vl_fg, vl_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{vl_w:.1f}%;background:{vl_fill};"></div></div>'
+        f'</div>'
+        f'<div class="sr-hbar-group">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">베타(β)</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{beta:.2f}" if beta is not None else "집계 없음"}</span>{_pill(b_lbl, b_fg, b_bg)}</span></div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{b_w:.1f}%;background:{b_fill};"></div></div>'
+        f'<div class="sr-hbar-sub">베타만 낮아도 시장 전체 하락 시 변동성은 커질 수 있습니다.</div>'
+        f'</div>'
+        f'<div class="sr-hbar-group" style="margin-bottom:6px;">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl">RSI(14)</span>'
+        f'<span style="display:inline-flex;align-items:center;gap:6px;"><span class="sr-hbar-val">{f"{rsi:.1f}" if rsi is not None else "집계 없음"}</span>{_pill(rsi_zone, rsi_fg, rsi_bg)}</span></div>'
+        f'<div class="sr-rsi-track"><div class="sr-rsi-seg-lo"></div><div class="sr-rsi-seg-mid"></div><div class="sr-rsi-seg-hi"></div>{rsi_dot}</div>'
+        f'<div class="sr-vol-scale"><span>0 과매도</span><span>30</span><span>70</span><span>100 과매수</span></div>'
+        f'</div>'
+        f'<div class="sr-ma-chips">{"".join(ma_chip_html)}</div>'
+        f'<div class="sr-lab-pillar-foot">'
+        f'<div class="sr-chip-row" style="margin-bottom:9px;">{"".join(p4_chips)}</div>'
+        f'<div class="sr-hbar-group" style="margin-bottom:0;">'
+        f'<div class="sr-hbar-head"><span class="sr-hbar-lbl" style="font-size:11.5px;">{html.escape(corr_title)}</span>{_pill(c_lbl, c_fg, c_bg)}</div>'
+        f'<div class="sr-hbar-track"><div class="sr-hbar-fill" style="width:{corr_w:.1f}%;background:{c_fill};"></div></div>'
+        f'</div></div></div>'
     )
 
     row1 = f'<div class="sr-lab-grid-2">{p1}{p2}</div>'
     row2 = f'<div class="sr-lab-grid-2">{p3}{p4}</div>'
     return row1, row2, raw_val_items
-
 
 def build_lab_grid_items(
     mode_evals: list[dict[str, Any]],
