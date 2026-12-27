@@ -345,7 +345,7 @@ header[data-testid="stHeader"],
   background: transparent !important;
   box-shadow: none !important;
 }}
-.block-container {{ padding-top: 1.2rem !important; padding-bottom: 2.6rem !important; max-width: 1240px; box-sizing: border-box; }}
+.block-container {{ padding-top: 3.0rem !important; padding-bottom: 2.6rem !important; max-width: 1240px; box-sizing: border-box; }}
 .sr-brand-title {{ font-size: 1.66rem; font-weight: 800; color: {INK_CHARCOAL}; letter-spacing: -0.02em; line-height: 1.15; margin: 0; font-family: Georgia, "Noto Serif KR", serif; }}
 .sr-brand-meta {{ font-size: 0.84rem; color: {TEXT_MUTED}; font-weight: 500; margin-top: 4px; font-variant-numeric: tabular-nums; }}
 .sr-bento {{ background: {BG_CARD}; border: 1px solid {BORDER_HAIRLINE}; border-radius: 14px; box-shadow: 0 4px 16px rgba(31, 36, 33, 0.05); padding: 18px 22px; margin-bottom: 14px; }}
@@ -500,14 +500,19 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stHorizontalBlock"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stHorizontalBlock"] {{
+  width: 100% !important;
   align-items: flex-end !important;
-  gap: 12px !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stColumn"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stColumn"] {{
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-end !important;
+  min-width: 0 !important;
+  padding: 0 !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stElementContainer"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stElementContainer"],
@@ -525,6 +530,8 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] {{
   width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100% !important;
   min-height: 40px !important;
   height: 40px !important;
   display: flex !important;
@@ -536,6 +543,11 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   border-radius: 10px !important;
   border: 1px solid #DFD7C8 !important;
   background: #FAF7F1 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label {{
+  width: 100% !important;
+  justify-content: center !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-filter-bar-marker) div[data-testid="stCheckbox"] label,
@@ -762,6 +774,12 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   margin: 0 0 12px 0 !important;
   gap: 0 !important;
 }}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-masthead-card-marker) > div[data-testid="stHorizontalBlock"] {{
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}}
 .sr-masthead-v491 {{
   display: flex;
   align-items: center;
@@ -867,7 +885,18 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) div[data-testid="stHorizontalBlock"],
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) div[data-testid="stHorizontalBlock"] {{
+  width: 100% !important;
   gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}}
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) div[data-testid="stColumn"],
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) div[data-testid="stColumn"] {{
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }}
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .sr-nav-tray-marker) button,
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .sr-nav-tray-marker) button {{
@@ -3076,7 +3105,7 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
     # 3) Compact Filter Strip inside Warm Ivory Bento card bar
     with st.container():
         st.markdown('<span class="sr-filter-bar-marker"></span>', unsafe_allow_html=True)
-        fc1, fc2, fc3, fc4 = st.columns([2.4, 2.2, 2.0, 1.3], vertical_alignment="bottom")
+        fc1, fc2, fc3, fc4 = st.columns([2.2, 2.0, 2.0, 1.3], vertical_alignment="bottom")
         with fc1:
             sec_opt = st.selectbox("섹터 필터", [f"전체 ({len(swing_syms)})"] + SECTOR_ORDER, index=0, key="v41_sw_sec")
         with fc2:
