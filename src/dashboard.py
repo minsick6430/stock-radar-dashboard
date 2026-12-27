@@ -4587,6 +4587,79 @@ def _compute_scatter_metrics_from_ohlcv(ohlcv_df: pd.DataFrame, syms: list[str])
     return pd.DataFrame(rows)
 
 
+def _solve_pin_offsets_2d(
+    items: list[dict[str, Any]],
+    x_min: float,
+    x_max: float,
+    y_min: float,
+    y_max: float,
+    plot_w: float = 780.0,
+    plot_h: float = 340.0,
+) -> list[tuple[float, float]]:
+    """정규화 2D 공간에서 강조 핀 박스 충돌을 반복적으로 해소하고 (ax, ay) 픽셀 오프셋을 반환합니다."""
+    if not items:
+        return []
+    xr = max(1e-6, x_max - x_min)
+    yr = max(1e-6, y_max - y_min)
+
+    nodes = []
+    for i, it in enumerate(items):
+        nx = (float(it["x"]) - x_min) / xr
+        ny = (float(it["y"]) - y_min) / yr
+        plain = str(it.get("plain_text") or "")
+        # approximate box size in normalized [0..1] plot coordinates
+        bw = min(0.24, max(0.115, 0.0115 * len(plain) + 0.036))
+        bh = 0.088
+        # smart initial direction away from plot edges
+        init_dx = -0.055 if nx > 0.62 else (0.045 if nx < 0.25 else (0.04 if i % 2 == 0 else -0.04))
+        init_dy = -0.105 if ny > 0.72 else (0.105 if ny < 0.28 else (0.095 if i % 2 == 0 else -0.095))
+        nodes.append({
+            "ax0": nx, "ay0": ny,
+            "cx": min(1.0 - bw * 0.55, max(bw * 0.55, nx + init_dx)),
+            "cy": min(0.95 - bh * 0.55, max(0.05 + bh * 0.55, ny + init_dy)),
+            "bw": bw, "bh": bh,
+        })
+
+    pad_x, pad_y = 0.018, 0.018
+    for _ in range(55):
+        # pairwise repulsion between overlapping pill boxes
+        for i in range(len(nodes)):
+            for j in range(i + 1, len(nodes)):
+                a, b = nodes[i], nodes[j]
+                dx = b["cx"] - a["cx"]
+                dy = b["cy"] - a["cy"]
+                need_x = (a["bw"] + b["bw"]) * 0.5 + pad_x
+                need_y = (a["bh"] + b["bh"]) * 0.5 + pad_y
+                if abs(dx) < need_x and abs(dy) < need_y:
+                    ov_x = need_x - abs(dx)
+                    ov_y = need_y - abs(dy)
+                    sx = 1.0 if dx >= 0 else -1.0
+                    sy = 1.0 if dy >= 0 else -1.0
+                    # push primarily along the smaller overlap axis
+                    if ov_y <= ov_x * 1.15:
+                        push = ov_y * 0.55
+                        a["cy"] -= sy * push
+                        b["cy"] += sy * push
+                    else:
+                        push = ov_x * 0.55
+                        a["cx"] -= sx * push
+                        b["cx"] += sx * push
+        # gentle tether to anchor dot + clamp inside viewport
+        for nd in nodes:
+            nd["cx"] += (nd["ax0"] - nd["cx"]) * 0.03
+            nd["cy"] += (nd["ay0"] - nd["cy"]) * 0.03
+            nd["cx"] = min(0.98 - nd["bw"] * 0.5, max(0.02 + nd["bw"] * 0.5, nd["cx"]))
+            nd["cy"] = min(0.96 - nd["bh"] * 0.5, max(0.06 + nd["bh"] * 0.5, nd["cy"]))
+
+    out: list[tuple[float, float]] = []
+    for nd in nodes:
+        # Plotly annotation ax/ay: +ax is right, +ay is DOWN (opposite to y data axis)
+        ax_px = (nd["cx"] - nd["ax0"]) * plot_w
+        ay_px = -(nd["cy"] - nd["ay0"]) * plot_h
+        out.append((round(ax_px, 1), round(ay_px, 1)))
+    return out
+
+
 def build_depth_pin_scatter_v5(
     df: pd.DataFrame,
     x_col: str,
@@ -4600,6 +4673,8 @@ def build_depth_pin_scatter_v5(
     color_mode: str = "판정별",
     label_mode: str = "주요만",
     zone_rect: tuple[float, float, float, float, str] | None = None,
+    zone_label_pos: str = "top-left",
+    diag_lower_zone: tuple[float, float, str] | None = None,
     y_is_pct: bool = True,
 ) -> tuple[go.Figure, list[str]]:
     """3계층 2.5D 입체 핀 산점도 (배경 구간 음영 → 중간 비교군 점 → 전면 매수 검토 핀)."""
@@ -4617,10 +4692,54 @@ def build_depth_pin_scatter_v5(
         fig.update_layout(height=420, plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9")
         return fig, []
 
-    # Layer 1: Zone shading + dynamic strategy dashed reference line
+    x_min_d, x_max_d = float(work["_x"].min()), float(work["_x"].max())
+    y_min_d, y_max_d = float(work["_y"].min()), float(work["_y"].max())
+    x_pad = max(1.5, (x_max_d - x_min_d) * 0.10)
+    y_pad = max(1.5, (y_max_d - y_min_d) * 0.12)
+    xr0, xr1 = x_min_d - x_pad, x_max_d + x_pad
+    yr0, yr1 = y_min_d - y_pad, y_max_d + y_pad
+
+    # Layer 1: Zone shading + reference line
     shapes: list[dict[str, Any]] = []
     annotations: list[dict[str, Any]] = []
-    if zone_rect is not None:
+
+    if diag_lower_zone is not None:
+        d_min, d_max, d_lbl = diag_lower_zone
+        d_span = max(1.0, d_max - d_min)
+        xr0 = min(xr0, d_min - d_span * 0.04)
+        xr1 = max(xr1, d_max + d_span * 0.04)
+        yr0 = min(yr0, d_min - d_span * 0.04)
+        yr1 = max(yr1, d_max + d_span * 0.04)
+        # Triangular polygon strictly BELOW y = x (현재 52주 낙폭 < 1년 평균 낙폭)
+        tri_path = f"M {d_min:.2f},{d_min:.2f} L {d_max:.2f},{d_max:.2f} L {d_max:.2f},{d_min:.2f} Z"
+        shapes.append({
+            "type": "path", "xref": "x", "yref": "y", "path": tri_path,
+            "fillcolor": "rgba(44, 110, 73, 0.08)",
+            "line": {"width": 0}, "layer": "below",
+        })
+        # Diagonal y = x dashed reference line
+        shapes.append({
+            "type": "line", "xref": "x", "yref": "y",
+            "x0": d_min, "x1": d_max, "y0": d_min, "y1": d_max,
+            "line": {"color": "#8A633C", "width": 1.6, "dash": "dash"},
+            "layer": "below",
+        })
+        annotations.append({
+            "x": d_min + d_span * 0.10, "y": d_min + d_span * 0.13,
+            "xref": "x", "yref": "y",
+            "text": "평소와 동일선 (y = x)",
+            "showarrow": False, "xanchor": "left", "yanchor": "bottom",
+            "font": {"size": 10.5, "color": "#8A633C"},
+        })
+        annotations.append({
+            "x": d_max - d_span * 0.03, "y": d_min + d_span * 0.05,
+            "xref": "x", "yref": "y",
+            "text": d_lbl,
+            "showarrow": False, "xanchor": "right", "yanchor": "bottom",
+            "font": {"size": 10.5, "color": "#2C6E49"},
+        })
+
+    elif zone_rect is not None:
         x0, x1, y0, y1, z_lbl = zone_rect
         shapes.append({
             "type": "rect", "xref": "x", "yref": "y",
@@ -4628,109 +4747,220 @@ def build_depth_pin_scatter_v5(
             "fillcolor": "rgba(44, 110, 73, 0.08)",
             "line": {"width": 0}, "layer": "below",
         })
+        zw = max(1e-6, x1 - x0)
+        zh = max(1e-6, y1 - y0)
+        if zone_label_pos == "bottom-right":
+            lx, ly, xa, ya = x1 - zw * 0.04, y0 + zh * 0.06, "right", "bottom"
+        elif zone_label_pos == "top-right":
+            lx, ly, xa, ya = x1 - zw * 0.04, y1 - zh * 0.06, "right", "top"
+        elif zone_label_pos == "bottom-left":
+            lx, ly, xa, ya = x0 + zw * 0.04, y0 + zh * 0.06, "left", "bottom"
+        else:
+            lx, ly, xa, ya = x0 + zw * 0.04, y1 - zh * 0.06, "left", "top"
         annotations.append({
-            "x": (x0 + x1) / 2.0, "y": y0 + (y1 - y0) * 0.14,
-            "xref": "x", "yref": "y", "text": z_lbl,
-            "showarrow": False, "font": {"size": 11, "color": "#2C6E49"},
+            "x": lx, "y": ly, "xref": "x", "yref": "y", "text": z_lbl,
+            "showarrow": False, "xanchor": xa, "yanchor": ya,
+            "font": {"size": 10.5, "color": "#2C6E49"},
         })
 
-    if dd_thr is not None:
-        x_min, x_max = float(work["_x"].min()), float(work["_x"].max())
-        pad = max(1.0, (x_max - x_min) * 0.08)
+    if dd_thr is not None and diag_lower_zone is None:
+        yr1 = max(yr1, dd_thr + max(2.0, (y_max_d - y_min_d) * 0.08))
         shapes.append({
             "type": "line", "xref": "x", "yref": "y",
-            "x0": x_min - pad, "x1": x_max + pad, "y0": dd_thr, "y1": dd_thr,
+            "x0": xr0, "x1": xr1, "y0": dd_thr, "y1": dd_thr,
             "line": {"color": "#A67C52", "width": 1.6, "dash": "dash"},
             "layer": "below",
         })
         annotations.append({
-            "x": x_min, "y": dd_thr, "xref": "x", "yref": "y",
+            "x": xr0 + (xr1 - xr0) * 0.02, "y": dd_thr, "xref": "x", "yref": "y",
             "text": f"{mode} 기준선 ({_fmt_dd_thresh(dd_thr)})",
             "showarrow": False, "xanchor": "left", "yanchor": "top",
-            "yshift": -4, "font": {"size": 11, "color": "#8A633C"},
+            "yshift": -4, "font": {"size": 10.5, "color": "#8A633C"},
         })
 
+    sec_palette_list = [
+        "#2C6E49", "#1F6F78", "#1D3557", "#A67C52",
+        "#9E3E2E", "#6D597A", "#6A7F4F", "#52524E", "#457B9D",
+    ]
     sec_palette = {
-        sec: col for sec, col in zip(
-            SECTOR_ORDER,
-            ["#2C6E49", "#1F6F78", "#A67C52", "#5B6770", "#7D5A7B", "#3B6978", "#8C583A", "#5C7A52", "#7A6A4F"],
-        )
+        sec: sec_palette_list[i % len(sec_palette_list)]
+        for i, sec in enumerate(SECTOR_ORDER)
     }
 
     work["_code"] = work["symbol"].map(lambda s: str((eval_map.get(s) or {}).get("decision") or "SKIP").upper())
+    work["_sector"] = work["symbol"].map(sector_of)
     hero_df = work[work["_code"] == "PLAN_BUY"].copy()
     bg_df = work[work["_code"] != "PLAN_BUY"].copy()
 
-    # Layer 2: Midground muted comparison dots
-    if not bg_df.empty:
-        bg_colors = (
-            [sec_palette.get(sector_of(s), "#9E978B") for s in bg_df["symbol"]]
-            if color_mode == "섹터별"
-            else ["#A8A095" for _ in bg_df["symbol"]]
-        )
-        bg_hover = [
-            f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
-            if y_is_pct else
-            f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
-            for s, c, xv, yv in zip(bg_df["symbol"], bg_df["_code"], bg_df["_x"], bg_df["_y"])
-        ]
-        fig.add_trace(go.Scatter(
-            x=bg_df["_x"], y=bg_df["_y"], mode="markers",
-            name="비교군 (보류·관망)",
-            marker={"size": 9, "color": bg_colors, "opacity": 0.62, "line": {"color": "#FFFDF9", "width": 1}},
-            hovertext=bg_hover, hoverinfo="text",
-        ))
+    # Layer 2 & 3 markers + dynamic legend
+    if color_mode == "섹터별":
+        present_secs = [s for s in SECTOR_ORDER if s in set(work["_sector"].tolist())]
+        extra_secs = [s for s in sorted(set(work["_sector"].tolist())) if s not in present_secs]
+        ordered_secs = present_secs + extra_secs
+        for sec in ordered_secs:
+            scol = sec_palette.get(sec, "#7A746B")
+            sub_bg = bg_df[bg_df["_sector"] == sec]
+            sub_hr = hero_df[hero_df["_sector"] == sec]
+            if not sub_bg.empty:
+                bg_hover = [
+                    f"<b>{ko_name(s)}</b> ({s})<br>섹터: {sec}<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+                    if y_is_pct else
+                    f"<b>{ko_name(s)}</b> ({s})<br>섹터: {sec}<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+                    for s, c, xv, yv in zip(sub_bg["symbol"], sub_bg["_code"], sub_bg["_x"], sub_bg["_y"])
+                ]
+                fig.add_trace(go.Scatter(
+                    x=sub_bg["_x"], y=sub_bg["_y"], mode="markers",
+                    name=sec, legendgroup=sec,
+                    marker={"size": 9.5, "color": scol, "opacity": 0.78, "line": {"color": "#FFFDF9", "width": 1.1}},
+                    hovertext=bg_hover, hoverinfo="text",
+                ))
+            else:
+                # Ensure sector still appears in legend if all its stocks are hero pins
+                fig.add_trace(go.Scatter(
+                    x=[None], y=[None], mode="markers",
+                    name=sec, legendgroup=sec,
+                    marker={"size": 9.5, "color": scol, "opacity": 0.85},
+                    hoverinfo="skip",
+                ))
+            if not sub_hr.empty:
+                hr_hover = [
+                    f"<b>{ko_name(s)}</b> ({s})<br>섹터: {sec}<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+                    if y_is_pct else
+                    f"<b>{ko_name(s)}</b> ({s})<br>섹터: {sec}<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+                    for s, xv, yv in zip(sub_hr["symbol"], sub_hr["_x"], sub_hr["_y"])
+                ]
+                fig.add_trace(go.Scatter(
+                    x=sub_hr["_x"], y=sub_hr["_y"], mode="markers",
+                    name=sec, legendgroup=sec, showlegend=False,
+                    marker={"size": 13, "color": scol, "opacity": 1.0, "line": {"color": "#2C6E49", "width": 2.6}},
+                    hovertext=hr_hover, hoverinfo="text",
+                ))
+    else:
+        if not bg_df.empty:
+            bg_hover = [
+                f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+                if y_is_pct else
+                f"<b>{ko_name(s)}</b> ({s})<br>판정: {_verdict_badge_style(c)[0]}<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+                for s, c, xv, yv in zip(bg_df["symbol"], bg_df["_code"], bg_df["_x"], bg_df["_y"])
+            ]
+            fig.add_trace(go.Scatter(
+                x=bg_df["_x"], y=bg_df["_y"], mode="markers",
+                name="비교군 (보류·관망)",
+                marker={"size": 9, "color": "#A8A095", "opacity": 0.65, "line": {"color": "#FFFDF9", "width": 1}},
+                hovertext=bg_hover, hoverinfo="text",
+            ))
+        if not hero_df.empty:
+            hero_hover = [
+                f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
+                if y_is_pct else
+                f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
+                for s, xv, yv in zip(hero_df["symbol"], hero_df["_x"], hero_df["_y"])
+            ]
+            fig.add_trace(go.Scatter(
+                x=hero_df["_x"], y=hero_df["_y"], mode="markers",
+                name="매수 검토 (강조 핀)",
+                marker={"size": 12.5, "color": "#2C6E49", "line": {"color": "#FFFDF9", "width": 2}},
+                hovertext=hero_hover, hoverinfo="text",
+            ))
 
-    # Layer 3: Front hero 2.5D elevated pins for active-strategy 매수 검토
+    # Layer 3: Front hero pin callouts with iterative 2D anti-collision offset solver
     hero_syms: list[str] = []
+    hero_norm_boxes: list[tuple[float, float, float, float]] = []
     if not hero_df.empty:
-        hero_hover = [
-            f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}%"
-            if y_is_pct else
-            f"<b>{ko_name(s)}</b> ({s})<br>판정: 매수 검토<br>{x_title}: {xv:.1f}<br>{y_title}: {yv:.1f}"
-            for s, xv, yv in zip(hero_df["symbol"], hero_df["_x"], hero_df["_y"])
-        ]
-        fig.add_trace(go.Scatter(
-            x=hero_df["_x"], y=hero_df["_y"], mode="markers",
-            name="매수 검토 (강조 핀)",
-            marker={"size": 12, "color": "#2C6E49", "line": {"color": "#FFFDF9", "width": 2}},
-            hovertext=hero_hover, hoverinfo="text",
-        ))
         hero_df = hero_df.sort_values("_y", ascending=True)
-        offsets = [(-28, -26), (18, -32), (-16, -48), (22, -22), (-24, 24), (20, 26)]
-        for i, (_, r) in enumerate(hero_df.iterrows()):
+        pin_items: list[dict[str, Any]] = []
+        for _, r in hero_df.iterrows():
             s = r["symbol"]
-            hero_syms.append(s)
-            ax, ay = offsets[i % len(offsets)]
+            sec = r["_sector"]
             yv = float(r["_y"])
             val_txt = f"{yv:.1f}%" if y_is_pct else f"{yv:.1f}"
-            annotations.append({
-                "x": float(r["_x"]), "y": yv, "xref": "x", "yref": "y",
-                "text": f"<b>● {ko_name(s)}</b> {val_txt}",
-                "showarrow": True, "arrowhead": 0, "arrowwidth": 1.3, "arrowcolor": "#2C6E49",
-                "ax": ax, "ay": ay,
-                "bgcolor": "#FFFDF9", "bordercolor": "#2C6E49", "borderwidth": 1.4, "borderpad": 4,
-                "font": {"size": 11.5, "color": "#1F2421"},
+            plain = f"● {ko_name(s)} {val_txt}"
+            pin_items.append({
+                "symbol": s, "sector": sec, "x": float(r["_x"]), "y": yv,
+                "val_txt": val_txt, "plain_text": plain,
             })
+        offsets = _solve_pin_offsets_2d(pin_items, xr0, xr1, yr0, yr1)
+        xr_span = max(1e-6, xr1 - xr0)
+        yr_span = max(1e-6, yr1 - yr0)
+        for it, (ax_px, ay_px) in zip(pin_items, offsets):
+            s = it["symbol"]
+            hero_syms.append(s)
+            dot_col = sec_palette.get(it["sector"], "#2C6E49") if color_mode == "섹터별" else "#2C6E49"
+            annotations.append({
+                "x": it["x"], "y": it["y"], "xref": "x", "yref": "y",
+                "text": f'<span style="color:{dot_col};">●</span> <b>{ko_name(s)}</b> {it["val_txt"]}',
+                "showarrow": True, "arrowhead": 0, "arrowwidth": 1.3, "arrowcolor": "#2C6E49",
+                "ax": ax_px, "ay": ay_px,
+                "bgcolor": "#FFFDF9", "bordercolor": "#2C6E49", "borderwidth": 1.4, "borderpad": 4,
+                "font": {"size": 11, "color": "#1F2421"},
+            })
+            cx_n = (it["x"] - xr0) / xr_span + ax_px / 780.0
+            cy_n = (it["y"] - yr0) / yr_span - ay_px / 340.0
+            bw = min(0.24, max(0.115, 0.0115 * len(it["plain_text"]) + 0.036))
+            hero_norm_boxes.append((cx_n - bw * 0.55, cy_n - 0.055, cx_n + bw * 0.55, cy_n + 0.055))
 
-    # If user selects 전체 labels, show subtle non-clashing text labels for bg points too
+    # Secondary labels in 전체 mode: muted 9.5px with collision-aware textposition alternation
     if label_mode == "전체" and not bg_df.empty:
-        fig.add_trace(go.Scatter(
-            x=bg_df["_x"], y=bg_df["_y"], mode="text",
-            text=[ko_name(s) for s in bg_df["symbol"]],
-            textposition="top center",
-            textfont={"size": 10, "color": "#554F46"},
-            showlegend=False, hoverinfo="skip",
-        ))
+        xr_span = max(1e-6, xr1 - xr0)
+        yr_span = max(1e-6, yr1 - yr0)
+        placed_boxes: list[tuple[float, float, float, float]] = list(hero_norm_boxes)
+        pos_candidates = [
+            ("top center", 0.0, 0.042),
+            ("bottom center", 0.0, -0.042),
+            ("middle right", 0.055, 0.0),
+            ("middle left", -0.055, 0.0),
+            ("top right", 0.045, 0.036),
+            ("top left", -0.045, 0.036),
+            ("bottom right", 0.045, -0.036),
+            ("bottom left", -0.045, -0.036),
+        ]
+        by_pos: dict[str, tuple[list[float], list[float], list[str]]] = {}
+        for _, r in bg_df.iterrows():
+            nm = ko_name(r["symbol"])
+            nx = (float(r["_x"]) - xr0) / xr_span
+            ny = (float(r["_y"]) - yr0) / yr_span
+            lw = min(0.14, max(0.055, 0.0105 * len(nm) + 0.018))
+            lh = 0.042
+            chosen = None
+            for pos_name, dx, dy in pos_candidates:
+                bx0 = nx + dx - lw * 0.5
+                by0 = ny + dy - lh * 0.5
+                bx1 = bx0 + lw
+                by1 = by0 + lh
+                if bx0 < -0.02 or bx1 > 1.02 or by0 < -0.02 or by1 > 1.02:
+                    continue
+                hit = any(not (bx1 < px0 or bx0 > px1 or by1 < py0 or by0 > py1) for px0, py0, px1, py1 in placed_boxes)
+                if not hit:
+                    chosen = (pos_name, (bx0, by0, bx1, by1))
+                    break
+            if chosen is not None:
+                pname, box = chosen
+                placed_boxes.append(box)
+                bx, by, bt = by_pos.setdefault(pname, ([], [], []))
+                bx.append(float(r["_x"]))
+                by.append(float(r["_y"]))
+                bt.append(nm)
+        for pname, (xs_l, ys_l, ts_l) in by_pos.items():
+            fig.add_trace(go.Scatter(
+                x=xs_l, y=ys_l, mode="text",
+                text=ts_l,
+                textposition=pname,
+                textfont={"size": 9.5, "color": "#6E675C"},
+                showlegend=False, hoverinfo="skip",
+            ))
 
     fig.update_layout(
         title={"text": title, "font": {"size": 15, "color": "#1F2421"}},
         shapes=shapes, annotations=annotations,
         plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9",
-        height=440, margin={"l": 56, "r": 24, "t": 52, "b": 48},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "right", "x": 1.0, "font": {"size": 11.5}},
-        xaxis={"title": x_title, "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46"},
-        yaxis={"title": y_title, "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46", "ticksuffix": "%" if y_is_pct else ""},
+        height=445, margin={"l": 56, "r": 24, "t": 62 if color_mode == "섹터별" else 54, "b": 48},
+        legend={
+            "orientation": "h", "yanchor": "bottom", "y": 1.01,
+            "xanchor": "right", "x": 1.0,
+            "font": {"size": 10.5 if color_mode == "섹터별" else 11.5, "color": "#3C3730"},
+        },
+        xaxis={"title": x_title, "range": [xr0, xr1], "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46"},
+        yaxis={"title": y_title, "range": [yr0, yr1], "gridcolor": "#ECE6DA", "zeroline": False, "color": "#554F46", "ticksuffix": "%" if y_is_pct else ""},
     )
     return fig, hero_syms
 
@@ -4752,6 +4982,11 @@ def build_tile_correlation_heatmap_v5(ohlcv_df: pd.DataFrame, syms: list[str], l
     corr = rets[cols].corr().fillna(0.0)
     names = [ko_name(s) for s in cols]
     z = corr.values
+    overlap_pairs = 0
+    for i in range(len(cols)):
+        for j in range(i + 1, len(cols)):
+            if float(z[i, j]) >= 0.70:
+                overlap_pairs += 1
     txt = [[f"{v:.2f}" for v in row] for row in z]
     fig.add_trace(go.Heatmap(
         z=z, x=names, y=names, text=txt, texttemplate="%{text}",
@@ -4768,7 +5003,7 @@ def build_tile_correlation_heatmap_v5(ohlcv_df: pd.DataFrame, syms: list[str], l
         xaxis={"tickangle": -30, "color": "#554F46"},
         yaxis={"autorange": "reversed", "color": "#554F46"},
     )
-    return fig, len(cols)
+    return fig, overlap_pairs
 
 
 def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
@@ -4840,72 +5075,131 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
             sub_ind = sw_base[sw_base["symbol"].map(sector_of) == sec_opt].copy()
 
         active_buy_syms = [s for s in sub_ind["symbol"].tolist() if (eval_map.get(s) or {}).get("decision") == "PLAN_BUY"]
-        buy_names = ", ".join(ko_name(s) for s in active_buy_syms[:3]) or "없음"
-        summary_txt = f"<b>{html.escape(mode)}({_fmt_dd_thresh(dd_thr)})</b> 기준 매수 검토 <b>{len(active_buy_syms)}개</b> · 주요 후보: {html.escape(buy_names)}"
-        st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
-
-        hero_jump_syms: list[str] = []
+        summary_txt = ""
         guide_txt = "떠 있는 녹색 핀이 핵심 후보, 옅은 점은 나머지 비교군입니다."
+        jump_candidates: list[str] = []
+        fig: go.Figure | None = None
 
         if choice == "지금 싸졌나?":
             xs = pd.to_numeric(sub_ind["vol_20d_ann_pct"], errors="coerce").dropna() if "vol_20d_ann_pct" in sub_ind.columns else pd.Series(dtype=float)
             ys = pd.to_numeric(sub_ind["drawdown_52w_pct"], errors="coerce").dropna() if "drawdown_52w_pct" in sub_ind.columns else pd.Series(dtype=float)
+            # Rank lowest-volatility deep-drawdown buy candidates
+            rank_df = sub_ind.copy()
+            rank_df["_v"] = pd.to_numeric(rank_df["vol_20d_ann_pct"], errors="coerce") if "vol_20d_ann_pct" in rank_df.columns else float("nan")
+            rank_df["_d"] = pd.to_numeric(rank_df["drawdown_52w_pct"], errors="coerce") if "drawdown_52w_pct" in rank_df.columns else float("nan")
+            buy_rank = rank_df[rank_df["symbol"].isin(set(active_buy_syms))].sort_values(["_v", "_d"], ascending=[True, True], na_position="last")
+            if not buy_rank.empty:
+                jump_candidates = buy_rank["symbol"].head(3).tolist()
+            else:
+                jump_candidates = rank_df.sort_values(["_d", "_v"], ascending=[True, True], na_position="last")["symbol"].head(3).tolist()
+            buy_names = ", ".join(ko_name(s) for s in jump_candidates) or "없음"
+            summary_txt = f"<b>{html.escape(mode)}({_fmt_dd_thresh(dd_thr)})</b> 기준 매수 검토 <b>{len(active_buy_syms)}개</b> · 저변동·과낙폭 후보: {html.escape(buy_names)}"
             zone = (float(xs.min()), float(xs.median()), float(ys.min()), min(dd_thr, float(ys.median())), "스윙 매력 구간 (저변동 · 과낙폭)") if (not xs.empty and not ys.empty) else None
-            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+            st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
+            fig, _ = build_depth_pin_scatter_v5(
                 sub_ind, "vol_20d_ann_pct", "drawdown_52w_pct",
                 "20일 변동성 (연환산 %)", "52주 낙폭 (%)",
                 "위험·낙폭 분포 (3계층 입체 핀)",
-                eval_map, mode, dd_thr=dd_thr, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+                eval_map, mode, dd_thr=dd_thr, color_mode=color_mode, label_mode=label_mode,
+                zone_rect=zone, zone_label_pos="top-right", y_is_pct=True,
             )
-            st.plotly_chart(fig, width="stretch")
             guide_txt = "떠 있는 녹색 핀이 핵심 후보, 왼쪽 아래일수록 변동성은 낮고 낙폭은 깊은 매력 자리입니다."
 
         elif choice == "떨어지는 칼날인가?":
             m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
-            zone = (15.0, 35.0, float(m_df["ret_20d"].min()), 0.0, "과매도 · 단기 반등 점검") if (not m_df.empty and m_df["ret_20d"].notna().any()) else None
-            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+            if not m_df.empty and "rsi14" in m_df.columns and "ret_20d" in m_df.columns:
+                rsi_s = pd.to_numeric(m_df["rsi14"], errors="coerce")
+                r20_s = pd.to_numeric(m_df["ret_20d"], errors="coerce")
+                n_rsi = int((rsi_s < 35.0).sum())
+                n_neg = int((r20_s < 0.0).sum())
+                rk = m_df.assign(_rsi=rsi_s, _r20=r20_s).sort_values(["_rsi", "_r20"], ascending=[True, True], na_position="last")
+                jump_candidates = rk["symbol"].head(3).tolist()
+                names_txt = ", ".join(ko_name(s) for s in jump_candidates) or "없음"
+                summary_txt = f"단기 과매도(RSI&lt;35) <b>{n_rsi}개</b> · 20일 하락 <b>{n_neg}개</b> · 반등 점검: {html.escape(names_txt)}"
+                zone = (15.0, 35.0, float(r20_s.min()), 0.0, "과매도 · 단기 반등 점검") if r20_s.notna().any() else None
+            else:
+                summary_txt = "단기 과매도 · 20일 탄력 집계 가능한 가격 이력이 부족합니다."
+                zone = None
+            st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
+            fig, _ = build_depth_pin_scatter_v5(
                 m_df, "rsi14", "ret_20d",
                 "RSI(14)", "최근 20일 수익률 (%)",
                 "과매도 · 단기 탄력 분포 (3계층 입체 핀)",
-                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode,
+                zone_rect=zone, zone_label_pos="top-left", y_is_pct=True,
             )
-            st.plotly_chart(fig, width="stretch")
             guide_txt = "왼쪽 아래는 단기 과매도 구간입니다. 바닥 다지기와 거래량을 함께 확인하세요."
 
         elif choice == "평소보다 깊은 조정인가?":
             m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
-            zone = (float(m_df["avg_dd_1y"].median()), 0.0, float(m_df["cur_dd_1y"].min()), dd_thr, "평소보다 깊은 조정 구간") if (not m_df.empty and m_df["avg_dd_1y"].notna().any()) else None
-            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+            if not m_df.empty and "avg_dd_1y" in m_df.columns and "cur_dd_1y" in m_df.columns:
+                ax_s = pd.to_numeric(m_df["avg_dd_1y"], errors="coerce")
+                cy_s = pd.to_numeric(m_df["cur_dd_1y"], errors="coerce")
+                gap_s = cy_s - ax_s
+                valid = ax_s.notna() & cy_s.notna()
+                n_deep = int((gap_s[valid] < 0.0).sum())
+                rk = m_df[valid].assign(_gap=gap_s[valid]).sort_values("_gap", ascending=True)
+                jump_candidates = rk["symbol"].head(3).tolist()
+                names_txt = ", ".join(ko_name(s) for s in jump_candidates) or "없음"
+                summary_txt = f"1년 평균보다 깊은 조정(현재&lt;평균) <b>{n_deep}개</b> · 이례적 낙폭 확대: {html.escape(names_txt)}"
+                d_min = float(min(ax_s[valid].min(), cy_s[valid].min())) if valid.any() else -50.0
+                d_max = float(max(ax_s[valid].max(), cy_s[valid].max(), 0.0)) if valid.any() else 0.0
+                diag_zone = (d_min, d_max, "평소보다 깊은 조정 구간 (현재 < 평균)") if valid.any() else None
+            else:
+                summary_txt = "1년 평균 낙폭 대비 비교 가능한 가격 이력이 부족합니다."
+                diag_zone = None
+            st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
+            fig, _ = build_depth_pin_scatter_v5(
                 m_df, "avg_dd_1y", "cur_dd_1y",
                 "1년 평균 낙폭 (%)", "현재 52주 낙폭 (%)",
                 "평균 낙폭 대비 현재 조정 깊이 (3계층 입체 핀)",
-                eval_map, mode, dd_thr=dd_thr, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode,
+                diag_lower_zone=diag_zone, y_is_pct=True,
             )
-            st.plotly_chart(fig, width="stretch")
-            guide_txt = "기준선 아래로 더 깊게 내려올수록 과거 평균 대비 이례적인 조정 구간입니다."
+            guide_txt = "점선(y=x) 아래 삼각 음영일수록 과거 1년 평균보다 이례적으로 더 깊이 눌린 종목입니다."
 
         elif choice == "종목끼리 너무 겹치나?":
             hm_syms = sub_ind["symbol"].head(12).tolist()
-            fig, _ = build_tile_correlation_heatmap_v5(ohlcv_df, hm_syms, sec_opt)
-            st.plotly_chart(fig, width="stretch")
-            hero_jump_syms = hm_syms[:3]
+            fig, overlap_pairs = build_tile_correlation_heatmap_v5(ohlcv_df, hm_syms, sec_opt)
+            jump_candidates = hm_syms[:3]
+            names_txt = ", ".join(ko_name(s) for s in jump_candidates) or "없음"
+            summary_txt = f"상관계수 <b>0.70 이상</b> 동행 겹침 쌍 <b>{overlap_pairs}개</b> · 확인 대상: {html.escape(names_txt)}"
+            st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
             guide_txt = "0.70 이상 붉은 타일은 함께 출렁이는 겹침 종목이며, 옅은 초록색일수록 분산 효과가 큽니다."
 
         elif choice == "시장 대비 누가 버티나?":
             m_df = _compute_scatter_metrics_from_ohlcv(ohlcv_df, sub_ind["symbol"].tolist())
-            merged = sub_ind[["symbol", "vol_20d_ann_pct"]].merge(m_df, on="symbol", how="inner") if not m_df.empty else pd.DataFrame()
-            zone = (float(merged["vol_20d_ann_pct"].min()), float(merged["vol_20d_ann_pct"].median()), 0.0, max(5.0, float(merged["ret_60d"].max())), "저변동 · 상대 강세 구간") if (not merged.empty and merged["ret_60d"].notna().any()) else None
-            fig, hero_jump_syms = build_depth_pin_scatter_v5(
+            merged = sub_ind[["symbol", "vol_20d_ann_pct"]].merge(m_df, on="symbol", how="inner") if (not m_df.empty and "vol_20d_ann_pct" in sub_ind.columns) else pd.DataFrame()
+            if not merged.empty and "ret_60d" in merged.columns:
+                r60_s = pd.to_numeric(merged["ret_60d"], errors="coerce")
+                vol_s = pd.to_numeric(merged["vol_20d_ann_pct"], errors="coerce")
+                pos_df = merged[r60_s > 0.0].assign(_v=vol_s[r60_s > 0.0], _r=r60_s[r60_s > 0.0]).sort_values(["_v", "_r"], ascending=[True, False], na_position="last")
+                n_pos = int(len(pos_df))
+                if not pos_df.empty:
+                    jump_candidates = pos_df["symbol"].head(3).tolist()
+                else:
+                    jump_candidates = merged.assign(_r=r60_s).sort_values("_r", ascending=False, na_position="last")["symbol"].head(3).tolist()
+                names_txt = ", ".join(ko_name(s) for s in jump_candidates) or "없음"
+                summary_txt = f"최근 60일 플러스 방어 <b>{n_pos}개</b> · 저변동 상대 강세: {html.escape(names_txt)}"
+                zone = (float(vol_s.min()), float(vol_s.median()), 0.0, max(5.0, float(r60_s.max())), "저변동 · 상대 강세 구간") if (r60_s.notna().any() and vol_s.notna().any()) else None
+            else:
+                summary_txt = "60일 방어력 비교 가능한 가격 이력이 부족합니다."
+                zone = None
+            st.markdown(_insight_banner(summary_txt), unsafe_allow_html=True)
+            fig, _ = build_depth_pin_scatter_v5(
                 merged, "vol_20d_ann_pct", "ret_60d",
                 "20일 변동성 (연환산 %)", "최근 60거래일 수익률 (%)",
                 "변동성 대비 60일 방어력 (3계층 입체 핀)",
-                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode, zone_rect=zone, y_is_pct=True,
+                eval_map, mode, dd_thr=None, color_mode=color_mode, label_mode=label_mode,
+                zone_rect=zone, zone_label_pos="bottom-right", y_is_pct=True,
             )
-            st.plotly_chart(fig, width="stretch")
             guide_txt = "왼쪽 위 핀일수록 변동성은 낮으면서 최근 60거래일 동안 잘 버틴 종목입니다."
 
-        # Footer bar: 보는 법 + 3 real interactive 연구소 바로가기 pill buttons
-        jump_candidates = (active_buy_syms or hero_jump_syms or sub_ind["symbol"].tolist())[:3]
+        if fig is not None:
+            st.plotly_chart(fig, width="stretch")
+
+        # Footer bar: 보는 법 + 3 question-specific interactive 연구소 바로가기 pill buttons
+        jump_candidates = (jump_candidates or active_buy_syms or sub_ind["symbol"].tolist())[:3]
         fc_l, fc_r = st.columns([3.0, 2.2], vertical_alignment="center")
         with fc_l:
             st.markdown(_guide_html(guide_txt), unsafe_allow_html=True)
