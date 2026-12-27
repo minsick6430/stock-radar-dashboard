@@ -9,6 +9,7 @@ metrics, short interest, beta, next earnings date, and top 5 news items for ONLY
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -89,9 +90,9 @@ def _extract_analyst_counts(ticker: Any) -> dict[str, Any]:
         if rec is None or getattr(rec, "empty", True):
             return out
         row = rec.iloc[0]
-        buy = int((row.get("strongBuy") or 0) + (row.get("buy") or 0))
-        hold = int(row.get("hold") or 0)
-        sell = int((row.get("sell") or 0) + (row.get("strongSell") or 0))
+        buy = (_safe_int(row.get("strongBuy")) or 0) + (_safe_int(row.get("buy")) or 0)
+        hold = _safe_int(row.get("hold")) or 0
+        sell = (_safe_int(row.get("sell")) or 0) + (_safe_int(row.get("strongSell")) or 0)
         total = buy + hold + sell
         if total > 0:
             out.update({
@@ -262,7 +263,7 @@ def fetch_symbol_research(yf_module: Any, symbol: str) -> dict[str, Any]:
         "currentRatio": _safe_float(info.get("currentRatio")),
         "sharesOutstanding": _safe_float(info.get("sharesOutstanding")),
         "beta": _safe_float(info.get("beta")),
-        "shortPercentOfFloat": _safe_float(info.get("shortPercentOfFloat")),
+        "shortPercentOfFloat": (lambda v: round(v / 100.0, 6) if (v is not None and v > 1.0) else v)(_safe_float(info.get("shortPercentOfFloat"))),
         "shortRatio": _safe_float(info.get("shortRatio")),
         "nextEarningsDate": _extract_next_earnings_date(ticker, info),
         "news": news,
@@ -287,13 +288,39 @@ def main() -> int:
     failed: list[str] = []
 
     for idx, sym in enumerate(swing_syms, 1):
-        try:
-            symbols_out[sym] = fetch_symbol_research(yf, sym)
-            ok_cnt += 1
-        except Exception as exc:
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            try:
+                symbols_out[sym] = fetch_symbol_research(yf, sym)
+                ok_cnt += 1
+                last_exc = None
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    time.sleep(0.5)
+        if last_exc is not None:
             failed.append(sym)
-            print(f"[WARN] research fetch failed {sym} ({exc}) [{idx}/{len(swing_syms)}]")
+            print(f"[WARN] research fetch failed {sym} ({last_exc}) [{idx}/{len(swing_syms)}]")
         time.sleep(SLEEP_SEC)
+
+    # Minimum-count overwrite guard: never clobber a healthy snapshot with a partial/0-ticker run
+    existing_cnt = 0
+    if OUT_PATH.exists():
+        try:
+            prev = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            existing_cnt = int(prev.get("symbol_count") or len(prev.get("symbols") or {}))
+        except Exception:
+            existing_cnt = 0
+
+    min_required = max(1, int(len(swing_syms) * 0.5)) if existing_cnt >= int(len(swing_syms) * 0.5) else 1
+    if ok_cnt == 0 or (existing_cnt > 0 and ok_cnt < min_required):
+        print(
+            f"[GUARD] Kept existing research snapshot (existing={existing_cnt}, new_ok={ok_cnt}, "
+            f"min_required={min_required})."
+        )
+        print(f"[SUMMARY] Research collect aborted by guard: ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)}")
+        return 0
 
     payload = {
         "generated_at_utc": datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -304,9 +331,12 @@ def main() -> int:
     }
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp_path = OUT_PATH.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp_path, OUT_PATH)
     size_kb = OUT_PATH.stat().st_size / 1024.0
     print(f"[RESEARCH] Saved {ok_cnt} / {len(swing_syms)} swing symbols -> {OUT_PATH} ({size_kb:.1f} KB, failed={len(failed)})")
+    print(f"[SUMMARY] Research collect complete: ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)}")
     if failed:
         print(f"[WARN] Failed research symbols ({len(failed)}): {', '.join(failed[:30])}")
     return 0

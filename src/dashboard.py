@@ -552,15 +552,15 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
   box-shadow: 0 3px 12px rgba(31, 36, 33, 0.04) !important;
   margin-bottom: 14px !important;
 }}
-.sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; align-items: stretch; }}
-.sr-lab-pillar {{ display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }}
-.sr-lab-pillar-foot {{ margin-top: auto; padding-top: 10px; }}
+.sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; align-items: stretch; }}
+.sr-lab-pillar {{ display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 15px 17px !important; }}
+.sr-lab-pillar-foot {{ margin-top: auto; padding-top: 6px; }}
 .sr-lab-badge {{ display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }}
-.sr-kpi-grid-2x2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }}
-.sr-kpi-tile {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 10px 12px; }}
+.sr-kpi-grid-2x2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }}
+.sr-kpi-tile {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 8px 10px; }}
 .sr-kpi-tile-lbl {{ font-size: 11.5px; color: {TEXT_MUTED}; font-weight: 600; margin-bottom: 3px; }}
 .sr-kpi-tile-val {{ font-size: 15px; font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; line-height: 1.25; }}
-.sr-hbar-group {{ margin: 0 0 11px 0; }}
+.sr-hbar-group {{ margin: 0 0 8px 0; }}
 .sr-hbar-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }}
 .sr-hbar-lbl {{ font-weight: 600; color: {INK_CHARCOAL}; }}
 .sr-hbar-val {{ font-weight: 700; color: {INK_CHARCOAL}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
@@ -568,7 +568,7 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 .sr-hbar-track {{ height: 9px; border-radius: 999px; background: #EFE9DE; overflow: hidden; position: relative; }}
 .sr-hbar-fill {{ height: 100%; border-radius: 999px; }}
 .sr-vol-scale {{ display: flex; justify-content: space-between; font-size: 10.5px; color: {TEXT_MUTED}; margin-top: 3px; }}
-.sr-takeaway-box {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: {INK_CHARCOAL}; line-height: 1.45; margin-bottom: 10px; }}
+.sr-takeaway-box {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 10px; padding: 7px 10px; font-size: 12px; color: {INK_CHARCOAL}; line-height: 1.4; margin-bottom: 8px; }}
 .sr-chip-row {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
 .sr-pill-chip {{ display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #FAF7F1; border: 1px solid #E2D9C9; color: {INK_CHARCOAL}; white-space: nowrap; }}
 .sr-mini-split {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }}
@@ -584,11 +584,11 @@ div[data-testid="stVerticalBlock"]:has(> div[data-testid="element-container"] .s
 .sr-ma-chip {{ background: #FAF7F1; border: 1px solid #EAE2D5; border-radius: 8px; padding: 6px 4px; text-align: center; }}
 .sr-ma-chip-k {{ font-size: 10.5px; color: {TEXT_MUTED}; font-weight: 600; }}
 .sr-ma-chip-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
-.sr-surp-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px 0; }}
+.sr-surp-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 4px 0 8px 0; }}
 .sr-surp-chip {{ border-radius: 8px; padding: 6px 6px; text-align: center; border: 1px solid #EAE2D5; background: #FAF7F1; }}
 .sr-surp-k {{ font-size: 10px; color: {TEXT_MUTED}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .sr-surp-v {{ font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }}
-.sr-mini-news {{ display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px 0; }}
+.sr-mini-news {{ display: flex; flex-direction: column; gap: 5px; margin: 0 0 8px 0; }}
 .sr-mini-news-row {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #FAF7F1; border: 1px solid #EAE2D5; }}
 .sr-mini-news-t {{ font-size: 11.5px; color: {INK_CHARCOAL}; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }}
 .sr-mini-news-a {{ font-size: 11px; font-weight: 700; color: #2C6E49; text-decoration: none; white-space: nowrap; flex-shrink: 0; }}
@@ -1010,21 +1010,23 @@ def build_full_indicators_table_html(sub: pd.DataFrame, currency: str, usd_krw: 
 
 
 def format_price(usd_price: float | None, currency: str, usd_krw: float | None) -> str:
-    if usd_price is None or pd.isna(usd_price):
+    val = _num(usd_price)
+    if val is None:
         return "-"
-    val = float(usd_price)
-    if currency == "KRW" and usd_krw and usd_krw > 0:
-        krw_val = round(val * float(usd_krw), -1)
+    fx = _num(usd_krw)
+    if currency == "KRW" and fx is not None and fx > 0:
+        krw_val = round(val * fx, -1)
         return f"{krw_val:,.0f}원"
     return f"${val:,.2f}"
 
 
 def convert_price(usd_price: float | None, currency: str, usd_krw: float | None) -> float | None:
-    if usd_price is None or pd.isna(usd_price):
+    val = _num(usd_price)
+    if val is None:
         return None
-    val = float(usd_price)
-    if currency == "KRW" and usd_krw and usd_krw > 0:
-        return round(val * float(usd_krw), -1)
+    fx = _num(usd_krw)
+    if currency == "KRW" and fx is not None and fx > 0:
+        return round(val * fx, -1)
     return val
 
 
@@ -2960,16 +2962,20 @@ def _num(val: Any) -> float | None:
 
 
 def _fmt_pct(val: float | None, decimals: int = 1, signed: bool = False) -> str:
-    if val is None:
+    n = _num(val)
+    if n is None:
         return "집계 없음"
-    return f"{val:+.{decimals}f}%" if signed else f"{val:.{decimals}f}%"
+    return f"{n:+.{decimals}f}%" if signed else f"{n:.{decimals}f}%"
 
 
 def _fmt_krw_usd_compact(usd_val: float | None, currency: str, usd_krw: float | None) -> str:
-    if usd_val is None:
+    n = _num(usd_val)
+    if n is None:
         return "집계 없음"
-    if currency == "KRW" and usd_krw and usd_krw > 0:
-        krw = usd_val * float(usd_krw)
+    usd_val = n
+    fx = _num(usd_krw)
+    if currency == "KRW" and fx is not None and fx > 0:
+        krw = usd_val * fx
         if abs(krw) >= 1e12:
             return f"{krw / 1e12:.2f}조원"
         if abs(krw) >= 1e8:
@@ -3509,8 +3515,8 @@ def build_pillar_cards_html(
         f'<div class="sr-vol-scale"><span>0배</span><span>0.7 한산</span><span>1.3 활발</span><span>2.0배+</span></div>'
         f'</div>'
         f'{surp_html}'
-        f'<div class="sr-lab-pillar-foot">'
         f'{mini_news_html}'
+        f'<div class="sr-lab-pillar-foot">'
         f'<div class="sr-takeaway-box">{html.escape(takeaway)}</div>'
         f'<div class="sr-chip-row"><span class="sr-pill-chip">{html.escape(news_chip)}</span></div>'
         f'</div></div>'
@@ -3682,8 +3688,13 @@ def build_pillar_cards_html(
 
     # ---- Card 3: 3. 가격 · 시장 기대치 (D12: 90일 제거, 텍스트 전용 밸류에이션) ----
     val_rows_html, raw_val_items = build_research_valuation_card_html(res, today_date=today_date)
-    buy, hold, sell = res.get("analystBuy"), res.get("analystHold"), res.get("analystSell")
-    total = res.get("analystTotal") or res.get("analystCount")
+    b_n, h_n, s_n = _num(res.get("analystBuy")), _num(res.get("analystHold")), _num(res.get("analystSell"))
+    buy = int(b_n) if b_n is not None and b_n >= 0 else None
+    hold = int(h_n) if h_n is not None and h_n >= 0 else None
+    sell = int(s_n) if s_n is not None and s_n >= 0 else None
+    tot_raw = _num(res.get("analystTotal"))
+    cnt_raw = _num(res.get("analystCount"))
+    total = int(tot_raw) if tot_raw is not None and tot_raw > 0 else (int(cnt_raw) if cnt_raw is not None and cnt_raw > 0 else None)
     if buy is not None and hold is not None and sell is not None and (buy + hold + sell) > 0:
         tot = buy + hold + sell
         bp, hp, sp = buy * 100.0 / tot, hold * 100.0 / tot, sell * 100.0 / tot
@@ -3720,7 +3731,7 @@ def build_pillar_cards_html(
     else:
         target_html = '<div class="sr-muted" style="font-size:12px;margin-bottom:8px;">시장 눈높이 막대: 집계 없음</div>'
 
-    u30, d30 = int(res.get("upgrades30d") or 0), int(res.get("downgrades30d") or 0)
+    u30, d30 = int(_num(res.get("upgrades30d")) or 0), int(_num(res.get("downgrades30d")) or 0)
     rec_est = trend.get("recovery_days_est")
     rec_txt = f"평균 약 {rec_est}거래일" if rec_est is not None else "이력 부족"
 

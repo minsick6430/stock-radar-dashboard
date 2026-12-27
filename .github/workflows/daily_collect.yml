@@ -87,6 +87,7 @@ jobs:
                   res = subprocess.run(
                       [sys.executable, "src/fetch_bars.py", "--symbol", sym],
                       check=False,
+                      timeout=30,
                   )
                   if res.returncode == 0:
                       ok_cnt += 1
@@ -189,6 +190,21 @@ jobs:
           print(f"[SUMMARY] Fetched {len(fetched_sw)} / {len(sw_syms)} swing symbols")
           if missing:
               print(f"[WARN] Missing swing symbols ({len(missing)}): {', '.join(missing[:20])}")
+          PYEOF
+
+      - name: Validate snapshot before commit
+        run: |
+          python - << 'PYEOF'
+          import csv
+          from pathlib import Path
+          ind_path = Path("data/cloud/indicators_latest.csv")
+          if not ind_path.exists():
+              raise SystemExit("[GUARD] indicators_latest.csv missing; aborting commit.")
+          with ind_path.open("r", encoding="utf-8") as f:
+              rows = sum(1 for _ in csv.DictReader(f))
+          if rows < 10:
+              raise SystemExit(f"[GUARD] indicators_latest.csv too small ({rows} rows); aborting commit.")
+          print(f"[GUARD] Snapshot valid: indicators_latest.csv has {rows} rows.")
           PYEOF
 
       - name: Commit and push updated cloud snapshot
