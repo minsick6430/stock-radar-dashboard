@@ -4865,10 +4865,13 @@ def build_depth_pin_scatter_v5(
             "layer": "below",
         })
         annotations.append({
-            "x": d_min + d_span * 0.06, "y": d_min + d_span * 0.09,
+            "x": d_min + d_span * 0.62, "y": d_min + d_span * 0.66,
             "xref": "x", "yref": "y",
             "text": "평소와 동일선 (y = x)",
-            "showarrow": False, "xanchor": "left", "yanchor": "bottom",
+            "showarrow": False, "xanchor": "right", "yanchor": "bottom",
+            "yshift": 4,
+            "bgcolor": "rgba(255, 253, 249, 0.90)",
+            "bordercolor": "rgba(138, 99, 60, 0.35)", "borderwidth": 1, "borderpad": 3,
             "font": {"size": 9.8, "color": "#8A633C"},
         })
         # Place zone pill CLEANLY OUTSIDE the shaded triangle (below bottom edge)
@@ -4896,16 +4899,14 @@ def build_depth_pin_scatter_v5(
             "line": {"color": "rgba(44, 110, 73, 0.40)", "width": 1.1, "dash": "dash"},
             "layer": "below",
         })
-        # Place zone label pill CLEANLY OUTSIDE the shaded box (above its top border)
-        zx_mid = (x0 + x1) * 0.5
+        # Place zone label pill CLEANLY in top-left paper margin (zero collision with ANY scatter dot)
         annotations.append({
-            "x": zx_mid, "y": y1,
-            "xref": "x", "yref": "y",
+            "x": 0.0, "y": 1.03,
+            "xref": "paper", "yref": "paper",
             "text": f"<b>{html.escape(z_lbl)}</b>",
-            "showarrow": False, "xanchor": "center", "yanchor": "bottom",
-            "yshift": 5,
+            "showarrow": False, "xanchor": "left", "yanchor": "bottom",
             "bgcolor": "#2C6E49", "bordercolor": "#2C6E49", "borderwidth": 1, "borderpad": 3,
-            "font": {"size": 10.0, "color": "#FFFDF9"},
+            "font": {"size": 9.8, "color": "#FFFDF9"},
         })
         work["_in_zone"] = (work["_x"] >= x0) & (work["_x"] <= x1) & (work["_y"] >= y0) & (work["_y"] <= y1)
     else:
@@ -5076,12 +5077,9 @@ def build_depth_pin_scatter_v5(
             py_t = (d_min_z - yr0) / yr_span
             zone_pill_norm = (px_r - pw_n, py_t - 0.09, px_r + 0.01, py_t + 0.01)
         elif zone_rect is not None:
-            zx0_r, zx1_r, zy0_r, zy1_r, z_lbl_z = zone_rect
+            zx0_r, zx1_r, zy0_r, zy1_r, _z_lbl_z = zone_rect
             zone_box_norm = ((zx0_r - xr0) / xr_span, (zy0_r - yr0) / yr_span, (zx1_r - xr0) / xr_span, (zy1_r - yr0) / yr_span)
-            px_m = (((zx0_r + zx1_r) * 0.5) - xr0) / xr_span
-            pw_n = min(0.40, max(0.16, 0.013 * len(z_lbl_z) + 0.04))
-            py_b = (zy1_r - yr0) / yr_span
-            zone_pill_norm = (px_m - pw_n * 0.5, py_b, px_m + pw_n * 0.5, py_b + 0.09)
+            zone_pill_norm = None
 
         offsets = _solve_pin_offsets_2d(
             pin_items, xr0, xr1, yr0, yr1,
@@ -5163,7 +5161,7 @@ def build_depth_pin_scatter_v5(
         title={"text": title, "font": {"size": 14.5, "color": "#1F2421"}, "x": 0.02, "xanchor": "left"},
         shapes=shapes, annotations=annotations,
         plot_bgcolor="#FFFDF9", paper_bgcolor="#FFFDF9",
-        height=435, margin={"l": 54, "r": 18, "t": 68 if color_mode == "섹터별" else 56, "b": 46},
+        height=435, margin={"l": 54, "r": 18, "t": 76 if color_mode == "섹터별" else 64, "b": 46},
         legend={
             "orientation": "h", "yanchor": "bottom", "y": 1.02,
             "xanchor": "right", "x": 1.0,
@@ -5872,18 +5870,18 @@ def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
 
         # Footer bar: 보는 법 + 3 question-specific interactive 연구소 바로가기 pill buttons
         jump_candidates = (jump_candidates or active_buy_syms or sub_ind["symbol"].tolist())[:3]
-        fc_l, fc_r = st.columns([3.0, 2.2], vertical_alignment="center")
+        fc_l, fc_r = st.columns([2.35, 2.85], vertical_alignment="center")
         with fc_l:
             st.markdown(_guide_html(guide_txt), unsafe_allow_html=True)
         with fc_r:
             if jump_candidates:
-                jcols = st.columns([1.2] + [1.0] * len(jump_candidates), gap="small", vertical_alignment="center")
+                jcols = st.columns([0.95] + [1.18] * len(jump_candidates), gap="small", vertical_alignment="center")
                 with jcols[0]:
-                    st.markdown('<div style="font-size:12px;font-weight:700;color:#554F46;text-align:right;white-space:nowrap;">연구소 바로가기</div>', unsafe_allow_html=True)
+                    st.markdown('<div style="font-size:11.5px;font-weight:700;color:#554F46;text-align:right;white-space:nowrap;">연구소 바로가기</div>', unsafe_allow_html=True)
                 for idx, jsym in enumerate(jump_candidates):
                     with jcols[idx + 1]:
                         st.button(
-                            ko_name(jsym)[:6],
+                            ko_name(jsym)[:10],
                             key=f"v50_chart_jump_{choice}_{idx}_{jsym}",
                             on_click=_cb_jump_to_lab,
                             args=(jsym,),
