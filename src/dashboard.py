@@ -296,6 +296,7 @@ GROUP_COLORS = {
 PRESET_KO = {
     "conservative": "보수형",
     "baseline": "기본형",
+    "balanced": "균형형",
     "active": "적극형",
 }
 HISTORY_KO = {
@@ -474,6 +475,31 @@ div.st-key-v41_chart_mode div[role="radiogroup"] > label[data-checked="true"] p,
   font-size: 14px !important;
 }}
 .sr-nav-divider {{ height: 1px; background: #E5DED1; margin: 12px 0 16px 0; }}
+.sr-lab-grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }}
+.sr-lab-grid-4 {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }}
+.sr-lab-kv {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; font-size: 13.5px; }}
+.sr-lab-kv:last-child {{ border-bottom: none; }}
+.sr-lab-k {{ color: {TEXT_MUTED}; font-weight: 500; }}
+.sr-lab-v {{ color: {INK_CHARCOAL}; font-weight: 700; text-align: right; }}
+.sr-range-track {{ position: relative; height: 10px; background: #ECE6DA; border-radius: 999px; margin: 12px 0 8px 0; overflow: visible; }}
+.sr-range-fill {{ position: absolute; top: 0; bottom: 0; border-radius: 999px; background: #2C6E49; opacity: 0.28; }}
+.sr-range-dot {{ position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 999px; background: #1F2421; border: 2px solid #FFFDF9; transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(31,36,33,0.28); }}
+.sr-range-mean {{ position: absolute; top: -3px; bottom: -3px; width: 2px; background: #2C6E49; transform: translateX(-50%); }}
+.sr-consensus-bar {{ display: flex; height: 12px; width: 100%; border-radius: 999px; overflow: hidden; background: #ECE6DA; margin: 8px 0 10px 0; }}
+.sr-val-row {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #EFE9DE; }}
+.sr-val-row:last-child {{ border-bottom: none; }}
+.sr-val-name {{ font-size: 13.5px; font-weight: 700; color: {INK_CHARCOAL}; }}
+.sr-val-desc {{ font-size: 12.5px; color: {TEXT_MUTED}; margin-top: 2px; line-height: 1.4; }}
+.sr-news-row {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE9DE; }}
+.sr-news-row:last-child {{ border-bottom: none; }}
+.sr-news-title {{ font-size: 13.5px; font-weight: 600; color: {INK_CHARCOAL}; line-height: 1.4; }}
+.sr-news-meta {{ font-size: 12px; color: {TEXT_MUTED}; margin-top: 2px; }}
+.sr-open-link {{ color: #2C6E49 !important; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap; padding: 3px 8px; border-radius: 8px; background: #EAF2ED; }}
+.sr-open-link:hover {{ background: #DCEAE2; }}
+@media (max-width: 820px) {{
+  .sr-lab-grid-2 {{ grid-template-columns: 1fr; }}
+  .sr-lab-grid-4 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+}}
 .sr-kpi-card {{
   background: #FFFDF9;
   border: 1px solid #E2DBD0;
@@ -738,6 +764,13 @@ def build_rule_matrix_table_html(matrix: list[dict[str, Any]], currency: str, us
         st_ko = HISTORY_KO.get(str(r.get("history_status", "")).lower(), "정상")
         c_ko = DECISION_KO.get(str(r.get("conservative_decision", "")).upper(), "관망")
         b_ko = DECISION_KO.get(str(r.get("baseline_decision", "")).upper(), "관망")
+        bal_raw = r.get("balanced_decision")
+        if bal_raw:
+            bal_ko = DECISION_KO.get(str(bal_raw).upper(), "관망")
+        elif dd_num is not None:
+            bal_ko = "매수 검토" if dd_num <= -12.5 else "관망"
+        else:
+            bal_ko = "데이터 부족"
         a_ko = DECISION_KO.get(str(r.get("active_decision", "")).upper(), "관망")
         body.append(
             f'<tr>'
@@ -747,12 +780,13 @@ def build_rule_matrix_table_html(matrix: list[dict[str, Any]], currency: str, us
             f'<td class="ctr" style="color:{TEXT_MUTED};">{html.escape(st_ko)}</td>'
             f'<td class="ctr">{pill_html(c_ko)}</td>'
             f'<td class="ctr">{pill_html(b_ko)}</td>'
+            f'<td class="ctr">{pill_html(bal_ko)}</td>'
             f'<td class="ctr">{pill_html(a_ko)}</td>'
             f'</tr>'
         )
     return (
         f'<div class="sr-table-card"><table class="sr-table">'
-        f'<thead><tr><th>종목</th><th class="num">{price_hdr}</th><th class="num">52주 낙폭</th><th class="ctr">상태</th><th class="ctr">보수형</th><th class="ctr">기본형</th><th class="ctr">적극형</th></tr></thead>'
+        f'<thead><tr><th>종목</th><th class="num">{price_hdr}</th><th class="num">52주 낙폭</th><th class="ctr">상태</th><th class="ctr">보수형</th><th class="ctr">기본형</th><th class="ctr">균형형</th><th class="ctr">적극형</th></tr></thead>'
         f'<tbody>{"".join(body)}</tbody>'
         f'</table></div>'
     )
@@ -1214,6 +1248,7 @@ def load_all_bundle(base_dir: Path | None = None, allow_fx_network: bool = True)
     plan_path, plan_src = resolve_data_file("paper_plan_swing_latest.json", root)
     rule_path, rule_src = resolve_data_file("rule_comparison_latest.json", root)
     filings_path, filings_src = resolve_data_file("filings_latest.csv", root)
+    research_path, _ = resolve_data_file("research_snapshot.json", root)
 
     snapshot_meta = load_json_safe(meta_path)
     last_run = load_json_safe(run_path)
@@ -1221,6 +1256,7 @@ def load_all_bundle(base_dir: Path | None = None, allow_fx_network: bool = True)
     paper_plan = load_json_safe(plan_path)
     rule_comp = load_json_safe(rule_path)
     filings_df = load_csv_safe(filings_path)
+    research_snapshot = load_json_safe(research_path) or {}
     ohlcv_df, bars_src = load_ohlcv_with_fallback(root)
     umbrella_map = load_umbrella_map(root)
 
@@ -1242,6 +1278,7 @@ def load_all_bundle(base_dir: Path | None = None, allow_fx_network: bool = True)
         "paper_plan": paper_plan,
         "rule_comp": rule_comp,
         "filings_df": filings_df,
+        "research_snapshot": research_snapshot,
         "ohlcv_df": ohlcv_df,
         "umbrella_map": umbrella_map,
         "is_cloud": is_cloud,
@@ -2319,10 +2356,13 @@ def render_home_tab(bundle: dict[str, Any], currency: str) -> None:
         st.markdown(blocks["top_grid_html"], unsafe_allow_html=True)
         st.markdown(blocks["sector_html"], unsafe_allow_html=True)
         st.markdown(blocks["badges_html"], unsafe_allow_html=True)
-        rule_comp = bundle.get("rule_comp")
-        if rule_comp and rule_comp.get("presets"):
-            st.markdown('<div class="sr-mini-sub">규칙 비교표 (보수형 / 기본형 / 적극형)</div>', unsafe_allow_html=True)
-            st.markdown(build_preset_cards_html(rule_comp.get("presets") or []), unsafe_allow_html=True)
+        presets_4 = resolve_strategy_presets(bundle.get("indicators_df"), bundle["swing_symbols"], bundle.get("rule_comp"))
+        ro_cards = "".join(
+            build_strategy_card_html(pi, is_active=(pi["mode"] == DEFAULT_STRATEGY_MODE)).replace("sr-ov-card sr-ov-card-strategy", "sr-preset-card")
+            for pi in presets_4
+        )
+        st.markdown('<div class="sr-mini-sub">규칙 비교표 (보수형 / 기본형 / 균형형 / 적극형)</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sr-lab-grid-4">{ro_cards}</div>', unsafe_allow_html=True)
         st.markdown(blocks["filings_html"], unsafe_allow_html=True)
 
     left_col, right_col = st.columns([6, 4], gap="medium")
@@ -2354,9 +2394,11 @@ def filter_swing_evals_by_verdict(evals: list[dict[str, Any]], active_verdict: s
     ]
 
 
+DEFAULT_STRATEGY_MODE = "균형형"
 STRATEGY_DEFAULTS = [
     {"mode": "보수형", "code": "conservative", "dd": -20.0, "cap": 2, "accent": "#A67C52", "tint": "#F7F1E8"},
     {"mode": "기본형", "code": "baseline", "dd": -15.0, "cap": 3, "accent": "#2C6E49", "tint": "#EAF2ED"},
+    {"mode": "균형형", "code": "balanced", "dd": -12.5, "cap": 4, "accent": "#1F6F78", "tint": "#E7F3F4"},
     {"mode": "적극형", "code": "active", "dd": -10.0, "cap": 4, "accent": "#1D3557", "tint": "#EBF0F6"},
 ]
 
@@ -2581,8 +2623,8 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
 
     # 전략 모드 상태만 먼저 계산 (카드 UI는 '스윙 종목별 점검 결과' 아래에 배치)
     presets = resolve_strategy_presets(ind_df, swing_syms, rule_comp)
-    if "swing_strategy_mode" not in st.session_state or st.session_state["swing_strategy_mode"] not in {"보수형", "기본형", "적극형"}:
-        st.session_state["swing_strategy_mode"] = "기본형"
+    if "swing_strategy_mode" not in st.session_state or st.session_state["swing_strategy_mode"] not in {"보수형", "기본형", "균형형", "적극형"}:
+        st.session_state["swing_strategy_mode"] = DEFAULT_STRATEGY_MODE
     active_mode = st.session_state["swing_strategy_mode"]
     active_preset = presets[1] if len(presets) > 1 else presets[0]
     for p_info in presets:
@@ -2672,7 +2714,7 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
 
     # 4) 전략 모드 선택 (보수형 / 기본형 / 적극형) — 단일 클릭형 투명 오버레이 카드
     st.markdown('<div class="sr-section-title">전략 모드 선택 (클릭 시 전체 100종목 즉시 재평가)</div>', unsafe_allow_html=True)
-    sc_cols = st.columns(3, gap="small")
+    sc_cols = st.columns(4, gap="small")
     for idx, p_info in enumerate(presets):
         with sc_cols[idx]:
             render_overlay_card_button(
@@ -2691,6 +2733,671 @@ def render_swing_tab(bundle: dict[str, Any], currency: str) -> None:
             shown_matrix = matrix if (show_all or not sec_opt.startswith("전체") or q) else matrix[:25]
             st.markdown(build_rule_matrix_table_html(shown_matrix, currency, usd_krw), unsafe_allow_html=True)
 
+# ==============================================================================
+# v4.6 종목 연구소 (100% 민식이의 100 스윙 전용, 무료 yfinance 스냅샷 연동)
+# ==============================================================================
+
+def _num(val: Any) -> float | None:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        n = float(val)
+        return None if (n != n or n in (float("inf"), float("-inf"))) else n
+    except (TypeError, ValueError):
+        return None
+
+
+def _fmt_pct(val: float | None, decimals: int = 1, signed: bool = False) -> str:
+    if val is None:
+        return "집계 없음"
+    return f"{val:+.{decimals}f}%" if signed else f"{val:.{decimals}f}%"
+
+
+def _fmt_krw_usd_compact(usd_val: float | None, currency: str, usd_krw: float | None) -> str:
+    if usd_val is None:
+        return "집계 없음"
+    if currency == "KRW" and usd_krw and usd_krw > 0:
+        krw = usd_val * float(usd_krw)
+        if abs(krw) >= 1e12:
+            return f"{krw / 1e12:.2f}조원"
+        if abs(krw) >= 1e8:
+            return f"{krw / 1e8:.1f}억원"
+        return f"{krw:,.0f}원"
+    if abs(usd_val) >= 1e9:
+        return f"${usd_val / 1e9:.2f}B"
+    if abs(usd_val) >= 1e6:
+        return f"${usd_val / 1e6:.1f}M"
+    return f"${usd_val:,.2f}"
+
+
+def _d_day_label(iso_date: str | None, prefix: str = "실적", today_date: Any = None) -> tuple[str, str]:
+    """ISO 날짜를 한국어 D-Day 배지 텍스트와 종류('future'|'past'|'none')로 변환."""
+    if not iso_date:
+        return (f"{prefix} 미정" if prefix == "실적" else "무배당"), "none"
+    try:
+        target = datetime.fromisoformat(str(iso_date)[:10]).date()
+        ref = today_date or datetime.now(tz=KST).date()
+        diff = (target - ref).days
+        if diff > 0:
+            return f"{prefix} D-{diff}", "future"
+        if diff == 0:
+            return f"{prefix} 오늘", "future"
+        if prefix == "배당락일":
+            return f"최근 배당락일 ({target.isoformat()})", "past"
+        return f"최근 {prefix} ({target.isoformat()})", "past"
+    except Exception:
+        return (f"{prefix} 미정" if prefix == "실적" else "무배당"), "none"
+
+
+def _valuation_pill(label: str, fg: str = "#5F5B53", bg: str = "#EFECE6") -> str:
+    return f'<span class="sr-pill" style="color:{fg};background:{bg};white-space:nowrap;">{html.escape(label)}</span>'
+
+
+def _judge_multiple(val: float | None, low: float, high: float) -> tuple[str, str, str]:
+    if val is None or val <= 0:
+        return "집계 없음", "#7A746A", "#ECE7DE"
+    if val < low:
+        return "저렴", "#23533A", "#E6F0EA"
+    if val <= high:
+        return "비슷", "#5F5B53", "#EFECE6"
+    return "비쌈", "#8C3B32", "#F4E4E2"
+
+
+def _get_symbol_research(bundle: dict[str, Any], symbol: str) -> dict[str, Any]:
+    snap = bundle.get("research_snapshot") or {}
+    syms = snap.get("symbols") if isinstance(snap, dict) else {}
+    if isinstance(syms, dict):
+        data = syms.get(symbol.upper())
+        if isinstance(data, dict):
+            return data
+    return {}
+
+
+def _compute_trend_metrics(ohlcv_df: pd.DataFrame, symbol: str) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "ma_gaps": {},
+        "alignment": "집계 없음",
+        "rsi14": None,
+        "ret_5d": None,
+        "ret_20d": None,
+        "ret_60d": None,
+        "mdd_1y": None,
+        "high_52w": None,
+        "low_52w": None,
+    }
+    if ohlcv_df is None or ohlcv_df.empty or "symbol" not in ohlcv_df.columns or "close" not in ohlcv_df.columns:
+        return out
+    sub = ohlcv_df[ohlcv_df["symbol"].astype(str).str.strip().str.upper() == symbol.upper()].copy()
+    if sub.empty:
+        return out
+    if "date" in sub.columns:
+        sub = sub.sort_values("date")
+    closes = pd.to_numeric(sub["close"], errors="coerce").dropna().reset_index(drop=True)
+    if len(closes) < 5:
+        return out
+    last = float(closes.iloc[-1])
+    for w in (20, 60, 120, 200):
+        if len(closes) >= w:
+            ma = float(closes.iloc[-w:].mean())
+            if ma > 0:
+                out["ma_gaps"][w] = (last / ma - 1.0) * 100.0
+    if all(w in out["ma_gaps"] for w in (20, 60, 120)):
+        ma20 = float(closes.iloc[-20:].mean())
+        ma60 = float(closes.iloc[-60:].mean())
+        ma120 = float(closes.iloc[-120:].mean())
+        if ma20 > ma60 > ma120:
+            out["alignment"] = "정배열 (단기>중기>장기)"
+        elif ma20 < ma60 < ma120:
+            out["alignment"] = "역배열 (단기<중기<장기)"
+        else:
+            out["alignment"] = "혼조 구간"
+    # RSI(14)
+    if len(closes) >= 15:
+        delta = closes.diff().dropna()
+        gain = delta.clip(lower=0).tail(14).mean()
+        loss = (-delta.clip(upper=0)).tail(14).mean()
+        if loss == 0:
+            out["rsi14"] = 100.0 if gain > 0 else 50.0
+        else:
+            rs = float(gain) / float(loss)
+            out["rsi14"] = 100.0 - (100.0 / (1.0 + rs))
+    # Returns
+    for d, key in ((5, "ret_5d"), (20, "ret_20d"), (60, "ret_60d")):
+        if len(closes) > d:
+            prev = float(closes.iloc[-(d + 1)])
+            if prev > 0:
+                out[key] = (last / prev - 1.0) * 100.0
+    # 1Y MDD & 52W range
+    win = closes.tail(252)
+    out["high_52w"] = float(win.max())
+    out["low_52w"] = float(win.min())
+    roll_max = win.cummax()
+    dd = (win / roll_max - 1.0) * 100.0
+    out["mdd_1y"] = float(dd.min())
+    return out
+
+
+def build_research_summary_header_html(
+    sym: str,
+    ind_row: dict[str, Any],
+    res: dict[str, Any],
+    trend: dict[str, Any],
+    currency: str,
+    usd_krw: float | None,
+    today_date: Any = None,
+) -> str:
+    price = _num(ind_row.get("close"))
+    dd = _num(ind_row.get("drawdown_52w_pct"))
+    price_txt = format_price(price, currency, usd_krw)
+    dd_txt = f"{dd:.1f}%" if dd is not None else "-"
+    sec_txt = html.escape(sector_of(sym))
+
+    earn_txt, earn_kind = _d_day_label(res.get("nextEarningsDate"), prefix="실적", today_date=today_date)
+    earn_fg, earn_bg = ("#8C5E26", "#F5ECDC") if earn_kind == "future" else ("#5F5B53", "#EFECE6")
+
+    div_y = _num(res.get("dividendYield"))
+    ex_iso = res.get("exDividendDate")
+    if div_y is not None and div_y > 0:
+        div_lbl = f"배당 {div_y * 100:.2f}%"
+        ex_lbl, ex_kind = _d_day_label(ex_iso, prefix="배당락일", today_date=today_date)
+        div_badge_txt = f"{div_lbl} · {ex_lbl}" if ex_kind != "none" else div_lbl
+        div_fg, div_bg = ("#23533A", "#E6F0EA") if ex_kind == "future" else ("#5F5B53", "#EFECE6")
+    elif ex_iso:
+        ex_lbl, ex_kind = _d_day_label(ex_iso, prefix="배당락일", today_date=today_date)
+        div_badge_txt = ex_lbl
+        div_fg, div_bg = ("#23533A", "#E6F0EA") if ex_kind == "future" else ("#5F5B53", "#EFECE6")
+    else:
+        div_badge_txt = "무배당"
+        div_fg, div_bg = "#7A746A", "#ECE7DE"
+
+    beta = _num(res.get("beta"))
+    beta_txt = f"베타 {beta:.2f}" if beta is not None else "베타 집계 없음"
+
+    # 52W band position
+    low_52, high_52 = trend.get("low_52w"), trend.get("high_52w")
+    if price is not None and low_52 is not None and high_52 is not None and high_52 > low_52:
+        pos = max(0.0, min(100.0, (price - low_52) / (high_52 - low_52) * 100.0))
+        low_txt = html.escape(format_price(low_52, currency, usd_krw))
+        high_txt = html.escape(format_price(high_52, currency, usd_krw))
+        band_html = (
+            f'<div style="margin-top:10px;">'
+            f'<div style="display:flex;justify-content:space-between;font-size:12px;color:{TEXT_MUTED};">'
+            f'<span>52주 저점 {low_txt}</span><span>현재 위치 {pos:.0f}%</span><span>52주 고점 {high_txt}</span></div>'
+            f'<div class="sr-range-track"><div class="sr-range-fill" style="left:0;width:{pos:.1f}%;"></div>'
+            f'<div class="sr-range-dot" style="left:{pos:.1f}%;"></div></div></div>'
+        )
+    else:
+        band_html = f'<div class="sr-muted" style="font-size:12.5px;margin-top:8px;">52주 가격 범위: 집계 없음</div>'
+
+    return (
+        f'<div class="sr-bento" style="margin-bottom:14px;">'
+        f'<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">'
+        f'<div><div style="font-size:22px;font-weight:800;color:{INK_CHARCOAL};">{ko_span(sym, bold=True)} '
+        f'<span style="font-size:13px;font-weight:600;color:{TEXT_MUTED};">· {sec_txt}</span></div>'
+        f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'
+        f'{_valuation_pill(earn_txt, earn_fg, earn_bg)}'
+        f'{_valuation_pill(div_badge_txt, div_fg, div_bg)}'
+        f'{_valuation_pill(beta_txt, "#2C3531", "#EAE8E2")}'
+        f'</div></div>'
+        f'<div style="text-align:right;">'
+        f'<div style="font-size:24px;font-weight:800;color:{INK_CHARCOAL};">{html.escape(price_txt)}</div>'
+        f'<div style="font-size:13.5px;font-weight:700;color:#9E3824;">52주 고점 대비 {dd_txt}</div>'
+        f'</div></div>'
+        f'{band_html}</div>'
+    )
+
+
+def build_research_hero_thesis_html(
+    sym: str,
+    ind_row: dict[str, Any],
+    res: dict[str, Any],
+    sec_avg_dd: float | None,
+    currency: str,
+    usd_krw: float | None,
+) -> str:
+    price = _num(ind_row.get("close"))
+    dd = _num(ind_row.get("drawdown_52w_pct"))
+    rev_g = _num(res.get("revenueGrowth"))
+    op_m = _num(res.get("operatingMargins"))
+    f_pe = _num(res.get("forwardPE"))
+    t_pe = _num(res.get("trailingPE"))
+    surprises = res.get("earningsSurprises") or []
+
+    # 01. 실적 체력
+    if rev_g is not None or op_m is not None:
+        parts = []
+        if rev_g is not None:
+            parts.append(f"매출이 전년 대비 <b>{rev_g * 100:+.1f}%</b> {'성장' if rev_g >= 0 else '감소'} 중")
+        if op_m is not None:
+            parts.append(f"영업이익률은 <b>{op_m * 100:.1f}%</b>")
+        line1 = f"실적 체력은 {', '.join(parts)}입니다."
+    else:
+        line1 = "실적 성장률·이익률 자료는 집계 대기 중입니다. (수집 후 자동 표시)"
+
+    # 02. 시장 기대치 (가격 부담 수준)
+    pe_use = f_pe if (f_pe is not None and f_pe > 0) else t_pe
+    if pe_use is not None and pe_use > 0:
+        lbl, _, _ = _judge_multiple(pe_use, 18.0, 30.0)
+        line2 = f"이익 대비 현재 주가는 역사적 기준 <b>{lbl}</b> 구간으로, 기대치 부담을 함께 점검해야 합니다."
+    else:
+        line2 = "이익 배수 기준이 아직 집계되지 않아 아래 가격 위치와 섹터 낙폭을 중심으로 살펴보세요."
+
+    # 03. 하락 원인 구분 (실적 쇼크 vs 섹터 동반 조정)
+    last_surp = _num(surprises[0].get("surprisePct")) if (surprises and isinstance(surprises[0], dict)) else None
+    if dd is not None and sec_avg_dd is not None:
+        gap = dd - sec_avg_dd
+        if last_surp is not None and last_surp < -2.0:
+            line3 = f"최근 실적 서프라이즈가 <b>{last_surp:+.1f}%</b>로 부진했고, 섹터 평균({sec_avg_dd:.1f}%) 대비 <b>{gap:+.1f}%p</b> 더 흔들렸습니다."
+        elif abs(gap) <= 4.0:
+            line3 = f"종목 낙폭({dd:.1f}%)이 {html.escape(sector_of(sym))} 섹터 평균({sec_avg_dd:.1f}%)과 비슷해 동반 조정 성격이 짙습니다."
+        elif gap < -4.0:
+            line3 = f"섹터 평균({sec_avg_dd:.1f}%)보다 <b>{abs(gap):.1f}%p</b> 더 빠져 개별 이슈·수급 부담을 확인해 볼 구간입니다."
+        else:
+            line3 = f"섹터 평균({sec_avg_dd:.1f}%)보다 <b>{gap:.1f}%p</b> 덜 빠져 상대적으로 방어력이 양호합니다."
+    else:
+        line3 = "섹터 평균 대비 낙폭과 최근 실적 발표 내용을 함께 대조해 보세요."
+
+    # 시장 눈높이 막대 (현재가 vs 목표가 저/평균/고)
+    t_low, t_mean, t_high = _num(res.get("targetLow")), _num(res.get("targetMean")), _num(res.get("targetHigh"))
+    if price is not None and t_low is not None and t_high is not None and t_high > t_low:
+        lo = min(price, t_low)
+        hi = max(price, t_high)
+        span = hi - lo if hi > lo else 1.0
+        p_pos = (price - lo) / span * 100.0
+        m_pos = (t_mean - lo) / span * 100.0 if t_mean is not None else None
+        l_pos = (t_low - lo) / span * 100.0
+        h_pos = (t_high - lo) / span * 100.0
+        mean_el = f'<div class="sr-range-mean" style="left:{m_pos:.1f}%;"></div>' if m_pos is not None else ""
+        upside = ((t_mean / price - 1.0) * 100.0) if (t_mean is not None and price > 0) else None
+        up_txt = f"평균 목표가 대비 <b>{upside:+.1f}%</b> 여력" if upside is not None else "목표가 범위 집계됨"
+        target_bar = (
+            f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EFE9DE;">'
+            f'<div style="display:flex;justify-content:space-between;font-size:12.5px;color:{TEXT_MUTED};">'
+            f'<span><b style="color:{INK_CHARCOAL};">시장 눈높이 막대</b> · 하단 {html.escape(format_price(t_low, currency, usd_krw))} ~ 상단 {html.escape(format_price(t_high, currency, usd_krw))}</span>'
+            f'<span>{up_txt}</span></div>'
+            f'<div class="sr-range-track">'
+            f'<div class="sr-range-fill" style="left:{l_pos:.1f}%;width:{max(2.0, h_pos - l_pos):.1f}%;"></div>'
+            f'{mean_el}'
+            f'<div class="sr-range-dot" style="left:{p_pos:.1f}%;"></div></div>'
+            f'<div style="font-size:12px;color:{TEXT_MUTED};">검은 점은 현재가, 녹색 세로선은 애널리스트 평균 목표가입니다.</div></div>'
+        )
+    else:
+        target_bar = (
+            f'<div style="margin-top:12px;padding-top:10px;border-top:1px solid #EFE9DE;font-size:12.5px;color:{TEXT_MUTED};">'
+            f'<b style="color:{INK_CHARCOAL};">시장 눈높이 막대</b> · 집계 없음 (목표가 수집 후 표시)</div>'
+        )
+
+    rows = "".join(
+        f'<div class="sr-brief-row"><span class="sr-num-dot">{i:02d}</span><span>{ln}</span></div>'
+        for i, ln in enumerate((line1, line2, line3), 1)
+    )
+    return (
+        f'<div class="sr-bento" style="margin-bottom:14px;">'
+        f'<div class="sr-bento-title"><span>이 주가의 근거 (쉽게 읽기)</span>'
+        f'<span class="sr-bento-sub">AI 예측 점수 없음 · 객관 지표 기반 요약</span></div>'
+        f'{rows}{target_bar}</div>'
+    )
+
+
+def build_research_analyst_card_html(res: dict[str, Any], price: float | None, currency: str, usd_krw: float | None) -> str:
+    buy = res.get("analystBuy")
+    hold = res.get("analystHold")
+    sell = res.get("analystSell")
+    total = res.get("analystTotal") or res.get("analystCount")
+    if buy is not None and hold is not None and sell is not None and (buy + hold + sell) > 0:
+        tot = buy + hold + sell
+        bp, hp, sp = buy * 100.0 / tot, hold * 100.0 / tot, sell * 100.0 / tot
+        bar_html = (
+            f'<div class="sr-consensus-bar">'
+            f'<div style="width:{bp:.1f}%;background:#2C6E49;"></div>'
+            f'<div style="width:{hp:.1f}%;background:#BDB6A8;"></div>'
+            f'<div style="width:{sp:.1f}%;background:#9E3E2E;"></div></div>'
+            f'<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:10px;">'
+            f'<span style="color:#23533A;">매수 {buy}명 ({bp:.0f}%)</span>'
+            f'<span style="color:#5F5B53;">보유 {hold}명 ({hp:.0f}%)</span>'
+            f'<span style="color:#8C3B32;">매도 {sell}명 ({sp:.0f}%)</span></div>'
+        )
+    else:
+        bar_html = '<div class="sr-muted" style="font-size:13px;margin:8px 0 10px 0;">애널리스트 의견: 집계 없음</div>'
+
+    t_mean = _num(res.get("targetMean"))
+    upside = ((t_mean / price - 1.0) * 100.0) if (t_mean is not None and price and price > 0) else None
+    up_txt = f"{upside:+.1f}% ({format_price(t_mean, currency, usd_krw)})" if upside is not None else "집계 없음"
+
+    u30, d30 = int(res.get("upgrades30d") or 0), int(res.get("downgrades30d") or 0)
+    u90, d90 = int(res.get("upgrades90d") or 0), int(res.get("downgrades90d") or 0)
+
+    surprises = res.get("earningsSurprises") or []
+    if surprises:
+        s_chips = []
+        for s_item in surprises[:4]:
+            if not isinstance(s_item, dict):
+                continue
+            sp = _num(s_item.get("surprisePct"))
+            if sp is None:
+                continue
+            fg, bg = ("#23533A", "#E6F0EA") if sp >= 0 else ("#8C3B32", "#F4E4E2")
+            dt = str(s_item.get("date") or "")[:7]
+            s_chips.append(_valuation_pill(f"{dt} {sp:+.1f}%", fg, bg))
+        surp_html = f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">{"".join(s_chips)}</div>' if s_chips else '<span class="sr-muted">집계 없음</span>'
+    else:
+        surp_html = '<span class="sr-muted" style="font-size:12.5px;">최근 4분기 실적 서프라이즈: 집계 없음</span>'
+
+    return (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>애널리스트 의견</span><span class="sr-bento-sub">{f"총 {total}명" if total else "집계 없음"}</span></div>'
+        f'{bar_html}'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">평균 목표가 괴리</span><span class="sr-lab-v">{html.escape(up_txt)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">최근 30일 상향 / 하향</span><span class="sr-lab-v">{u30}건 / {d30}건</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">최근 90일 상향 / 하향</span><span class="sr-lab-v">{u90}건 / {d90}건</span></div>'
+        f'<div style="margin-top:10px;font-size:12.5px;font-weight:700;color:{INK_CHARCOAL};">최근 4분기 실적 서프라이즈</div>'
+        f'{surp_html}</div>'
+    )
+
+
+def build_research_valuation_card_html(res: dict[str, Any], today_date: Any = None) -> tuple[str, list[tuple[str, str]]]:
+    """밸류에이션 (쉬운 풀이) — 카드 본문에는 쉬운 설명 + 비교 알약 배지만 표시하고, 원본 수치는 hover title과 접이식 원본 보기에만 배치."""
+    raw_items: list[tuple[str, str]] = []
+    rows_html: list[str] = []
+
+    def _add_row(name: str, desc: str, raw_val: str, badge: str, fg: str, bg: str) -> None:
+        raw_items.append((name, raw_val))
+        title_attr = html.escape(f"{name}: {raw_val}")
+        rows_html.append(
+            f'<div class="sr-val-row" title="{title_attr}">'
+            f'<div><div class="sr-val-name">{html.escape(name)}</div>'
+            f'<div class="sr-val-desc">{html.escape(desc)}</div></div>'
+            f'{_valuation_pill(badge, fg, bg)}</div>'
+        )
+
+    pe = _num(res.get("forwardPE")) or _num(res.get("trailingPE"))
+    lbl, fg, bg = _judge_multiple(pe, 18.0, 30.0)
+    pe_raw = f"{pe:.1f}배" if pe is not None else "집계 없음"
+    _add_row("PER (이익 대비 주가)", "지금 버는 돈에 비해 주가가 비싼지 싼지 보여줍니다.", pe_raw, lbl, fg, bg)
+
+    pbr = _num(res.get("priceToBook"))
+    lbl, fg, bg = _judge_multiple(pbr, 2.5, 6.0)
+    pbr_raw = f"{pbr:.2f}배" if pbr is not None else "집계 없음"
+    _add_row("PBR (자산 대비 주가)", "회사의 장부상 순자산과 비교한 주가 수준입니다.", pbr_raw, lbl, fg, bg)
+
+    psr = _num(res.get("priceToSalesTrailing12Months"))
+    lbl, fg, bg = _judge_multiple(psr, 3.0, 8.0)
+    psr_raw = f"{psr:.2f}배" if psr is not None else "집계 없음"
+    _add_row("PSR (매출 대비 주가)", "이익이 아직 들쭉날쭉해도 매출 규모로 가늠합니다.", psr_raw, lbl, fg, bg)
+
+    peg = _num(res.get("pegRatio"))
+    lbl, fg, bg = _judge_multiple(peg, 1.0, 2.0)
+    peg_raw = f"{peg:.2f}" if peg is not None else "집계 없음"
+    _add_row("PEG (성장성 반영 가격)", "앞으로의 이익 성장 속도를 감안한 가격 부담입니다.", peg_raw, lbl, fg, bg)
+
+    ev = _num(res.get("enterpriseToEbitda"))
+    lbl, fg, bg = _judge_multiple(ev, 12.0, 20.0)
+    ev_raw = f"{ev:.1f}배" if ev is not None else "집계 없음"
+    _add_row("EV/EBITDA (현금 창출 대비)", "부채까지 포함해 영업으로 버는 현금과 비교합니다.", ev_raw, lbl, fg, bg)
+
+    t_eps, f_eps = _num(res.get("trailingEps")), _num(res.get("forwardEps"))
+    if f_eps is not None and t_eps is not None and t_eps != 0:
+        eps_badge, e_fg, e_bg = ("성장 기대", "#23533A", "#E6F0EA") if f_eps > t_eps else ("둔화 주의", "#8C5E26", "#F5ECDC")
+        eps_raw = f"최근 ${t_eps:.2f} / 예상 ${f_eps:.2f}"
+    elif t_eps is not None:
+        eps_badge, e_fg, e_bg = ("흑자", "#23533A", "#E6F0EA") if t_eps > 0 else ("적자", "#8C3B32", "#F4E4E2")
+        eps_raw = f"최근 ${t_eps:.2f}"
+    else:
+        eps_badge, e_fg, e_bg = "집계 없음", "#7A746A", "#ECE7DE"
+        eps_raw = "집계 없음"
+    _add_row("주당순이익 (EPS)", "주식 1주가 1년간 벌어들인 순이익의 흐름입니다.", eps_raw, eps_badge, e_fg, e_bg)
+
+    div_y = _num(res.get("dividendYield"))
+    ex_iso = res.get("exDividendDate")
+    if div_y is not None and div_y > 0:
+        ex_lbl, ex_kind = _d_day_label(ex_iso, prefix="배당락일", today_date=today_date)
+        d_badge = "양호" if div_y >= 0.02 else "보통"
+        d_fg, d_bg = ("#23533A", "#E6F0EA") if div_y >= 0.02 else ("#5F5B53", "#EFECE6")
+        d_desc = f"주주에게 돌려주는 현금 배당입니다. ({ex_lbl})" if ex_kind != "none" else "주주에게 돌려주는 현금 배당입니다."
+        d_raw = f"{div_y * 100:.2f}% ({ex_iso or '날짜 미정'})"
+    else:
+        d_badge, d_fg, d_bg = "무배당", "#7A746A", "#ECE7DE"
+        d_desc = "현재 배당 대신 사업 재투자·성장에 집중하는 유형입니다."
+        d_raw = "무배당"
+    _add_row("배당수익률 / 배당락일", d_desc, d_raw, d_badge, d_fg, d_bg)
+
+    card_html = (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>밸류에이션 (쉬운 풀이)</span>'
+        f'<span class="sr-bento-sub">항목에 마우스를 올리면 수치 표시</span></div>'
+        f'{"".join(rows_html)}</div>'
+    )
+    return card_html, raw_items
+
+
+def render_research_lab_tab(bundle: dict[str, Any], currency: str) -> None:
+    usd_krw = bundle.get("usd_krw")
+    swing_syms = bundle["swing_symbols"]
+    ind_df = bundle["indicators_df"]
+    ohlcv_df = bundle["ohlcv_df"]
+    filings_df = bundle["filings_df"]
+    rule_comp = bundle.get("rule_comp")
+    snap = bundle.get("research_snapshot") or {}
+
+    if not swing_syms:
+        st.info("민식이의 100 스윙 종목 목록이 없습니다.")
+        return
+
+    # 활성 전략 모드 동기화 (기본 균형형)
+    active_mode = st.session_state.get("swing_strategy_mode", DEFAULT_STRATEGY_MODE)
+    presets = resolve_strategy_presets(ind_df, swing_syms, rule_comp)
+    active_preset = next((p for p in presets if p["mode"] == active_mode), presets[2] if len(presets) > 2 else presets[0])
+    mode_evals = active_preset.get("evals") or []
+    quick_syms = [r["symbol"] for r in mode_evals if r.get("decision") in {"PLAN_BUY", "CAPPED"}][:8]
+    if not quick_syms:
+        quick_syms = swing_syms[:6]
+
+    if "research_selected_sym" not in st.session_state or st.session_state["research_selected_sym"] not in swing_syms:
+        st.session_state["research_selected_sym"] = quick_syms[0]
+
+    # 상단 선택 바: 빠른 후보 알약 + 100종목 전체 검색 드롭다운
+    def _cb_pick_sym(s: str) -> None:
+        st.session_state["research_selected_sym"] = s
+
+    st.markdown(f'<div style="font-size:12.5px;color:{TEXT_MUTED};margin-bottom:6px;">활성 전략({html.escape(active_mode)}) 후보 빠른 선택</div>', unsafe_allow_html=True)
+    chip_cols = st.columns(min(len(quick_syms), 8), gap="small")
+    for ci, qsym in enumerate(quick_syms[:8]):
+        with chip_cols[ci]:
+            st.button(
+                ko_name(qsym)[:8],
+                key=f"v46_lab_q_{ci}",
+                type="primary" if st.session_state["research_selected_sym"] == qsym else "secondary",
+                on_click=_cb_pick_sym,
+                args=(qsym,),
+                use_container_width=True,
+            )
+
+    sel_idx = swing_syms.index(st.session_state["research_selected_sym"])
+    chosen = st.selectbox(
+        "종목 검색 및 선택 (민식이의 100)",
+        options=swing_syms,
+        index=sel_idx,
+        format_func=lambda s: f"{ko_name(s)} · {sector_of(s)} ({s})",
+        key="v46_lab_sel",
+    )
+    if chosen != st.session_state["research_selected_sym"]:
+        st.session_state["research_selected_sym"] = chosen
+
+    sym = st.session_state["research_selected_sym"]
+    res = _get_symbol_research(bundle, sym)
+    if not snap.get("symbols"):
+        st.caption("아직 무료 리서치 스냅샷(yfinance)이 수집되지 않았습니다. GitHub Actions 실행 후 자동으로 채워지며, 시세·추세·섹터·공시는 지금 바로 확인할 수 있습니다.")
+
+    # 지표 행 & 섹터 평균 낙폭
+    ind_row: dict[str, Any] = {}
+    sec_avg_dd: float | None = None
+    if not ind_df.empty and "symbol" in ind_df.columns:
+        sw_df = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(set(swing_syms))].copy()
+        sw_df["symbol"] = sw_df["symbol"].astype(str).str.strip().str.upper()
+        match = sw_df[sw_df["symbol"] == sym]
+        if not match.empty:
+            ind_row = match.iloc[0].to_dict()
+        sec_df = sw_df[sw_df["symbol"].map(sector_of) == sector_of(sym)]
+        if not sec_df.empty and "drawdown_52w_pct" in sec_df.columns:
+            vdd = pd.to_numeric(sec_df["drawdown_52w_pct"], errors="coerce").dropna()
+            if not vdd.empty:
+                sec_avg_dd = float(vdd.mean())
+
+    trend = _compute_trend_metrics(ohlcv_df, sym)
+    price = _num(ind_row.get("close"))
+
+    # 요약 헤더 카드 + 히어로 벤토 카드
+    st.markdown(build_research_summary_header_html(sym, ind_row, res, trend, currency, usd_krw), unsafe_allow_html=True)
+    st.markdown(build_research_hero_thesis_html(sym, ind_row, res, sec_avg_dd, currency, usd_krw), unsafe_allow_html=True)
+
+    # Row 1: 애널리스트 의견 | 밸류에이션 (쉬운 풀이)
+    analyst_html = build_research_analyst_card_html(res, price, currency, usd_krw)
+    val_html, raw_val_items = build_research_valuation_card_html(res)
+    st.markdown(f'<div class="sr-lab-grid-2">{analyst_html}{val_html}</div>', unsafe_allow_html=True)
+    with st.expander("원본 수치 보기 (밸류에이션 · EPS · 배당)", expanded=False):
+        kv_rows = "".join(f'<div class="sr-lab-kv"><span class="sr-lab-k">{html.escape(k)}</span><span class="sr-lab-v">{html.escape(v)}</span></div>' for k, v in raw_val_items)
+        st.markdown(f'<div class="sr-bento">{kv_rows}</div>', unsafe_allow_html=True)
+
+    # Row 2: 성장·수익성 | 현금·안정성
+    rev_g = _num(res.get("revenueGrowth"))
+    op_m = _num(res.get("operatingMargins"))
+    pf_m = _num(res.get("profitMargins"))
+    roe = _num(res.get("returnOnEquity"))
+    roa = _num(res.get("returnOnAssets"))
+    growth_html = (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>성장 · 수익성</span><span class="sr-bento-sub">연간/최근 기준</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">매출 성장률 (YoY)</span><span class="sr-lab-v">{_fmt_pct(rev_g * 100 if rev_g is not None else None, signed=True)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">영업이익률</span><span class="sr-lab-v">{_fmt_pct(op_m * 100 if op_m is not None else None)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">순이익률</span><span class="sr-lab-v">{_fmt_pct(pf_m * 100 if pf_m is not None else None)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">자기자본이익률 (ROE)</span><span class="sr-lab-v">{_fmt_pct(roe * 100 if roe is not None else None)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">총자산이익률 (ROA)</span><span class="sr-lab-v">{_fmt_pct(roa * 100 if roa is not None else None)}</span></div>'
+        f'</div>'
+    )
+    fcf = _num(res.get("freeCashflow"))
+    mcap = _num(res.get("marketCap"))
+    fcf_yield = (fcf / mcap * 100.0) if (fcf is not None and mcap is not None and mcap > 0) else None
+    dte = _num(res.get("debtToEquity"))
+    cr = _num(res.get("currentRatio"))
+    shares = _num(res.get("sharesOutstanding"))
+    shares_txt = f"{shares / 1e9:.2f}B주" if (shares is not None and shares >= 1e9) else (f"{shares / 1e6:.1f}M주" if shares is not None else "집계 없음")
+    cash_html = (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>현금 · 안정성</span><span class="sr-bento-sub">재무 체력</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">잉여현금흐름 (FCF)</span><span class="sr-lab-v">{html.escape(_fmt_krw_usd_compact(fcf, currency, usd_krw))}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">FCF 수익률</span><span class="sr-lab-v">{_fmt_pct(fcf_yield)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">부채비율 (D/E)</span><span class="sr-lab-v">{f"{dte:.1f}%" if dte is not None else "집계 없음"}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">유동비율</span><span class="sr-lab-v">{f"{cr:.2f}배" if cr is not None else "집계 없음"}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">발행주식수</span><span class="sr-lab-v">{html.escape(shares_txt)}</span></div>'
+        f'</div>'
+    )
+    st.markdown(f'<div class="sr-lab-grid-2">{growth_html}{cash_html}</div>', unsafe_allow_html=True)
+
+    # Row 3: 시장 추세 · 모멘텀 · 수급 (전폭)
+    ma_parts = []
+    for w in (20, 60, 120, 200):
+        gv = trend["ma_gaps"].get(w)
+        ma_parts.append(f'<div class="sr-lab-kv"><span class="sr-lab-k">{w}일 이동평균 이격도</span><span class="sr-lab-v">{_fmt_pct(gv, signed=True)}</span></div>')
+    rsi = trend.get("rsi14")
+    rsi_txt = f"{rsi:.1f} ({'과매도' if rsi <= 30 else ('과매수' if rsi >= 70 else '중립')})" if rsi is not None else "집계 없음"
+    vr = _num(ind_row.get("vol_ratio_20d"))
+    trend_html = (
+        f'<div class="sr-bento" style="margin-bottom:14px;">'
+        f'<div class="sr-bento-title"><span>시장 추세 · 모멘텀 · 수급</span><span class="sr-bento-sub">{html.escape(trend["alignment"])}</span></div>'
+        f'<div class="sr-lab-grid-2" style="margin-bottom:0;">'
+        f'<div>{"".join(ma_parts)}</div>'
+        f'<div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">RSI (14일)</span><span class="sr-lab-v">{html.escape(rsi_txt)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">5일 수익률</span><span class="sr-lab-v">{_fmt_pct(trend["ret_5d"], signed=True)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">20일 수익률</span><span class="sr-lab-v">{_fmt_pct(trend["ret_20d"], signed=True)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">60일 수익률</span><span class="sr-lab-v">{_fmt_pct(trend["ret_60d"], signed=True)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">20일 거래량 비율</span><span class="sr-lab-v">{f"{vr:.2f}배" if vr is not None else "집계 없음"}</span></div>'
+        f'</div></div></div>'
+    )
+    st.markdown(trend_html, unsafe_allow_html=True)
+
+    # Row 4: 리스크 체크 | 공시 · 뉴스 원문
+    short_pct = _num(res.get("shortPercentOfFloat"))
+    short_ratio = _num(res.get("shortRatio"))
+    beta = _num(res.get("beta"))
+    earn_txt, _ = _d_day_label(res.get("nextEarningsDate"), prefix="실적")
+    risk_html = (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>리스크 체크</span><span class="sr-bento-sub">변동성 · 수급</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">최근 1년 최대낙폭 (MDD)</span><span class="sr-lab-v">{_fmt_pct(trend["mdd_1y"])}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">시장 민감도 (베타)</span><span class="sr-lab-v">{f"{beta:.2f}" if beta is not None else "집계 없음"}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">공매도 비중 (Short % of Float)</span><span class="sr-lab-v">{_fmt_pct(short_pct * 100 if short_pct is not None else None)}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">숏커버 예상 일수</span><span class="sr-lab-v">{f"{short_ratio:.1f}일" if short_ratio is not None else "집계 없음"}</span></div>'
+        f'<div class="sr-lab-kv"><span class="sr-lab-k">다음 실적 일정</span><span class="sr-lab-v">{html.escape(earn_txt)}</span></div>'
+        f'</div>'
+    )
+
+    news_rows = []
+    if filings_df is not None and not filings_df.empty and "symbol" in filings_df.columns:
+        sf = filings_df[filings_df["symbol"].astype(str).str.strip().str.upper() == sym].head(3)
+        for _, frow in sf.iterrows():
+            f_url = str(frow.get("filing_url") or frow.get("url") or "").strip()
+            f_form = str(frow.get("form") or "공시").strip()
+            f_dt = str(frow.get("filing_date") or "").strip()
+            link_el = f'<a class="sr-open-link" href="{html.escape(f_url)}" target="_blank" rel="noopener">열기</a>' if f_url.startswith(("http://", "https://")) else ""
+            news_rows.append(
+                f'<div class="sr-news-row"><div><div class="sr-news-title">[SEC {html.escape(f_form)}] {ko_name(sym)} 공시</div>'
+                f'<div class="sr-news-meta">{html.escape(f_dt)}</div></div>{link_el}</div>'
+            )
+    for nitem in (res.get("news") or [])[:5]:
+        if not isinstance(nitem, dict):
+            continue
+        ntitle = str(nitem.get("title") or "").strip()
+        nlink = str(nitem.get("link") or "").strip()
+        npub = str(nitem.get("publisher") or "").strip()
+        ndt = str(nitem.get("published") or "").strip()
+        if ntitle and nlink.startswith(("http://", "https://")):
+            news_rows.append(
+                f'<div class="sr-news-row"><div><div class="sr-news-title">{html.escape(ntitle)}</div>'
+                f'<div class="sr-news-meta">{html.escape(npub)} · {html.escape(ndt)}</div></div>'
+                f'<a class="sr-open-link" href="{html.escape(nlink)}" target="_blank" rel="noopener">열기</a></div>'
+            )
+    feed_html = "".join(news_rows) if news_rows else '<div class="sr-muted" style="font-size:13px;">표시할 공시·뉴스 원문이 없습니다.</div>'
+    news_card_html = (
+        f'<div class="sr-bento">'
+        f'<div class="sr-bento-title"><span>공시 · 뉴스 원문</span><span class="sr-bento-sub">SEC · yfinance</span></div>'
+        f'{feed_html}</div>'
+    )
+    st.markdown(f'<div class="sr-lab-grid-2">{risk_html}{news_card_html}</div>', unsafe_allow_html=True)
+
+    # 하단 카드: 같은 섹터 비교 (3종목)
+    peers = [s for s in swing_syms if s != sym and sector_of(s) == sector_of(sym)]
+    eval_map = {r["symbol"]: DECISION_KO.get(str(r.get("decision", "")).upper(), "관망") for r in mode_evals}
+    peer_rows = []
+    if not ind_df.empty and "symbol" in ind_df.columns:
+        sw_lu = ind_df[ind_df["symbol"].astype(str).str.strip().str.upper().isin(set(peers))].copy()
+        sw_lu["symbol"] = sw_lu["symbol"].astype(str).str.strip().str.upper()
+        cur_dd = _num(ind_row.get("drawdown_52w_pct")) or 0.0
+        sw_lu["_dist"] = (pd.to_numeric(sw_lu["drawdown_52w_pct"], errors="coerce").fillna(0.0) - cur_dd).abs()
+        for _, pr in sw_lu.sort_values("_dist").head(3).iterrows():
+            ps = str(pr["symbol"])
+            pp = _num(pr.get("close"))
+            pdd = _num(pr.get("drawdown_52w_pct"))
+            pres = _get_symbol_research(bundle, ps)
+            ptm = _num(pres.get("targetMean"))
+            pup = ((ptm / pp - 1.0) * 100.0) if (ptm is not None and pp and pp > 0) else None
+            peer_rows.append(
+                f'<tr><td>{ko_span(ps, bold=True)}</td>'
+                f'<td class="num">{html.escape(format_price(pp, currency, usd_krw))}</td>'
+                f'<td class="num">{f"{pdd:.1f}%" if pdd is not None else "-"}</td>'
+                f'<td class="ctr">{pill_html(eval_map.get(ps, "관망"))}</td>'
+                f'<td class="num">{_fmt_pct(pup, signed=True)}</td></tr>'
+            )
+    if peer_rows:
+        st.markdown(
+            f'<div class="sr-table-card"><div class="sr-bento-title" style="padding:14px 16px 6px 16px;">'
+            f'<span>같은 섹터 비교 (3종목)</span><span class="sr-bento-sub">{html.escape(sector_of(sym))}</span></div>'
+            f'<table class="sr-table"><thead><tr><th>종목</th><th class="num">현재가</th><th class="num">52주 낙폭</th><th class="ctr">{html.escape(active_mode)} 판정</th><th class="num">목표가 여력</th></tr></thead>'
+            f'<tbody>{"".join(peer_rows)}</tbody></table></div>',
+            unsafe_allow_html=True,
+        )
+
+
 CHART_QUESTIONS = [
     "지금 싸졌나?",
     "떨어지는 칼날인가?",
@@ -2700,15 +3407,25 @@ CHART_QUESTIONS = [
 ]
 
 
+def _cb_set_chart_mode(q_label: str) -> None:
+    st.session_state["v46_chart_mode"] = q_label
+
+
 def render_charts_tab(bundle: dict[str, Any], currency: str) -> None:
-    choice = st.radio(
-        "질문 선택",
-        options=CHART_QUESTIONS,
-        index=0,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="v41_chart_mode",
-    )
+    if "v46_chart_mode" not in st.session_state or st.session_state["v46_chart_mode"] not in CHART_QUESTIONS:
+        st.session_state["v46_chart_mode"] = CHART_QUESTIONS[0]
+    choice = st.session_state["v46_chart_mode"]
+    q_cols = st.columns(len(CHART_QUESTIONS), gap="small")
+    for idx, q_lbl in enumerate(CHART_QUESTIONS):
+        with q_cols[idx]:
+            st.button(
+                q_lbl,
+                key=f"v46_cq_{idx}",
+                type="primary" if choice == q_lbl else "secondary",
+                on_click=_cb_set_chart_mode,
+                args=(q_lbl,),
+                use_container_width=True,
+            )
     ohlcv_df = bundle["ohlcv_df"]
     ind_df = bundle["indicators_df"]
     swing_syms = bundle["swing_symbols"]
@@ -2934,18 +3651,18 @@ def main() -> None:
 
     st.markdown('<div class="sr-masthead-spacer"></div>', unsafe_allow_html=True)
 
-    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 4개 필 버튼 (DOM 독립)
-    nav_tabs = ["홈", "스윙 점검", "차트 분석", "공시·전체표"]
+    # 메인 내비게이션: 100% 민식이의 100 스윙 전용 5개 필 버튼 (DOM 독립)
+    nav_tabs = ["홈", "스윙 점검", "종목 연구소", "차트 분석", "공시·전체표"]
     if "v42_active_tab" not in st.session_state or st.session_state["v42_active_tab"] not in nav_tabs:
         st.session_state["v42_active_tab"] = nav_tabs[0]
     active_tab = st.session_state["v42_active_tab"]
 
-    nav_cols = st.columns(4, gap="small")
+    nav_cols = st.columns(5, gap="small")
     for idx, label in enumerate(nav_tabs):
         with nav_cols[idx]:
             if st.button(
                 label,
-                key=f"v42_nav_{idx}",
+                key=f"v46_nav_{idx}",
                 type="primary" if active_tab == label else "secondary",
                 use_container_width=True,
             ):
@@ -2958,6 +3675,8 @@ def main() -> None:
         render_home_tab(bundle, currency)
     elif active_tab == "스윙 점검":
         render_swing_tab(bundle, currency)
+    elif active_tab == "종목 연구소":
+        render_research_lab_tab(bundle, currency)
     elif active_tab == "차트 분석":
         render_charts_tab(bundle, currency)
     else:

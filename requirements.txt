@@ -1,8 +1,7 @@
 streamlit
 pandas
-plotly
 numpy
+plotly
+requests
 python-dotenv
-python-dotenv
-
-python-dotenv
+yfinance
