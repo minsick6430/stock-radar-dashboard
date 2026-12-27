@@ -4595,31 +4595,113 @@ def _solve_pin_offsets_2d(
     y_max: float,
     plot_w: float = 560.0,
     plot_h: float = 330.0,
+    obstacles: list[dict[str, Any]] | None = None,
+    zone_box_norm: tuple[float, float, float, float] | None = None,
+    zone_pill_norm: tuple[float, float, float, float] | None = None,
 ) -> list[tuple[float, float]]:
-    """정규화 2D 공간에서 강조 핀 박스 충돌을 반복적으로 해소하고 (ax, ay) 픽셀 오프셋을 반환합니다."""
+    """정규화 2D 공간에서 모든 산점도 점(특히 브론즈 헤일로·히어로 점)·구역 배지·다른 핀 충돌을 해소합니다."""
     if not items:
         return []
     xr = max(1e-6, x_max - x_min)
     yr = max(1e-6, y_max - y_min)
 
-    nodes = []
-    for i, it in enumerate(items):
+    obs_norm: list[dict[str, float]] = []
+    if obstacles:
+        for ob in obstacles:
+            ox = (float(ob["x"]) - x_min) / xr
+            oy = (float(ob["y"]) - y_min) / yr
+            kind = str(ob.get("kind") or "bg")
+            if kind == "hero":
+                rx, ry, wt = 0.036, 0.052, 3.2
+            elif kind == "zone":
+                rx, ry, wt = 0.032, 0.046, 2.6
+            else:
+                rx, ry, wt = 0.022, 0.034, 1.8
+            obs_norm.append({"x": ox, "y": oy, "rx": rx, "ry": ry, "wt": wt})
+
+    # Dense cluster centroid for gentle outward nudge into open whitespace
+    if obs_norm:
+        clus_cx = sum(o["x"] for o in obs_norm) / len(obs_norm)
+        clus_cy = sum(o["y"] for o in obs_norm) / len(obs_norm)
+    else:
+        clus_cx, clus_cy = 0.5, 0.5
+
+    if zone_box_norm is not None:
+        z_cx = (zone_box_norm[0] + zone_box_norm[2]) * 0.5
+        z_cy = (zone_box_norm[1] + zone_box_norm[3]) * 0.5
+    else:
+        z_cx, z_cy = None, None
+
+    def _box_hits_obs(cx: float, cy: float, bw: float, bh: float, pad: float = 0.008) -> float:
+        pen = 0.0
+        hw, hh = bw * 0.5 + pad, bh * 0.5 + pad
+        for o in obs_norm:
+            if abs(cx - o["x"]) < (hw + o["rx"]) and abs(cy - o["y"]) < (hh + o["ry"]):
+                ov_x = (hw + o["rx"]) - abs(cx - o["x"])
+                ov_y = (hh + o["ry"]) - abs(cy - o["y"])
+                pen += o["wt"] * ov_x * ov_y * 120.0
+        if zone_pill_norm is not None:
+            px0, py0, px1, py1 = zone_pill_norm
+            if not (cx + hw < px0 or cx - hw > px1 or cy + hh < py0 or cy - hh > py1):
+                pen += 40.0
+        return pen
+
+    def _box_hits_other(cx: float, cy: float, bw: float, bh: float, placed: list[dict[str, float]], pad: float = 0.016) -> float:
+        pen = 0.0
+        for pl in placed:
+            need_x = (bw + pl["bw"]) * 0.5 + pad
+            need_y = (bh + pl["bh"]) * 0.5 + pad
+            if abs(cx - pl["cx"]) < need_x and abs(cy - pl["cy"]) < need_y:
+                pen += 30.0 * (need_x - abs(cx - pl["cx"])) * (need_y - abs(cy - pl["cy"])) * 100.0
+        return pen
+
+    def _candidate_score(cx: float, cy: float, ax0: float, ay0: float, bw: float, bh: float, placed: list[dict[str, float]]) -> float:
+        score = _box_hits_obs(cx, cy, bw, bh) + _box_hits_other(cx, cy, bw, bh, placed)
+        # Prefer staying close to anchor dot, while nudging cleanly outside zone box
+        dist2 = (cx - ax0) ** 2 + (cy - ay0) ** 2
+        score += dist2 * 14.0
+        if zone_box_norm is not None:
+            zx0, zy0, zx1, zy1 = zone_box_norm
+            if zx0 <= cx <= zx1 and zy0 <= cy <= zy1:
+                score += 1.6  # gentle preference to glide outside shaded zone box
+        # Slight penalty for clipping plot borders
+        if cx - bw * 0.5 < 0.02 or cx + bw * 0.5 > 0.98 or cy - bh * 0.5 < 0.05 or cy + bh * 0.5 > 0.93:
+            score += 25.0
+        return score
+
+    # Slimmer hero pin box dimensions (~15-20% tighter footprint)
+    nodes: list[dict[str, float]] = []
+    angles = [0.0, 0.52, 1.05, 1.57, 2.09, 2.62, 3.14, 3.67, 4.19, 4.71, 5.24, 5.76]
+    radii = [0.13, 0.19, 0.26, 0.34, 0.43]
+    for it in items:
         nx = (float(it["x"]) - x_min) / xr
         ny = (float(it["y"]) - y_min) / yr
         plain = str(it.get("plain_text") or "")
-        bw = min(0.28, max(0.13, 0.0135 * len(plain) + 0.042))
-        bh = 0.095
-        init_dx = -0.065 if nx > 0.62 else (0.055 if nx < 0.25 else (0.045 if i % 2 == 0 else -0.045))
-        init_dy = -0.115 if ny > 0.72 else (0.115 if ny < 0.28 else (0.105 if i % 2 == 0 else -0.105))
-        nodes.append({
-            "ax0": nx, "ay0": ny,
-            "cx": min(1.0 - bw * 0.55, max(bw * 0.55, nx + init_dx)),
-            "cy": min(0.92 - bh * 0.55, max(0.06 + bh * 0.55, ny + init_dy)),
-            "bw": bw, "bh": bh,
-        })
+        bw = min(0.23, max(0.105, 0.0110 * len(plain) + 0.032))
+        bh = 0.076
 
-    pad_x, pad_y = 0.020, 0.020
-    for _ in range(55):
+        # Pick best initial open-whitespace position away from dots, zone pill, and other pins
+        best_cx, best_cy = nx, ny
+        best_sc = float("inf")
+        for r_val in radii:
+            for ang in angles:
+                cx_t = min(0.98 - bw * 0.5, max(0.02 + bw * 0.5, nx + r_val * float(np.cos(ang))))
+                cy_t = min(0.93 - bh * 0.5, max(0.05 + bh * 0.5, ny + r_val * float(np.sin(ang)) * 0.90))
+                sc = _candidate_score(cx_t, cy_t, nx, ny, bw, bh, nodes)
+                if sc < best_sc:
+                    best_sc = sc
+                    best_cx, best_cy = cx_t, cy_t
+                if best_sc < 0.05:
+                    break
+            if best_sc < 0.05:
+                break
+
+        nodes.append({"ax0": nx, "ay0": ny, "cx": best_cx, "cy": best_cy, "bw": bw, "bh": bh})
+
+    # Iterative repulsion: pin-to-pin, pin-to-ALL-dots, pin-to-zone-pill + gentle outward nudge
+    pad_x, pad_y = 0.016, 0.016
+    for _ in range(90):
+        # 1) Pin-to-pin repulsion
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
                 a, b = nodes[i], nodes[j]
@@ -4633,18 +4715,84 @@ def _solve_pin_offsets_2d(
                     sx = 1.0 if dx >= 0 else -1.0
                     sy = 1.0 if dy >= 0 else -1.0
                     if ov_y <= ov_x * 1.15:
-                        push = ov_y * 0.55
+                        push = ov_y * 0.58
                         a["cy"] -= sy * push
                         b["cy"] += sy * push
                     else:
-                        push = ov_x * 0.55
+                        push = ov_x * 0.58
                         a["cx"] -= sx * push
                         b["cx"] += sx * push
+
+        # 2) Pin-to-all-dot obstacle repulsion (extra strong for hero & bronze-halo zone dots)
         for nd in nodes:
-            nd["cx"] += (nd["ax0"] - nd["cx"]) * 0.03
-            nd["cy"] += (nd["ay0"] - nd["cy"]) * 0.03
+            hw, hh = nd["bw"] * 0.5 + 0.008, nd["bh"] * 0.5 + 0.008
+            for o in obs_norm:
+                dx = nd["cx"] - o["x"]
+                dy = nd["cy"] - o["y"]
+                need_x = hw + o["rx"]
+                need_y = hh + o["ry"]
+                if abs(dx) < need_x and abs(dy) < need_y:
+                    ov_x = need_x - abs(dx)
+                    ov_y = need_y - abs(dy)
+                    sx = 1.0 if dx >= 0 else -1.0
+                    sy = 1.0 if dy >= 0 else -1.0
+                    gain = min(0.85, 0.28 * o["wt"])
+                    if ov_y <= ov_x * 1.15:
+                        nd["cy"] += sy * ov_y * gain
+                    else:
+                        nd["cx"] += sx * ov_x * gain
+
+            # 3) Keep clear of outside zone badge pill
+            if zone_pill_norm is not None:
+                px0, py0, px1, py1 = zone_pill_norm
+                pcx, pcy = (px0 + px1) * 0.5, (py0 + py1) * 0.5
+                pw, ph = (px1 - px0) * 0.5, (py1 - py0) * 0.5
+                dx = nd["cx"] - pcx
+                dy = nd["cy"] - pcy
+                need_x = hw + pw + 0.014
+                need_y = hh + ph + 0.014
+                if abs(dx) < need_x and abs(dy) < need_y:
+                    ov_y = need_y - abs(dy)
+                    sy = -1.0 if dy <= 0 else 1.0
+                    nd["cy"] += sy * ov_y * 0.65
+
+            # 4) Mild outward nudge away from dense cluster / shaded zone center + soft tether
+            if z_cx is not None and z_cy is not None:
+                zx0, zy0, zx1, zy1 = zone_box_norm  # type: ignore[misc]
+                if zx0 <= nd["cx"] <= zx1 and zy0 <= nd["cy"] <= zy1:
+                    vx = nd["cx"] - z_cx
+                    vy = nd["cy"] - z_cy
+                    vn = max(1e-4, float(np.hypot(vx, vy)))
+                    nd["cx"] += (vx / vn) * 0.008
+                    nd["cy"] += (vy / vn) * 0.008
+            cvx = nd["cx"] - clus_cx
+            cvy = nd["cy"] - clus_cy
+            cvn = max(1e-4, float(np.hypot(cvx, cvy)))
+            nd["cx"] += (cvx / cvn) * 0.0025
+            nd["cy"] += (cvy / cvn) * 0.0025
+
+            nd["cx"] += (nd["ax0"] - nd["cx"]) * 0.016
+            nd["cy"] += (nd["ay0"] - nd["cy"]) * 0.016
             nd["cx"] = min(0.98 - nd["bw"] * 0.5, max(0.02 + nd["bw"] * 0.5, nd["cx"]))
-            nd["cy"] = min(0.93 - nd["bh"] * 0.5, max(0.06 + nd["bh"] * 0.5, nd["cy"]))
+            nd["cy"] = min(0.93 - nd["bh"] * 0.5, max(0.05 + nd["bh"] * 0.5, nd["cy"]))
+
+    # Final strict polish pass: if any pin still overlaps any obstacle dot or pin, snap to nearest clean ring point
+    for idx, nd in enumerate(nodes):
+        others = [nodes[k] for k in range(len(nodes)) if k != idx]
+        cur_pen = _box_hits_obs(nd["cx"], nd["cy"], nd["bw"], nd["bh"], pad=0.004) + _box_hits_other(nd["cx"], nd["cy"], nd["bw"], nd["bh"], others, pad=0.010)
+        if cur_pen > 0.0:
+            best_cx, best_cy, best_sc = nd["cx"], nd["cy"], cur_pen + ((nd["cx"] - nd["ax0"]) ** 2 + (nd["cy"] - nd["ay0"]) ** 2) * 8.0
+            for r_val in [0.12, 0.17, 0.22, 0.28, 0.35, 0.42, 0.50]:
+                for k_ang in range(24):
+                    ang = (2.0 * np.pi * k_ang) / 24.0
+                    cx_t = min(0.98 - nd["bw"] * 0.5, max(0.02 + nd["bw"] * 0.5, nd["ax0"] + r_val * float(np.cos(ang))))
+                    cy_t = min(0.93 - nd["bh"] * 0.5, max(0.05 + nd["bh"] * 0.5, nd["ay0"] + r_val * float(np.sin(ang)) * 0.92))
+                    sc = _box_hits_obs(cx_t, cy_t, nd["bw"], nd["bh"], pad=0.004) + _box_hits_other(cx_t, cy_t, nd["bw"], nd["bh"], others, pad=0.010)
+                    sc += ((cx_t - nd["ax0"]) ** 2 + (cy_t - nd["ay0"]) ** 2) * 8.0
+                    if sc < best_sc:
+                        best_sc = sc
+                        best_cx, best_cy = cx_t, cy_t
+            nd["cx"], nd["cy"] = best_cx, best_cy
 
     out: list[tuple[float, float]] = []
     for nd in nodes:
@@ -4652,7 +4800,6 @@ def _solve_pin_offsets_2d(
         ay_px = -(nd["cy"] - nd["ay0"]) * plot_h
         out.append((round(ax_px, 1), round(ay_px, 1)))
     return out
-
 
 def build_depth_pin_scatter_v5(
     df: pd.DataFrame,
@@ -4892,7 +5039,7 @@ def build_depth_pin_scatter_v5(
                 hovertext=hero_hover, hoverinfo="text",
             ))
 
-    # Layer 3: Front hero pin callouts ONLY for active-strategy 매수 검토 stocks
+    # Layer 3: Front hero pin callouts ONLY for active-strategy 매수 검토 stocks (all-dot repulsion + translucent slimmer pills)
     hero_syms: list[str] = []
     hero_norm_boxes: list[tuple[float, float, float, float]] = []
     if not hero_df.empty:
@@ -4908,9 +5055,41 @@ def build_depth_pin_scatter_v5(
                 "symbol": s, "sector": sec, "x": float(r["_x"]), "y": yv,
                 "val_txt": val_txt, "plain_text": plain,
             })
-        offsets = _solve_pin_offsets_2d(pin_items, xr0, xr1, yr0, yr1, plot_w=560.0, plot_h=330.0)
+
         xr_span = max(1e-6, xr1 - xr0)
         yr_span = max(1e-6, yr1 - yr0)
+        all_obstacles: list[dict[str, Any]] = []
+        for _, r in bg_out_df.iterrows():
+            all_obstacles.append({"x": float(r["_x"]), "y": float(r["_y"]), "kind": "bg"})
+        for _, r in bg_zone_df.iterrows():
+            all_obstacles.append({"x": float(r["_x"]), "y": float(r["_y"]), "kind": "zone"})
+        for _, r in hero_df.iterrows():
+            all_obstacles.append({"x": float(r["_x"]), "y": float(r["_y"]), "kind": "hero"})
+
+        zone_box_norm: tuple[float, float, float, float] | None = None
+        zone_pill_norm: tuple[float, float, float, float] | None = None
+        if diag_lower_zone is not None:
+            d_min_z, d_max_z, d_lbl_z = diag_lower_zone
+            zone_box_norm = ((d_min_z - xr0) / xr_span, (d_min_z - yr0) / yr_span, (d_max_z - xr0) / xr_span, (d_max_z - yr0) / yr_span)
+            px_r = (d_max_z - xr0) / xr_span
+            pw_n = min(0.42, max(0.18, 0.014 * len(d_lbl_z) + 0.04))
+            py_t = (d_min_z - yr0) / yr_span
+            zone_pill_norm = (px_r - pw_n, py_t - 0.09, px_r + 0.01, py_t + 0.01)
+        elif zone_rect is not None:
+            zx0_r, zx1_r, zy0_r, zy1_r, z_lbl_z = zone_rect
+            zone_box_norm = ((zx0_r - xr0) / xr_span, (zy0_r - yr0) / yr_span, (zx1_r - xr0) / xr_span, (zy1_r - yr0) / yr_span)
+            px_m = (((zx0_r + zx1_r) * 0.5) - xr0) / xr_span
+            pw_n = min(0.40, max(0.16, 0.013 * len(z_lbl_z) + 0.04))
+            py_b = (zy1_r - yr0) / yr_span
+            zone_pill_norm = (px_m - pw_n * 0.5, py_b, px_m + pw_n * 0.5, py_b + 0.09)
+
+        offsets = _solve_pin_offsets_2d(
+            pin_items, xr0, xr1, yr0, yr1,
+            plot_w=560.0, plot_h=330.0,
+            obstacles=all_obstacles,
+            zone_box_norm=zone_box_norm,
+            zone_pill_norm=zone_pill_norm,
+        )
         for it, (ax_px, ay_px) in zip(pin_items, offsets):
             s = it["symbol"]
             hero_syms.append(s)
@@ -4918,15 +5097,17 @@ def build_depth_pin_scatter_v5(
             annotations.append({
                 "x": it["x"], "y": it["y"], "xref": "x", "yref": "y",
                 "text": f'<span style="color:{dot_col};">●</span> <b>{ko_name(s)}</b> {it["val_txt"]}',
-                "showarrow": True, "arrowhead": 0, "arrowwidth": 1.3, "arrowcolor": "#2C6E49",
+                "showarrow": True, "arrowhead": 0, "arrowwidth": 1.0,
+                "arrowcolor": "rgba(44, 110, 73, 0.55)", "standoff": 4,
                 "ax": ax_px, "ay": ay_px,
-                "bgcolor": "#FFFDF9", "bordercolor": "#2C6E49", "borderwidth": 1.3, "borderpad": 3.5,
-                "font": {"size": 10.5, "color": "#1F2421"},
+                "bgcolor": "rgba(255, 253, 249, 0.86)",
+                "bordercolor": "#2C6E49", "borderwidth": 1.1, "borderpad": 2.5,
+                "font": {"size": 9.5, "color": "#1F2421"},
             })
             cx_n = (it["x"] - xr0) / xr_span + ax_px / 560.0
             cy_n = (it["y"] - yr0) / yr_span - ay_px / 330.0
-            bw = min(0.28, max(0.13, 0.0135 * len(it["plain_text"]) + 0.042))
-            hero_norm_boxes.append((cx_n - bw * 0.55, cy_n - 0.060, cx_n + bw * 0.55, cy_n + 0.060))
+            bw = min(0.23, max(0.105, 0.0110 * len(it["plain_text"]) + 0.032))
+            hero_norm_boxes.append((cx_n - bw * 0.5, cy_n - 0.040, cx_n + bw * 0.5, cy_n + 0.040))
 
     # Secondary labels in 전체 mode: muted 9.5px alternating labels
     if label_mode == "전체" and not bg_df.empty:
