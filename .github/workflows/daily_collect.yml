@@ -2,8 +2,8 @@ name: Daily Read-Only Stock Radar Collect (Minsik 100)
 
 on:
   schedule:
-    # Tue-Sat 07:30 KST (Mon-Fri 22:30 UTC)
-    - cron: "30 22 * * 1-5"
+    # Tue-Sat 07:17 KST (Mon-Fri 22:17 UTC)
+    - cron: "17 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
