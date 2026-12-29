@@ -1,5 +1,5 @@
 # Build context: repository root (stock-radar-dashboard)
-#   docker build -f Dockerfile -t stock-radar-mcp:1.0.0 .
+#   docker build -f Dockerfile -t stock-radar-mcp:1.0.1 .
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,9 +13,10 @@ RUN groupadd --system mcp && useradd --system --gid mcp --create-home mcpuser
 
 WORKDIR /app
 
-# Copy isolated MCP server package and read-only cloud snapshot
+# Copy isolated MCP server package, read-only cloud snapshot, and sector/ticker metadata
 COPY mcp_server/ /app/mcp_server/
 COPY data/cloud/ /app/data/cloud/
+COPY config/ /app/config/
 
 # Install runtime dependencies explicitly (never rely on hatchling console script)
 RUN pip install --no-cache-dir --upgrade pip \
@@ -28,7 +29,8 @@ RUN pip install --no-cache-dir --upgrade pip \
         "uvicorn>=0.30" \
     && chown -R mcpuser:mcp /app/mcp_server \
     && chmod -R a+rX /app/mcp_server \
-    && chmod -R a+rX,a-w /app/data/cloud
+    && chmod -R a+rX,a-w /app/data/cloud \
+    && chmod -R a+rX,a-w /app/config
 
 USER mcpuser
 
