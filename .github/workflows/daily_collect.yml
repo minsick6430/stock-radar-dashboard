@@ -1,9 +1,6 @@
 name: Daily Read-Only Stock Radar Collect (Minsik 100)
 
 on:
-  schedule:
-    # Tue-Sat 07:17 KST (Mon-Fri 22:17 UTC)
-    - cron: "17 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -218,3 +215,18 @@ jobs:
           fi
           git commit -m "chore(data): update Minsik-100 cloud snapshot [skip ci]"
           git push origin main
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Redeploy stock-radar-mcp with fresh snapshot
+        run: |
+          gcloud run deploy stock-radar-mcp \
+            --source . \
+            --region us-central1 \
+            --project compass-scm-mcp-20261229 \
+            --quiet
