@@ -215,6 +215,7 @@ jobs:
           fi
           git commit -m "chore(data): update Minsik-100 cloud snapshot [skip ci]"
           git push origin main
+          
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
