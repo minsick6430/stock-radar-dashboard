@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "disclaimer": "교육·검증용 시뮬레이션 비교 전용(주문 미제출, 투자 자문 아님)",
   "orders_submitted": 0,
-  "generated_at_utc": "2026-12-31T22:19:55Z",
+  "generated_at_utc": "2027-01-01T22:19:37Z",
   "as_of_date": "2026-12-31",
   "priority_sort": "drawdown_52w_pct_asc",
   "universe_name": "swing_v1",
