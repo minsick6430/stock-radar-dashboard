@@ -114,7 +114,7 @@ jobs:
 
       - name: Run Swing planning simulation (--dry-run ONLY, zero orders)
         run: |
-          python src/paper_sim.py --dry-run
+          python src/paper_sim.py --dry-run --rules config/strategy_rules_swing.json --out-prefix swing
           python - << 'PYEOF'
           import json
           from pathlib import Path
@@ -125,7 +125,7 @@ jobs:
               for x in sw_items
           }
           sw_syms.discard("")
-          plan_path = Path("data/paper_plan_swing_latest.json")
+          plan_path = Path("data/processed/paper_plan_swing_latest.json")
           if not plan_path.exists():
               plan_path = Path("data/cloud/paper_plan_swing_latest.json")
           if plan_path.exists():
@@ -149,6 +149,41 @@ jobs:
       - name: Compare strategy presets (conservative / baseline / active)
         run: |
           python src/compare_rules.py
+
+      - name: Write last_run_status.json
+        run: |
+          python - << 'PYEOF'
+          import csv, datetime, json
+          from pathlib import Path
+
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          ind_path = Path("data/processed/indicators_latest.csv")
+          ok_cnt = 0
+          if ind_path.exists():
+              with ind_path.open(encoding="utf-8-sig") as f:
+                  ok_cnt = sum(1 for _ in csv.DictReader(f))
+
+          out = {
+              "started_at_utc": now,
+              "finished_at_utc": now,
+              "overall_status": "OK" if ok_cnt > 0 else "WARN",
+              "bars_ok_count": ok_cnt,
+              "bars_fail_symbols": [],
+              "steps": [
+                  {
+                      "step": "github_actions_collect",
+                      "started_at_utc": now,
+                      "finished_at_utc": now,
+                      "exit_code": 0,
+                      "elapsed_sec": 0.0,
+                      "status": "OK" if ok_cnt > 0 else "WARN",
+                  }
+              ],
+          }
+          p = Path("data/processed/last_run_status.json")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+          PYEOF
 
       - name: Build daily brief
         run: |
@@ -215,7 +250,7 @@ jobs:
           fi
           git commit -m "chore(data): update Minsik-100 cloud snapshot [skip ci]"
           git push origin main
-          
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
