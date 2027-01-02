@@ -1,11 +1,11 @@
 # stock-radar 아침 브리핑 (2026-12-31)
-생성 시각: 2027-01-01 22:19 | 모드: 오프라인 읽기 전용 | 기준일: `2026-12-31`
+생성 시각: 2027-01-02 06:23 | 모드: 오프라인 읽기 전용 | 기준일: `2026-12-31`
 
 ## 1. 파이프라인 수집 상태
-- **전체 상태**: `OK` | 종료(UTC): `2027-01-01T22:19:37Z` | 총 소요: `0.0초`
+- **전체 상태**: `OK` | 종료(UTC): `2027-01-02T06:23:58Z` | 총 소요: `47.8초`
 - **시세 수집**: 성공 `111`종목 / 실패 `0`종목
 - **실패 종목**: 없음
-- **단계별**: `github_actions_collect`=OK(0.0s)
+- **단계별**: `github_actions_collect`=OK(47.8s)
 
 ## 2. 52주 낙폭 · 20일 연환산 변동성 상위 (Core vs Swing)
 ### Core (11종목)
@@ -38,10 +38,10 @@
   - `CDNS`: 63.75%
 
 ## 3. 스윙 `--dry-run` 판정 요약
-- 기준일: `2027-01-01` | 일일 최대 주문 제한: `3`건 | 제출 주문: `0`건
-- **PLAN_BUY (3)**: CAT, AMD, AVGO
-- **CAPPED (1)**: MSFT
-- **BLOCKED (0)**: 없음
+- 기준일: `2027-01-02` | 일일 최대 주문 제한: `3`건 | 제출 주문: `0`건
+- **PLAN_BUY (3)**: INTU, ORCL, HON
+- **CAPPED (48)**: NKE, URA, NOW, CAT, MU, NVDA, CRM, NFLX, ADBE, QCOM, GLD, CDNS, BKNG, ETN, GOOGL, GS, FCX, MS, AMD, ISRG, LOW, WDAY, SYK, FDX, TMUS, SNPS, NOC, UNH, VST, CPNG, SLB, AXP, AVGO, NEM, HD, SCHW, PEP, TJX, MSFT, T, NEE, PLD, PFE, MCD, SPGI, O, TXN, ABT
+- **BLOCKED (1)**: NASA
 
 ### 규칙 프리셋 비교 참고 (`rule_comparison_latest.json`)
 | 프리셋 | 낙폭 기준 | 일일 캡 | PLAN_BUY | CAPPED | BLOCKED |
