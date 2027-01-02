@@ -24,20 +24,6 @@
     "max_drawdown_52w_pct": -15.0,
     "max_rsi_14": 40.0
   },
-  "universe_allowlist": [
-    "MSFT",
-    "AMZN",
-    "AMD",
-    "AVGO",
-    "UNP",
-    "CAT",
-    "BRK.B",
-    "LLY",
-    "JNJ",
-    "XOM",
-    "WMT",
-    "IWM",
-    "TLT"
-  ],
+  "universe_allowlist": [],
   "universe_blocklist": []
 }

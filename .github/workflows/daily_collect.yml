@@ -55,27 +55,40 @@ jobs:
           STOCK_RADAR_DRY_RUN: "1"
         run: |
           python - << 'PYEOF'
+          import datetime
           import json
           import subprocess
           import sys
           import time
           from pathlib import Path
 
+          def utc_now_iso() -> str:
+              return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          def load_symbols(path: Path) -> list[str]:
+              raw = json.loads(path.read_text(encoding="utf-8-sig"))
+              items = raw.get("tickers", raw) if isinstance(raw, dict) else raw
+              syms: list[str] = []
+              for item in items:
+                  sym = str((item.get("symbol") if isinstance(item, dict) else item) or "").strip().upper()
+                  if sym and sym not in syms:
+                      syms.append(sym)
+              return syms
+
+          collect_started_at = utc_now_iso()
+          collect_t0 = time.monotonic()
+
+          core_syms = load_symbols(Path("config/tickers.json"))
+          swing_syms = load_symbols(Path("config/tickers_swing.json"))
+
           # 1) Core 11 symbols via --all
           print("[INFO] Collecting Core symbols via fetch_bars.py --all ...")
           core_res = subprocess.run([sys.executable, "src/fetch_bars.py", "--all"], check=False)
-          if core_res.returncode != 0:
-              print(f"[WARN] Core --all exited with code {core_res.returncode}; continuing to Swing 100.")
+          core_exit_code = int(core_res.returncode)
+          if core_exit_code != 0:
+              print(f"[WARN] Core --all exited with code {core_exit_code}; continuing to Swing 100.")
 
           # 2) All 100 Swing symbols explicitly via --symbol <SYM>
-          raw = json.loads(Path("config/tickers_swing.json").read_text(encoding="utf-8"))
-          items = raw.get("tickers", raw) if isinstance(raw, dict) else raw
-          swing_syms = []
-          for item in items:
-              sym = str((item.get("symbol") if isinstance(item, dict) else item) or "").strip().upper()
-              if sym and sym not in swing_syms:
-                  swing_syms.append(sym)
-
           print(f"[INFO] Collecting {len(swing_syms)} Swing symbols via --symbol ...")
           ok_cnt = 0
           failed = []
@@ -96,7 +109,28 @@ jobs:
                   print(f"[WARN] failed {sym} ({exc}) [{idx}/{len(swing_syms)}]")
               time.sleep(0.2)
 
-          print(f"[SUMMARY] Swing fetch loop complete: ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)}")
+          collect_finished_at = utc_now_iso()
+          collect_elapsed_sec = round(max(0.0, time.monotonic() - collect_t0), 3)
+
+          metrics = {
+              "started_at_utc": collect_started_at,
+              "collect_started_at_utc": collect_started_at,
+              "collect_finished_at_utc": collect_finished_at,
+              "collect_elapsed_sec": collect_elapsed_sec,
+              "core_exit_code": core_exit_code,
+              "core_expected_symbols": core_syms,
+              "swing_expected_symbols": swing_syms,
+              "swing_ok_count": ok_cnt,
+              "swing_fail_symbols": sorted(set(failed)),
+          }
+          metrics_path = Path("data/raw/collect_run_metrics.json")
+          metrics_path.parent.mkdir(parents=True, exist_ok=True)
+          metrics_path.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          print(
+              f"[SUMMARY] Swing fetch loop complete: ok={ok_cnt}, failed={len(failed)} / {len(swing_syms)} "
+              f"in {collect_elapsed_sec:.2f}s"
+          )
           if failed:
               print(f"[WARN] Failed Swing symbols ({len(failed)}): {', '.join(failed[:30])}")
           PYEOF
@@ -156,33 +190,101 @@ jobs:
           import csv, datetime, json
           from pathlib import Path
 
-          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          def parse_utc(ts: str | None) -> datetime.datetime | None:
+              if not ts:
+                  return None
+              try:
+                  return datetime.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+              except Exception:
+                  return None
+
+          def load_symbols(path: Path) -> set[str]:
+              if not path.exists():
+                  return set()
+              raw = json.loads(path.read_text(encoding="utf-8-sig"))
+              items = raw.get("tickers", raw) if isinstance(raw, dict) else raw
+              out = {
+                  str((item.get("symbol") if isinstance(item, dict) else item) or "").strip().upper()
+                  for item in items
+              }
+              out.discard("")
+              return out
+
+          finished_dt = datetime.datetime.now(datetime.timezone.utc)
+          finished_at = finished_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          metrics_path = Path("data/raw/collect_run_metrics.json")
+          metrics = {}
+          if metrics_path.exists():
+              try:
+                  metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+              except Exception:
+                  metrics = {}
+
+          started_at = str(metrics.get("started_at_utc") or finished_at)
+          started_dt = parse_utc(started_at) or finished_dt
+          wall_elapsed_sec = max(0.0, (finished_dt - started_dt).total_seconds())
+          collect_elapsed_sec = float(metrics.get("collect_elapsed_sec") or 0.0)
+          elapsed_sec = round(max(wall_elapsed_sec, collect_elapsed_sec), 3)
+
           ind_path = Path("data/processed/indicators_latest.csv")
-          ok_cnt = 0
+          collected_syms: set[str] = set()
           if ind_path.exists():
               with ind_path.open(encoding="utf-8-sig") as f:
-                  ok_cnt = sum(1 for _ in csv.DictReader(f))
+                  for row in csv.DictReader(f):
+                      sym = str(row.get("symbol") or "").strip().upper()
+                      if sym:
+                          collected_syms.add(sym)
+
+          ok_cnt = len(collected_syms)
+          expected_syms = (
+              {str(s).strip().upper() for s in (metrics.get("core_expected_symbols") or []) if str(s).strip()}
+              | {str(s).strip().upper() for s in (metrics.get("swing_expected_symbols") or []) if str(s).strip()}
+          )
+          if not expected_syms:
+              expected_syms = load_symbols(Path("config/tickers.json")) | load_symbols(Path("config/tickers_swing.json"))
+
+          fetch_fail_syms = {
+              str(s).strip().upper() for s in (metrics.get("swing_fail_symbols") or []) if str(s).strip()
+          }
+          missing_syms = expected_syms - collected_syms
+          fail_syms = sorted(fetch_fail_syms | missing_syms)
+          core_exit_code = int(metrics.get("core_exit_code") or 0)
+
+          if ok_cnt == 0:
+              overall_status = "FAIL"
+              step_exit_code = 1
+          elif fail_syms or core_exit_code != 0:
+              overall_status = "WARN"
+              step_exit_code = 1
+          else:
+              overall_status = "OK"
+              step_exit_code = 0
 
           out = {
-              "started_at_utc": now,
-              "finished_at_utc": now,
-              "overall_status": "OK" if ok_cnt > 0 else "WARN",
+              "started_at_utc": started_at,
+              "finished_at_utc": finished_at,
+              "overall_status": overall_status,
               "bars_ok_count": ok_cnt,
-              "bars_fail_symbols": [],
+              "bars_fail_symbols": fail_syms,
               "steps": [
                   {
                       "step": "github_actions_collect",
-                      "started_at_utc": now,
-                      "finished_at_utc": now,
-                      "exit_code": 0,
-                      "elapsed_sec": 0.0,
-                      "status": "OK" if ok_cnt > 0 else "WARN",
+                      "started_at_utc": started_at,
+                      "finished_at_utc": finished_at,
+                      "exit_code": step_exit_code,
+                      "elapsed_sec": elapsed_sec,
+                      "status": overall_status,
                   }
               ],
           }
           p = Path("data/processed/last_run_status.json")
           p.parent.mkdir(parents=True, exist_ok=True)
           p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(
+              f"[INFO] last_run_status.json written: status={overall_status} "
+              f"ok={ok_cnt} fail={len(fail_syms)} elapsed={elapsed_sec:.3f}s"
+          )
           PYEOF
 
       - name: Build daily brief
